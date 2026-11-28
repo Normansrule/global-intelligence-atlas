@@ -222,7 +222,7 @@ export function buildShip(cls, { L, B, T }, seed = 1) {
 export function mountShipView(host, meta = {}, { seed = 1, cls: forced = null, name = null } = {}) {
   if (!host) return null;
   const c = forced ? { id: forced, label: SHIP_CLASSES[forced].label, how: null } : shipClass(meta); const dims = shipDims(c.id, meta);
-  host.innerHTML = `<div class="sv"><canvas class="sv-canvas" role="img" aria-label="3D model of a ${c.label.toLowerCase()}"></canvas><p class="sv-note muted"></p></div>`;
+  host.innerHTML = `<div class="sv"><p class="repr" role="note">No photograph or 3D scan of this exact ship exists, so this is a representation: a model of its kind at its broadcast length and beam, loaded the way ships of its kind usually are. Its real photo, when one is published, is at the top of this card.</p><canvas class="sv-canvas" role="img" aria-label="3D model of a ${c.label.toLowerCase()}"></canvas><p class="sv-note muted"></p></div>`;
   const canvas = host.querySelector('canvas'); const note = host.querySelector('.sv-note');
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); } catch { host.querySelector('.sv').innerHTML = `<p class="muted">${c.label}. The 3D ship needs WebGL.</p>`; return null; }

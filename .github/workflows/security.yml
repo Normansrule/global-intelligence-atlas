@@ -54,12 +54,15 @@ jobs:
         with:
           persist-credentials: false
       - name: Rust crates (RustSec advisory database)
+        # v2.40: `shell: bash` turns on pipefail, so a finding fails the check instead of being hidden by `tee`
+        shell: bash
         run: |
           cargo install cargo-audit --locked --quiet
           cargo audit --file desktop/src-tauri/Cargo.lock | tee -a "$GITHUB_STEP_SUMMARY"
       - name: npm packages (desktop build tool)
         working-directory: desktop
-        run: npm audit --audit-level=high | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+        run: npm audit --audit-level=low | tee -a "$GITHUB_STEP_SUMMARY"
   workflows:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -68,4 +71,5 @@ jobs:
         with:
           persist-credentials: false
       - name: Actions pinned to commits, no event text in shell commands
+        shell: bash
         run: python3 tools/check-workflows.py .github/workflows | tee -a "$GITHUB_STEP_SUMMARY"

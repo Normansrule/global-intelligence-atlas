@@ -7,14 +7,14 @@ from playwright.sync_api import sync_playwright
 res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.39');localStorage.setItem('gia-theme','dark')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.41');localStorage.setItem('gia-theme','dark')}catch(e){}"
 with sync_playwright() as p:
     b=p.chromium.launch(args=ARGS)
     pg=b.new_page(viewport={'width':1440,'height':900}); errs=[]
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.route('**/*', handler); pg.add_init_script(INIT)
     pg.goto('http://localhost:8765/app/#@30,10,2.2&l=sun,borders,quakes', wait_until='commit'); pg.wait_for_timeout(9000)
-    check('version 2.39', pg.evaluate("() => gia.VERSION")=='2.39')
+    check('version 2.41', pg.evaluate("() => gia.VERSION")=='2.41')
     r=pg.evaluate("""() => { const row = document.querySelector('label[for=ly-fires]:not(.sw)'); const l = document.querySelector('[data-learn="fires"]');
       return { name: row?.querySelector('.ln')?.firstChild?.textContent, src: row?.querySelector('.ln .src')?.textContent, learnText: l?.textContent.trim(), learnLabel: l?.getAttribute('aria-label'), svg: !!l?.querySelector('svg'), w: l?.getBoundingClientRect().width,
         h: row?.getBoundingClientRect().height }; }""")
@@ -23,8 +23,9 @@ with sync_playwright() as p:
     m=pg.evaluate("""() => { const bs = [...document.querySelectorAll('.mapctl > button')]; const cs = bs.map((x) => getComputedStyle(x));
       return { gaps: bs.slice(1).map((x, i) => Math.round(x.getBoundingClientRect().top - bs[i].getBoundingClientRect().bottom)), first: cs[0].borderTopLeftRadius, mid: cs[1].borderTopLeftRadius, last: cs[cs.length - 1].borderBottomLeftRadius, blur: cs[0].backdropFilter }; }""")
     check('the map buttons are one frosted stack: no gaps, round only at the ends', all(g <= 0 for g in m['gaps']) and m['first']=='10px' and m['mid']=='0px' and m['last']=='10px' and 'blur' in m['blur'], m)
-    q=pg.evaluate("() => getComputedStyle(document.querySelector('.statusbar .quality')).opacity")
-    check('the status bar’s frame rate and quality step back', float(q) < 1, q)
+    # v2.40: they step back by colour only (the second ink), not by fading, so the text keeps 4.5:1 contrast
+    q=pg.evaluate("() => { const c = getComputedStyle(document.querySelector('.statusbar .quality')); const t = document.createElement('i'); t.style.color = 'var(--ink-2)'; document.body.append(t); const want = getComputedStyle(t).color; t.remove(); return [c.opacity, c.color, want]; }")
+    check('the status bar’s frame rate and quality step back (second ink, full strength for contrast)', q[0]=='1' and q[1]==q[2], q)
     # spacecraft at work
     pg.evaluate("() => gia.cosmos.explore('system', { instant: true })"); pg.wait_for_function("() => gia.cosmos.ready()", timeout=60000); pg.wait_for_timeout(2500)
     pg.evaluate("() => document.querySelector('[data-space-card]')?.click()"); pg.wait_for_timeout(1500)

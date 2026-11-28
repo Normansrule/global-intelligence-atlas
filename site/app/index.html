@@ -84,6 +84,8 @@
   <link rel="modulepreload" href="js/icons.js" />
   <link rel="modulepreload" href="js/theme.js" />
   <link rel="modulepreload" href="js/cosmos.js" />
+  <link rel="modulepreload" href="js/gevtools.js" />
+  <link rel="modulepreload" href="js/photos.js" />
   <link rel="modulepreload" href="js/satellites.js" />
   <link rel="modulepreload" href="js/flightdb.js" />
   <link rel="modulepreload" href="js/shipdb.js" />
@@ -117,6 +119,7 @@
   <link rel="modulepreload" href="js/asteroids.js" />
   <link rel="modulepreload" href="js/spacecraft.js" />
   <link rel="modulepreload" href="js/interstellar.js" />
+  <link rel="modulepreload" href="js/gev.js" />
   <link rel="modulepreload" href="js/newsangles.js" />
   <link rel="modulepreload" href="js/osint-core.js" />
   <link rel="modulepreload" href="js/landscape.js" />
@@ -129,7 +132,7 @@
   <header class="topbar">
     <a class="brand" href="#" id="brand" title="Back to the whole Earth">
       <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" /><path d="M5 32h54M32 5c11 9 11 45 0 54M32 5c-11 9-11 45 0 54" /></svg>
-      <span>Global Intelligence Atlas</span><small class="ver">v2.39</small>
+      <span>Global Intelligence Atlas</span><small class="ver">v2.41</small>
     </a>
     <form class="search" id="search" role="search">
       <label class="sr" for="q">Search places and layers</label>
@@ -222,7 +225,7 @@
     <div class="mapctl" aria-label="Map controls">
       <button id="locate" title="Go to my location" aria-label="Go to my location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
       <button id="space-open" data-space="system" title="Fly out into the solar system: every planet where it is now" aria-label="Fly into space"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10" ry="3.6" transform="rotate(-24 12 12)"/></svg></button>
-      <button id="tilt" title="Tilt: look across the city (V). Shift + drag up or down to tilt by hand" aria-label="Tilt the view" aria-pressed="false"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 8 8h8l5 10z"/><path d="M6 13h12M10.5 8 9 18M13.5 8 15 18"/></svg></button>
+      <button id="tilt" title="Hilltop view: stand on the hills and look across the city in 3D (V). Shift + drag up or down tilts the globe by hand" aria-label="Hilltop view: tilt into 3D" aria-pressed="false"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 8 8h8l5 10z"/><path d="M6 13h12M10.5 8 9 18M13.5 8 15 18"/></svg></button>
       <button id="zin" title="Zoom in (+)" aria-label="Zoom in"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
       <button id="zout" title="Zoom out (−)" aria-label="Zoom out"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
       <div class="scalebar" id="scalebar" aria-hidden="true"><i></i><span></span></div>

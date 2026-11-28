@@ -4,6 +4,28 @@ Release notes for Global Intelligence Atlas (GIA), newest first. Versions before
 
 ---
 
+## 📻 v2.41: from God's Eye View: world radio, live transit, directions, drawing, detection boxes and real photos first
+
+- **World radio:** about 1,500 stations that stream online, at the places they broadcast from and coloured by what they play. Click one to listen and drag the analogue tuner: the globe flies from station to station.
+- **Detection boxes (D):** corner brackets and an id on every plane, ship, satellite, vehicle and pin in view, with a sweep line and the track count.
+- **Contacts (N):** everything tracked within 250 km of the middle of the view, nearest first; N jumps to the next one.
+- **Directions:** click a start and a finish for a drive, walk or cycle route along real roads with every turn and a street photo at each, then fly along it or keep it as a drawing.
+- **Draw:** areas, lines and pins on the real world, named, coloured and measured, kept on this device, saved and opened as GeoJSON.
+- **Live transit:** every bus, tram, subway and commuter train in Boston and every bus and streetcar in Toronto, with trails. **Bike share:** live bikes and docks in nine cities.
+- **Real photos first:** cards open with a real photograph of that aircraft, that ship or the place, credited to the photographer. Where the atlas has to draw something, it now says it is a representation.
+
+---
+
+## 🌄 v2.40: stand on the hills and look across the city, plus accessibility and security fixes
+
+- **Hilltop view:** the tilt button now takes you into the land instead of tipping a flat picture. You stand on the highest ground near where you were looking, with the real hills rising around you out to about 30 km, the satellite picture draped over them, the city's buildings standing up, and the sky and light of the time of day.
+- **Labels pop up** over the sights, peaks, parks, lakes, stations and districts you can see, each with how far and which way it is. Click one for its card, turn to face it or walk over to it.
+- **Look around** by dragging, with the arrow keys or the turn buttons; stand on the hill, at drone height or in a helicopter; stretch the hills two or three times taller for gentle country; double-click the land to walk there.
+- **Accessibility to WCAG 2.2 AA:** an automatic check (axe-core) of the app, the website and the new view now finds nothing; four kinds of problems it found are fixed (a wrong radio-button state on the page, a box without a role, low-contrast status text in the light theme, and unnamed fluid-lab controls).
+- **Security:** 11 known problems in the desktop app's Rust crates fixed by updates; security checks now fail on any finding; a page framed by another site hides behind an "open in its own tab" link; and a `security.txt` says how to report a problem.
+
+---
+
 ## 🔥 v2.39: a wildfire tracker
 
 - **Fires by age:** every NASA FIRMS hot spot is coloured by how long ago a satellite saw it (pale yellow in the last 3 hours, orange, then red a day ago), so a fire's burning edge is its brightest side. The old colouring by heat is one click away in the layer's options.

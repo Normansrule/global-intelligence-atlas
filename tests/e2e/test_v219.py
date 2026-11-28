@@ -56,7 +56,7 @@ with sync_playwright() as p:
     pg=b.new_page(viewport={'width':1280,'height':800}); errs=[]
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.route('**/*', handler); pg.route('https://overpass-api.de/**', overpass)
-    pg.add_init_script("try{localStorage.setItem('global-intelligence-atlas-version','2.39')}catch(e){}")
+    pg.add_init_script("try{localStorage.setItem('global-intelligence-atlas-version','2.41')}catch(e){}")
     pg.goto('http://localhost:8765/app/#@30,10,1.2&l=borders', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.globe", timeout=40000); pg.wait_for_timeout(2000)
     u=pg.evaluate("""async () => { const w = await import('./js/world.js'); const t = await import('./js/tilt.js');
@@ -92,7 +92,9 @@ with sync_playwright() as p:
     h=pg.evaluate("location.hash")
     check('a close-up link keeps its height (not rounded to 0)', re.search(r'@-?[\d.]+,-?[\d.]+,0\.0003', h), h)
     before=pg.evaluate("gia.globe.pointOfView()")
-    pg.click('#tilt'); pg.wait_for_timeout(3500)
+    pg.click('#tilt')
+    # v2.40: the tilt button also opens the hilltop view (test_v240.py); close it to look at the tilted globe
+    pg.wait_for_function("() => document.querySelector('.ht-overlay')", timeout=30000); pg.wait_for_timeout(300); pg.keyboard.press('Escape'); pg.wait_for_timeout(3500)
     eff=pg.evaluate("gia.tilter().effective()"); after=pg.evaluate("gia.globe.pointOfView()"); sky=pg.evaluate("gia.tilter().sky()")
     check('the tilt button swings the view down by 60°', 57<eff<=60.01 and pg.get_attribute('#tilt','aria-pressed')=='true', eff)
     check('… while "where am I looking" stays the same', abs(after['lat']-before['lat'])<1e-6 and abs(after['lng']-before['lng'])<1e-6 and abs(after['altitude']-before['altitude'])<1e-6, (before, after))

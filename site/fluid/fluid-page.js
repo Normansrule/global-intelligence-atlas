@@ -3,6 +3,16 @@
 // script under its Content-Security-Policy.
 const F = window.fluidLab; const f = F.config;
 const gui = document.querySelector('.dg.ac'); if (gui) document.querySelector('.fluid-stage').appendChild(gui);
+// v2.40: dat.gui draws its inputs without labels. Name each one after its row title so screen readers say what it changes
+// (WCAG 2.2 AA 1.3.1 and 4.1.2). The vendor file stays untouched.
+function labelGui(root) {
+  if (!root) return;
+  root.querySelectorAll('li.cr').forEach((row) => {
+    const name = row.querySelector('.property-name')?.textContent.trim(); if (!name) return;
+    row.querySelectorAll('input, select').forEach((el) => { if (!el.getAttribute('aria-label')) el.setAttribute('aria-label', name); });
+  });
+}
+labelGui(gui);
 f.SPLAT_RADIUS = 0.3;
 const col = () => F.color();
 const burst = (fn, n, gap = 30) => { for (let i = 0; i < n; i++) setTimeout(() => fn(i), i * gap); };

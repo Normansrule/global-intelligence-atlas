@@ -1428,8 +1428,7 @@ body.in-space #globe { cursor: grab; }
 /* the status bar steps back: hairline, smaller type, the frame rate and quality as one quiet control */
 .statusbar { border-top-color: var(--hair); }
 .statusbar .attribution { font-size: var(--fs-micro); color: var(--ink-2); opacity: 0.8; }
-.statusbar .quality { opacity: 0.75; transition: opacity var(--dur-ui) var(--ease-out); }
-.statusbar .quality:hover, .statusbar .quality:focus-within { opacity: 1; }
+.statusbar .quality { opacity: 1; } /* v2.40: no dimming, so the text keeps 4.5:1 contrast (WCAG 2.2 AA 1.4.3) */
 .statusbar .quality select { border-color: var(--hair); background: transparent; }
 
 /* the details panel fades in instead of appearing (opacity only, so its box never moves) */
@@ -1499,3 +1498,47 @@ body.in-space #globe { cursor: grab; }
 .fv-overlay .fv { margin: 0; }
 .fv-overlay .fv-canvas { aspect-ratio: auto; height: calc(100vh - 130px); }
 @media (max-width: 520px) { .wf-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* v2.40 hilltop view: a full-screen 3D scene over the globe (hilltop.js). Labels are HTML buttons laid over the canvas. */
+.ht-overlay { position: fixed; inset: 0; z-index: 70; background: #0d1426; color: #f4f6fa; overflow: hidden; }
+.ht-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+.ht-canvas:active { cursor: grabbing; }
+.ht-canvas:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.ht-top { position: absolute; z-index: 2; top: 0; left: 0; right: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding: 10px 16px; background: linear-gradient(rgba(6, 12, 24, 0.82), rgba(6, 12, 24, 0)); pointer-events: none; }
+.ht-top > * { pointer-events: auto; }
+.ht-title { display: flex; flex-direction: column; line-height: 1.2; text-shadow: 0 1px 3px #000; }
+.ht-title b { font-size: var(--fs-lead, 18px); }
+.ht-where { font-size: var(--fs-small, 13px); color: #d9e2ee; }
+.ht-ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ht-ctl .seg { display: inline-flex; border-radius: 999px; background: rgba(8, 14, 28, 0.78); border: 1px solid rgba(255, 255, 255, 0.22); padding: 2px; }
+.ht-overlay button { min-height: 32px; min-width: 32px; font: inherit; font-size: var(--fs-small, 13px); }
+.ht-ctl .seg button { border: 0; background: transparent; color: #e8eef6; padding: 4px 12px; border-radius: 999px; cursor: pointer; }
+.ht-ctl .seg button[aria-checked="true"] { background: #f4f6fa; color: #0b1622; font-weight: 600; }
+.ht-overlay .btn.ghost { background: rgba(8, 14, 28, 0.78); color: #f4f6fa; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.ht-overlay .btn.ghost[aria-pressed="true"] { border-color: #f4f6fa; }
+.ht-overlay button:focus-visible, .ht-overlay a:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+.ht-turn { position: absolute; z-index: 2; right: 16px; bottom: 44px; display: grid; grid-template-columns: repeat(2, 44px); gap: 6px; }
+.ht-turn .btn.ghost { width: 44px; height: 44px; padding: 0; border-radius: 12px; font-size: 16px; }
+.ht-hud { position: absolute; left: 16px; bottom: 30px; right: 130px; margin: 0; font-size: var(--fs-small, 13px); color: #f4f6fa; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+.ht-attr { position: absolute; left: 16px; bottom: 8px; right: 16px; margin: 0; font-size: 11px; color: #e3e9f1; text-shadow: 0 1px 2px #000, 0 0 6px #000; }
+.ht-pops, .ht-stems { position: absolute; inset: 0; z-index: 1; pointer-events: none; } /* stems in a layer under the labels, so none crosses a label */
+.ht-pop { position: absolute; left: 0; top: 0; display: grid; grid-template-columns: auto auto; column-gap: 6px; align-items: center; text-align: left; max-width: 220px;
+  padding: 4px 10px 4px 8px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(8, 14, 28, 0.84); color: #f4f6fa; cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); opacity: 0; visibility: hidden; transform-origin: 50% 100%; pointer-events: auto; will-change: transform; }
+.ht-stem { position: absolute; left: 0; top: 0; width: 1px; height: 10px; background: rgba(255, 255, 255, 0.75); box-shadow: 0 0 2px rgba(0, 0, 0, 0.6); transform-origin: 0 0; opacity: 0; }
+.ht-stem.on { opacity: 1; }
+.ht-pop.on { opacity: 1; visibility: visible; animation: ht-pop-in var(--dur-ui, 220ms) var(--ease-out, ease-out); }
+.ht-pop .ht-i { grid-row: span 2; color: #ffd166; font-size: 14px; }
+.ht-pop b { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ht-pop small { font-size: 11px; color: #d4dce8; white-space: nowrap; }
+.ht-pop:hover, .ht-pop:focus-visible { background: rgba(20, 34, 60, 0.95); border-color: #ffd166; }
+@keyframes ht-pop-in { from { opacity: 0; scale: 0.7; } to { opacity: 1; scale: 1; } }
+@media (prefers-reduced-motion: reduce) { .ht-pop.on { animation: none; } }
+.ht-card { position: absolute; z-index: 3; left: 16px; top: 84px; width: min(340px, calc(100vw - 32px)); padding: 12px 14px; border-radius: 14px; background: rgba(8, 14, 28, 0.92); border: 1px solid rgba(255, 255, 255, 0.28); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+.ht-card h3 { margin: 0 0 2px; font-size: 17px; }
+.ht-card .muted { color: #cdd6e3; margin: 0 0 6px; }
+.ht-card ul { margin: 0 0 10px; padding-left: 18px; font-size: 13px; }
+.ht-card .row { display: flex; flex-wrap: wrap; gap: 6px; }
+.ht-card .btn:not(.ghost) { background: #f4f6fa; color: #0b1622; border: 0; border-radius: 999px; padding: 4px 12px; cursor: pointer; font-weight: 600; }
+.ht-card a.btn { display: inline-flex; align-items: center; text-decoration: none; }
+@media (max-width: 640px) { .ht-ctl .seg button { padding: 4px 8px; } .ht-hud { right: 120px; bottom: 34px; } .ht-turn { bottom: 52px; } }

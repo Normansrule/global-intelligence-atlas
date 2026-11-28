@@ -1,0 +1,7 @@
+# Global Intelligence Atlas (GIA): how to report a security problem (RFC 9116).
+# Please report privately through GitHub, so the details stay private until a fix is out.
+Contact: https://github.com/Normansrule/global-intelligence-atlas/security/advisories/new
+Expires: 2027-11-26T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://normansrule.github.io/global-intelligence-atlas/.well-known/security.txt
+Policy: https://github.com/Normansrule/global-intelligence-atlas/blob/main/SECURITY.md

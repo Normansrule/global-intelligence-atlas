@@ -2,6 +2,7 @@
 # live-data snapshot in fixtures/; MOCK_CORS=1 makes flight and orbit hosts fail as a browser without CORS would.
 import json, random, time, os
 import watchmock
+import gevmock
 SP=os.path.dirname(os.path.abspath(__file__))
 random.seed(3); now=int(time.time()*1000)
 TLE=open(os.path.join(SP,'tle-fresh.txt')).read()
@@ -188,6 +189,8 @@ def handler(route):
         return route.fulfill(status=200, body=buildings_json(float(m.group(1)), float(m.group(2))), headers={'Content-Type':'application/json','Access-Control-Allow-Origin':'*'})
     if u.startswith('http://localhost') and '/app/data/weather.json' in u and not os.environ.get('MOCK_NO_WEATHER'): return route.fulfill(status=200, body=WEATHER, headers={'Content-Type':'application/json'})
     if u.startswith('http://localhost'): return route.continue_()
+    gv=gevmock.route(u)  # v2.41 radio, routes, transit, bikes, photos (gevmock.py)
+    if gv: return route.fulfill(status=gv[0], body=gv[1], headers={'Content-Type':gv[2],'Access-Control-Allow-Origin':'*'})
     w=watchmock.route(u)  # v2.25 live watch layers: sample answers in each service's own format (watchmock.py)
     if w: return route.fulfill(status=w[0], body=w[1], headers={'Content-Type':w[2],'Access-Control-Allow-Origin':'*'})
     b=None; ct='application/json'

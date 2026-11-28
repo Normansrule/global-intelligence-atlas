@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.39');localStorage.setItem('gia-theme','dark')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.41');localStorage.setItem('gia-theme','dark')}catch(e){}"
 now=int(time.time()*1000); MIN=60000
 # A fire in northern California that runs east about 1 km every 12-hour pass for three days (six passes).
 LAT, LNG = 39.70, -121.60; KLNG = 111.32*math.cos(math.radians(LAT))
@@ -36,7 +36,7 @@ with sync_playwright() as p:
     pg.route('**/*', local); pg.add_init_script(INIT)
     pg.goto('http://localhost:8765/app/#@39.7,-121.5,0.08&l=borders,fires', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.state && gia.state.data.fires", timeout=60000); pg.wait_for_timeout(1500)
-    check('version 2.39', pg.evaluate("() => gia.VERSION")=='2.39')
+    check('version 2.41', pg.evaluate("() => gia.VERSION")=='2.41')
     c=pg.evaluate("() => gia.state.chan.fires?.particles?.map((p) => [p.color, p.pts.length])")
     check('hot spots are coloured by age by default (newest pale yellow)', c and c[0][0].lower()=='#fff2a8' and sum(n for _,n in c)==len(LIVE)+1, c)
     peak=max(LIVE, key=lambda r: r[2])
@@ -79,7 +79,7 @@ with sync_playwright() as p:
     pg.click('#sect-tools [data-tool=wildfires]'); pg.wait_for_function("() => document.querySelector('#sect-tools [data-wf-fire]')", timeout=15000)
     n=pg.evaluate("() => document.querySelectorAll('#sect-tools [data-wf-fire]').length")
     check('Tools → Wildfire tracker lists the fire (and not the lone hot spot)', n==1, n)
-    nw=pg.evaluate("async () => { const s = await (await fetch('js/main.js')).text(); return s.includes('A wildfire tracker') && s.includes('data-tool=\"wildfires\"'); }")
+    nw=pg.evaluate("async () => { const s = await (await fetch('js/main.js')).text(); return s.includes(' wildfire tracker') && s.includes('data-tool=\"wildfires\"'); }")
     check("What's new has a Try button for the wildfire tracker", nw)
     check('no page errors', not errs, errs[:3])
     b.close()

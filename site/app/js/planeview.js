@@ -48,6 +48,7 @@ export function mountPlaneView(host, a) {
       <button role="radio" data-pv="bino" aria-checked="false">Binoculars 10×</button>
       <button role="radio" data-pv="street" aria-checked="false">Street level</button>
     </div>
+    <p class="repr" role="note">No photograph or 3D scan of this exact aircraft exists, so this is a representation: a typical model of its type at its real size, placed where its live position says. Its real photo, when one exists, is at the top of this card.</p>
     <canvas class="pv-canvas" aria-label="3D view of the aircraft"></canvas>
     <p class="pv-note muted"></p></div>`;
   const canvas = host.querySelector('canvas'); const note = host.querySelector('.pv-note');

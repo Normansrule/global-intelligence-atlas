@@ -35,7 +35,7 @@ function softTexture(stops) {
 
 /** Mounts the view in `host`. Returns { dispose, ready, state } or null without WebGL. */
 export function mountFireView(host, { fire: f, side = 180, wind = null }) {
-  host.innerHTML = `<div class="fv"><canvas class="fv-canvas" aria-label="The fire seen from the ground"></canvas>
+  host.innerHTML = `<div class="fv"><p class="repr" role="note">No photograph or 3D scan of this exact fire exists, so this is a representation: the real ground and the satellite hot spots, with flames and smoke drawn where they were detected.</p><canvas class="fv-canvas" aria-label="The fire seen from the ground"></canvas>
     <div class="fv-hud"><span class="fv-look"></span><span class="fv-note">Loading the ground around the fire…</span></div>
     <div class="fv-ctl row">
       <button class="btn ghost" data-fv="closer">Walk 250 m closer</button><button class="btn ghost" data-fv="back">Back off 250 m</button>

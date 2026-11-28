@@ -170,6 +170,8 @@ Davies, M. E., & Colvin, T. R. (2000). Lunar coordinates in the regions of the A
 
 DeFlock. (n.d.). *DeFlock: Crowdsourced map of automated license plate readers* [Data set]. https://deflock.me
 
+Deque Systems. (n.d.). *axe-core* (Version 4.10) [Computer software]. GitHub. https://github.com/dequelabs/axe-core
+
 Deutsche Welle. (n.d.). *World news feeds* [RSS feed]. Retrieved October 18, 2026, from https://rss.dw.com/xml/rss-en-all
 
 Die Autobahn GmbH des Bundes. (n.d.). *Autobahn App API: Webcams* [Data set]. Documented by bund.dev. https://autobahn.api.bund.dev/
@@ -217,6 +219,8 @@ Fintraffic. (n.d.). *Digitraffic: Marine AIS and road weather camera APIs* [Data
 Florida Department of Transportation. (n.d.). *FL511: Traffic cameras* [Data set]. Retrieved October 14, 2026, from https://fl511.com/
 
 Forum of Incident Response and Security Teams. (n.d.). *Exploit Prediction Scoring System (EPSS) API* [Data set]. Retrieved October 14, 2026, from https://www.first.org/epss/
+
+Foudil, E., & Shafranovich, Y. (2022). *A file format to aid in security vulnerability disclosure* (RFC 9116). Internet Engineering Task Force. https://doi.org/10.17487/RFC9116
 
 FRANCE 24 English. (n.d.). *France 24 English live* [Video live stream]. YouTube. https://www.youtube.com/channel/UCQfwfsi5VrQ8yKZ-UWmAEFg/live
 
@@ -354,6 +358,8 @@ Los Angeles Police Department. (n.d.). *Crime data from 2020 to present* [Data s
 
 Louisiana Department of Transportation and Development. (n.d.). *511LA: Traffic cameras* [Data set]. Retrieved October 14, 2026, from https://511la.org/
 
+Luxen, D., & Vetter, C. (2011). Real-time routing with OpenStreetMap data. In *Proceedings of the 19th ACM SIGSPATIAL International Conference on Advances in Geographic Information Systems* (pp. 513–516). ACM. https://doi.org/10.1145/2093973.2094062
+
 Magic UI. (n.d.). *Magic UI* [Computer software]. GitHub. https://github.com/magicuidesign/magicui
 
 MALCO2BZ. (2026). *WorldScope: Public world atlas* (WorldCam camera list) [Computer software and data set]. GitHub. Retrieved October 14, 2026, from https://github.com/MALCO2BZ/malco2b
@@ -361,6 +367,8 @@ MALCO2BZ. (2026). *WorldScope: Public world atlas* (WorldCam camera list) [Compu
 Mapbox. (n.d.). *Supercluster* [Computer software]. GitHub. https://github.com/mapbox/supercluster
 
 MapLibre contributors. (n.d.). *MapLibre GL JS* [Computer software]. GitHub. https://github.com/maplibre/maplibre-gl-js
+
+Massachusetts Bay Transportation Authority. (n.d.). *MBTA V3 API* [Application programming interface]. https://www.mbta.com/developers/v3-api
 
 Mayrhofer, A., & Spanring, C. (2010). *A uniform resource identifier for geographic locations (‘geo’ URI)* (RFC 5870). Internet Engineering Task Force. https://doi.org/10.17487/RFC5870
 
@@ -381,6 +389,8 @@ Ministère des Transports et de la Mobilité durable du Québec. (n.d.). *Québe
 Minor Planet Center. (n.d.). *MPC orbit (MPCORB) database*. International Astronomical Union. https://minorplanetcenter.net/iau/MPCORB.html
 
 MITRE Corporation. (n.d.). *CVE Program: CVE Services API* [Data set]. Retrieved October 14, 2026, from https://www.cve.org
+
+MobilityData. (n.d.). *General Bikeshare Feed Specification (GBFS)* [Standard]. https://gbfs.org/
 
 Montenbruck, O., & Gill, E. (2000). *Satellite orbits: Models, methods and applications*. Springer. https://doi.org/10.1007/978-3-642-58351-3
 
@@ -550,7 +560,11 @@ Petit, G., & Luzum, B. (Eds.). (2010). *IERS conventions (2010)* (IERS Technical
 
 Petrov, D. (n.d.). *ISS sim automatic docking system* [Computer software]. GitHub. https://github.com/DaniruKun/spacex-iss-docking-sim-autopilot
 
+Planespotters.net. (n.d.). *Public photo API* [Application programming interface]. https://www.planespotters.net/photo/api
+
 PROJ contributors. (2026). *PROJ coordinate transformation software library* [Computer software]. Open Source Geospatial Foundation. https://doi.org/10.5281/zenodo.5884394
+
+Radio Browser. (n.d.). *Radio Browser: Community driven database of internet radio stations* [Data set]. https://www.radio-browser.info/
 
 RainViewer. (n.d.). *Weather maps API: Global radar mosaic* [Data set]. Retrieved October 14, 2026, from https://www.rainviewer.com/api.html
 
@@ -569,6 +583,8 @@ RIPE Network Coordination Centre. (n.d.). *RIPEstat Data API* [Data set]. Retrie
 RNZ. (n.d.). *World news feeds* [RSS feed]. Retrieved October 18, 2026, from https://www.rnz.co.nz/rss/pacific.xml
 
 RTVE. (n.d.). *Canal 24 Horas (RTVE) live* [Video live stream]. Retrieved October 18, 2026, from https://rtvelivestream.rtve.es/rtvesec/24h/24h_main_dvr.m3u8
+
+Rust Secure Code Working Group. (n.d.). *RustSec advisory database* [Data set]. https://rustsec.org
 
 Schlömer, S., Bruckner, T., Fulton, L., Hertwich, E., McKinnon, A., Perczyk, D., Roy, J., Schaeffer, R., Sims, R., Smith, P., & Wiser, R. (2014). Annex III: Technology-specific cost and performance parameters. In O. Edenhofer et al. (Eds.), *Climate change 2014: Mitigation of climate change. Contribution of Working Group III to the Fifth Assessment Report of the Intergovernmental Panel on Climate Change* (pp. 1329–1356). Cambridge University Press. https://www.ipcc.ch/report/ar5/wg3/
 
@@ -676,6 +692,8 @@ U.S. Nuclear Regulatory Commission. (n.d.). *Planning zones*. Retrieved November
 
 Uber Technologies. (n.d.). *H3: A hexagonal hierarchical geospatial indexing system* [Computer software]. GitHub. https://github.com/uber/h3
 
+Umo IQ. (n.d.). *Public JSON feed: Vehicle locations, Toronto Transit Commission* [Data set]. https://retro.umoiq.com/
+
 United Nations Conference on Trade and Development. (n.d.). *Review of maritime transport*. https://unctad.org/topic/transport-and-trade-logistics/review-of-maritime-transport
 
 United Nations. (n.d.). *World news feeds* [RSS feed]. Retrieved October 18, 2026, from https://news.un.org/feed/subscribe/en/news/all/rss.xml
@@ -744,6 +762,8 @@ World Nuclear Association. (2024). *World uranium mining production*. https://wo
 
 World Resources Institute. (2021). *Global power plant database* (Version 1.3.0) [Data set]. https://datasets.wri.org/dataset/globalpowerplantdatabase
 
+World Wide Web Consortium. (2023). *Web Content Accessibility Guidelines (WCAG) 2.2* (W3C Recommendation). https://www.w3.org/TR/WCAG22/
+
 YouTube. (n.d.). *YouTube Live* [Video streaming service]. Retrieved October 14, 2026, from https://www.youtube.com
 
 Zippenfenig, P. (2023). *Open-Meteo.com weather API* [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.7970649
@@ -767,7 +787,13 @@ Zippenfenig, P. (2023). *Open-Meteo.com weather API* [Computer software]. Zenodo
 | (Van Flandern & Pulkkinen, 1979) | Moon position, distance and phase for the Moon and tides layer. | Published formulae |
 | (Norman, 2026b) | Every ~4 minutes, fetches feeds that browsers may not read directly (flights, launches, GDACS, orbits, GDELT news) and serves them with CORS headers. | AGPL-3.0 code; data keeps each source’s licence |
 | (NASA, n.d.-b) | Yesterday’s Earth base map. We acknowledge the use of imagery provided by services from NASA’s Global Imagery Browse Services (GIBS), part of NASA’s Earth Science Data and Information System (ESDIS). | Public domain; acknowledgement requested |
-| (Sidhu, 2026) | Inspiration for sensor looks and keyless browser data sources; typing a position or a geo: link into search (v2.24); the choice of live feeds for lightning, hurricane forecasts, wildfire outlines, restricted airspace and GPS interference, and its rule for an aircraft with poor GPS (v2.25). | MIT (ideas and source choices; no code copied) |
+| (Radio Browser, n.d.) | World radio: geolocated stations with HTTPS streams, and the tuner (v2.41). | Free open API and directory, no key; each stream belongs to its station (no formal data licence stated, see docs/ASSUMPTIONS.md) |
+| (Massachusetts Bay Transportation Authority, n.d.) | Live transit: Boston buses, subway, trams, commuter rail and ferries (v2.41). | MBTA Developer License Agreement (free; attribution to the MBTA) |
+| (Umo IQ, n.d.) | Live transit: Toronto buses and streetcars (v2.41). | TTC open data (Open Government Licence – Toronto), served by Umo |
+| (MobilityData, n.d.) | Bike share: live bikes and docks in nine cities (v2.41). | Each operator’s open data licence (Lyft System Data License; Open Government Licence – Toronto; Etalab Open Licence for Vélib’) |
+| (Luxen & Vetter, 2011) | Directions: drive, walk and cycle routes with turn-by-turn steps (v2.41). | Routes from OpenStreetMap data (ODbL 1.0); service under the FOSSGIS usage policy |
+| (Planespotters.net, n.d.) | A real photo of the exact aircraft at the top of its card (v2.41). | © each photographer; shown as a thumbnail with the photographer’s name and a link, as the API terms ask |
+| (Sidhu, 2026) | Inspiration for sensor looks and keyless browser data sources; typing a position or a geo: link into search (v2.24); the choice of live feeds for lightning, hurricane forecasts, wildfire outlines, restricted airspace and GPS interference, and its rule for an aircraft with poor GPS (v2.25); world radio with a tuner, live transit, bike share, directions, drawing, detection boxes and contacts (v2.41, ideas only). | MIT (ideas and source choices; no code copied) |
 | (airplanes.live, n.d.) | Regional aircraft fallback feed. | Free non-commercial API |
 | (adsbdb, n.d.) | Aircraft type, registration, photo and route for a selected flight (looked up live, never stored). | Courtesy API; route data © David Taylor & Jim Mason, not stored |
 | (Virtual Radar Server, 2026) | Airline names and codes, aircraft models, the country each aircraft address block belongs to, airports and 620,000 scheduled flight routes, built into the site by tools/build-flightdb.py. | CC0 1.0 (public domain) |
@@ -815,7 +841,7 @@ Zippenfenig, P. (2023). *Open-Meteo.com weather API* [Computer software]. Zenodo
 | (Windyty, n.d.) | Owner-submitted tourism and weather webcams, the largest publisher in the worldwide webcam layer. | Images © webcam owners; shown with attribution to Windy.com |
 | (OpenStreetMap contributors, n.d.) | Street map tiles for deep zoom. | ODbL 1.0 — © OpenStreetMap contributors |
 | (DeFlock, n.d.) | Project behind most mapped Flock and other ALPR cameras. | Data in OpenStreetMap (ODbL) |
-| (Olbricht, n.d.) | Live query of mapped cameras in view, and the building outlines for the street-level and 3D surroundings views. | Service for OSM data (ODbL) |
+| (Olbricht, n.d.) | Live query of mapped cameras in view, the building outlines for the street-level and 3D surroundings views, and the buildings and named places (sights, peaks, parks, districts) of the hilltop view (v2.40). | Service for OSM data (ODbL) |
 | (Electronic Frontier Foundation, n.d.) | Civil-liberties perspective on ALPR. | Reference |
 | (American Civil Liberties Union, 2013) | Policy report on ALPR data retention. | Reference |
 | (OurAirports, n.d.) | Airports layer and search. | Public domain |
@@ -865,7 +891,7 @@ Zippenfenig, P. (2023). *Open-Meteo.com weather API* [Computer software]. Zenodo
 | (World Bank, n.d.) | The country page: income per person, life expectancy, life in towns and cities, internet use, electricity, renewable energy and forest, each against the world with its trend since 1990. | CC BY 4.0 |
 | (Wikimedia Foundation, n.d.-e) | Short encyclopaedia summaries in the country and place cards. | CC BY-SA 4.0 |
 | (Nominatim contributors, n.d.) | Worldwide place search. | ODbL 1.0 — © OpenStreetMap contributors |
-| (Esri, n.d.) | Satellite imagery tiles for street-level zoom. | Esri terms of use — Esri, Maxar, Earthstar Geographics, and the GIS User Community |
+| (Esri, n.d.) | Satellite imagery tiles for street-level zoom, and the picture draped over the hills in the hilltop view (v2.40). | Esri terms of use — Esri, Maxar, Earthstar Geographics, and the GIS User Community |
 | (Ahlenius, 2014) | Tectonic plate boundaries. | ODC-BY 1.0 |
 | (U.S. Geological Survey, n.d.-a) | The earthquake event page: fault solution, shaking contours, felt reports, alert level, location quality and the aftershock sequence. | Public domain (U.S. Government) |
 | (Worden et al., 2020) | Modified Mercalli Intensity words and the ShakeMap colour scale for the shaking contours. | Public domain (U.S. Government) |
@@ -905,7 +931,7 @@ Zippenfenig, P. (2023). *Open-Meteo.com weather API* [Computer software]. Zenodo
 | (Schroeder et al., 2014) | How the fire hotspots are detected (Learn page of the fire layer). | Paper |
 | (RainViewer, n.d.) | Weather radar layer: the past two hours of rain and snow in 10-minute frames. | Free for personal and educational use with attribution |
 | (OpenSky Network, n.d.-c) | Weekly aircraft type table (ICAO 24-bit address → type and registration) that picks each plane’s shape and powers search by type. | Non-commercial research/education (OpenSky terms) |
-| (Tilezen, n.d.) | Ground heights for the street-level and 3D surroundings views. | Open data; attribution to the underlying sources (SRTM, GMTED, ETOPO1, national elevation models and others) |
+| (Tilezen, n.d.) | Ground heights for the street-level and 3D surroundings views, and the hills of the hilltop view out to 30 km (v2.40). | Open data; attribution to the underlying sources (SRTM, GMTED, ETOPO1, national elevation models and others) |
 | (AISStream, n.d.) | Live ships worldwide: the live-data job’s snapshot, the desktop app and the optional proxy. | Free with an API key; terms at aisstream.io |
 | (Cross, 2023) | Positions of the Sun, Moon, planets, Pluto and Jupiter’s four big moons, and which way each one faces, computed in the browser from the atlas clock. | MIT |
 | (Archinal et al., 2018) | The poles and prime meridians that turn the Moon and planets the way they really face (used through Astronomy Engine). | Published formulae |
@@ -957,6 +983,10 @@ Zippenfenig, P. (2023). *Open-Meteo.com weather API* [Computer software]. Zenodo
 | (European Space Agency, n.d.-a) | Rosetta and Philae at comet 67P/Churyumov–Gerasimenko, and the comet's size (v2.32). | Facts, not copied text |
 | (International Meteor Organization, n.d.) | Peak dates and typical hourly rates of the big annual meteor showers in the next 60 days (v2.31). | Facts (dates and rates), not copied text |
 | (Internet Assigned Numbers Authority, n.d.) | Local time and daylight-saving rules for every financial place (v2.29) and the world clock (v2.38), through the browser’s Intl API. | Public domain |
+| (World Wide Web Consortium [W3C], 2023) | The accessibility standard the app is checked against, level AA (v2.40). | W3C document licence (standard; nothing copied) |
+| (Deque Systems, n.d.) | Automatic WCAG 2.2 AA checks of the app, the website pages and the hilltop view in tests/e2e/test_v240.py (v2.40). | MPL-2.0 (test tool, downloaded by CI; not shipped) |
+| (Foudil & Shafranovich, 2022) | The format of site/.well-known/security.txt (v2.40). | IETF Trust (standard; nothing copied) |
+| (Rust Secure Code Working Group, n.d.) | Known security problems in the desktop app’s Rust crates, checked by cargo audit on every push (v2.14) and used to choose the v2.40 updates. | CC0-1.0 |
 | (Singla et al., 2014) | Light in fibre at about two-thirds of its speed in a vacuum and routes longer than the straight line, behind the cloud round-trip estimates (v2.29). | Reference |
 | (World Aquatics, n.d.) | An Olympic pool: 50 × 25 m and at least 2 m deep, so at least 2,500 m³ (v2.26). | Reference |
 | (National Interagency Fire Center, n.d.) | The Wildfire outlines layer: the mapped edge of each current US fire with its size, containment, cause and crews (v2.25). | US government work (public domain) |
@@ -1124,6 +1154,7 @@ Zippenfenig, P. (2023). *Open-Meteo.com weather API* [Computer software]. Zenodo
 | (ElevenLabs, n.d.) | v2.15 idea source for Listen (a voice for every page); Listen uses the system voice, no key or code. | MIT |
 | (Sidhu, 2026) | v2.16 idea source for the lifelike close-ups: simulated traffic on real roads. Ideas only; no code copied. | MIT |
 | (Sidhu, 2026) | v2.25 idea source for the live watch layers (lightning, hurricane forecasts, wildfire outlines, restricted airspace, GPS interference): which public feeds to use, their field names and its rule for an aircraft with poor GPS. Ideas only; no code copied. | MIT |
+| (Sidhu, 2026) | v2.41 idea source for world radio with an analogue tuner, live transit with trails, bike share, directions, drawing, detection boxes and contacts. Ideas and behaviour only; the code is the atlas’s own. | MIT |
 | (OpenStreetMap contributors, n.d.) | v2.16 close-ups: the roads the simulated traffic drives on and the buildings around it, via the Overpass API. | ODbL |
 | (codeptor, n.d.) | v2.16 idea source for the Print look (ordered dithering as a visual style). Ideas only: the repository has no licence file, so no code or text was copied. | No licence stated |
 | (Bayer, 1973) | The 4×4 ordered-dither threshold matrix behind the Print look. | Paper |

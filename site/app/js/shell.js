@@ -70,6 +70,14 @@ export function installShell(x) {
         <button class="tool" data-tool="sky">${g('sat', '#b7a3ff')}<b>Sky above here</b><small>Sun, Moon, satellites and planes overhead.</small></button>
         <button class="tool" data-hudscan="1">${g('eye', '#9ff8e8')}<b>Area scan [S]</b><small>Everything around the centre of the view.</small></button>
       </div>
+      <h4>Track, plan and draw</h4>
+      <div class="toolgrid">
+        <button class="tool" data-gev="detect" aria-pressed="${document.body.classList.contains('detect-on')}">${g('eye', '#7dffb2')}<b>Detection boxes [D]</b><small>A box and an id on everything tracked in view.</small></button>
+        <button class="tool" data-gev="contacts">${g('target', '#5fe3ff')}<b>Contacts [N]</b><small>Everything tracked within 250 km, nearest first.</small></button>
+        <button class="tool" data-gev="directions">${g('route', '#5fe3ff')}<b>Directions</b><small>Drive, walk or cycle from A to B, then fly it.</small></button>
+        <button class="tool" data-gev="draw">${g('pen', '#ffcf6b')}<b>Draw</b><small>Areas, lines and pins, measured and kept.</small></button>
+        <button class="tool" data-gev="radio">${g('radio', '#ffcf6b')}<b>World radio</b><small>Listen to stations around the world.</small></button>
+      </div>
       <h4>Monitor</h4>
       <div class="toolgrid">
         <button class="tool" data-tool="wildfires">${g('flame', '#ff9a3c')}<b>Wildfire tracker</b><small>The biggest fires now, how they spread, and the view from the ground.</small></button>

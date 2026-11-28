@@ -37,7 +37,7 @@ with sync_playwright() as p:
         res['health']=pg.evaluate(CHECK)
         pg.evaluate("() => { gia.watch.open(); document.querySelector('[data-watch=new]').click(); }"); pg.wait_for_timeout(500)
         res['watch']=pg.evaluate(CHECK)
-        pg.evaluate("() => document.querySelector('.rail [data-section=\"intel\"]').click()"); pg.wait_for_timeout(600)
+        pg.evaluate("() => document.querySelector('.rail [data-section=\"intel\"]').click()"); pg.wait_for_function("() => document.querySelector('[data-intel-tab=\"tools\"]')", timeout=20000); pg.wait_for_timeout(300)
         res['intel']=pg.evaluate(CHECK)
         pg.evaluate("() => document.querySelector('[data-intel-tab=\"tools\"]').click()"); pg.wait_for_timeout(300)
         pg.evaluate("() => document.querySelector('[data-intel-tool=\"redact\"]').click()"); pg.wait_for_timeout(300)

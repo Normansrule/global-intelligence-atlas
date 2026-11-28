@@ -17,7 +17,7 @@
 
 <sub><a href="https://normansrule.github.io/global-intelligence-atlas/">Website</a> · <a href="#-get-the-app">Install it from the browser, or which download to pick</a></sub>
 
-[![Version](https://img.shields.io/badge/version-2.39.0-1f4e9c)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.41.0-1f4e9c)](CHANGELOG.md)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 [![Deploy to Pages](https://github.com/Normansrule/global-intelligence-atlas/actions/workflows/pages.yml/badge.svg)](https://github.com/Normansrule/global-intelligence-atlas/actions/workflows/pages.yml)
 [![Tests](https://github.com/Normansrule/global-intelligence-atlas/actions/workflows/tests.yml/badge.svg)](https://github.com/Normansrule/global-intelligence-atlas/actions/workflows/tests.yml)
@@ -41,7 +41,7 @@
   <img src="site/docs-media/layers-dark.svg" alt="The layers of the atlas scrolling past as labelled chips, each with its colour: air quality, US weather warnings, live flights, earthquakes, ships, rocket launches, wildlife, satellites, undersea cables, landmarks and the rest" width="100%" />
 </picture>
 
-[What's new](#-new-in-v239-a-wildfire-tracker) · [Get the app](#-get-the-app) · [Click anything](#-click-anything) · [At a glance](#-at-a-glance) · [Web or desktop](#-web-app-and-desktop-app) · [Gallery](#-gallery) · [Features](#-features) · [Design](#-design) · [Progress](#-progress) · [How it works](#-how-it-works) · [Run it](#-run-it-yourself) · [References](#-data-and-references) · [Credits](#-credits) · [Changelog](CHANGELOG.md)
+[What's new](#-new-in-v240-stand-on-the-hills-and-look-across-the-city) · [Get the app](#-get-the-app) · [Click anything](#-click-anything) · [At a glance](#-at-a-glance) · [Web or desktop](#-web-app-and-desktop-app) · [Gallery](#-gallery) · [Features](#-features) · [Design](#-design) · [Progress](#-progress) · [How it works](#-how-it-works) · [Run it](#-run-it-yourself) · [References](#-data-and-references) · [Credits](#-credits) · [Changelog](CHANGELOG.md)
 
 <sub>Global Intelligence Atlas (GIA) is built on the basis of <a href="https://github.com/koala73/worldmonitor">World Monitor</a> by Elie Habib.</sub>
 
@@ -49,7 +49,21 @@
 
 ---
 
-## 🔥 New in v2.39: a wildfire tracker
+## 📻 New in v2.41: track, listen, plan and draw, after God's Eye View
+
+<p align="center"><img src="site/docs-media/v241-detect.jpg" alt="Detection boxes over Europe: thousands of live aircraft, each of the nearest 70 in green corner brackets, the nearest with their callsigns and track numbers, a reticle in the middle of the screen and a line reading TRACKS and BOXED with the position. On the right, a World radio card with an amber analogue tuner dial, its red needle over a row of coloured station marks." width="100%" /></p>
+<p align="center"><sub>Sample flights and stations (the build machine cannot reach the live feeds or the satellite picture).</sub></p>
+
+Ideas from [God's Eye View](https://github.com/bilawalsidhu/gods-eye-view) by Bilawal Sidhu (MIT), built in the Atlas's own code and kept key-free. **World radio**: about 1,500 stations that stream online, at the places they broadcast from; click one to listen and drag the **analogue tuner** to fly from station to station. **Detection boxes** (press **D**) put a bracket and an id on everything tracked in view. **Contacts** (press **N**) step through everything within 250 km, nearest first. **Directions** draws a drive, walk or cycle route along real roads with every turn and a street photo at each, then flies along it. **Draw** areas, lines and pins on the real world, measured and saved as GeoJSON. **Live transit** in Boston and Toronto with trails, and **bike share** in nine cities. And **real photos first**: cards open with a photograph of that aircraft, that ship or the place, credited to its photographer, and anything the Atlas has to draw (a typical plane model, simulated traffic) now says it is a representation.
+
+## 🌄 Also new in v2.40: stand on the hills and look across the city
+
+<p align="center"><img src="site/docs-media/v240-hilltop.jpg" alt="The hilltop view: standing on a wooded hill 715 m above sea level and looking west across a valley town 4.5 km away, its buildings standing up from the plain, a lake to the left, hills and far mountains fading into the haze on the horizon. Labels with thin stems pop up over the places in view: Belvedere viewpoint 8.3 km, Central Station 4.6 km, Torre Uno, the tallest building, 4.4 km, Civic Museum, Riverside, Parco Grande and the middle of the town. A card for Torre Uno says it is 4.4 km to the west, on ground 125 m above sea level and 180 m tall, with Turn to it and Stand beside it buttons." width="100%" /></p>
+<p align="center"><sub>A made-up valley town (the build machine cannot reach the terrain, imagery or map services), from the hill above it.</sub></p>
+
+The **tilt button** no longer just tips a flat picture. Zoom in on a city, press it (or **V**), and you **stand on the highest ground nearby**: the real hills rise around you out to about 30 km, the satellite picture is draped over them, the city's **buildings stand up**, and the sky and light follow the time of day. **Labels pop up** over the sights, peaks, parks, lakes, stations and districts in view, each with how far and which way; click one to **turn to it** or **walk over**. Look around by dragging, with the arrow keys or the turn buttons, rise to **drone or helicopter** height, or stretch gentle country's hills **two or three times taller**. Also in v2.40: the whole atlas checked against the **WCAG 2.2 AA** accessibility standard, **11 known security problems** in the desktop app's parts fixed, security checks that fail on any finding, and a guard against other sites framing the Atlas.
+
+## 🔥 Also new in v2.39: a wildfire tracker
 
 <p align="center"><img src="site/docs-media/v239-wildfire.jpg" alt="Left: a fire at night seen from a helicopter 450 m up, its burnt ground dark, the part burning now glowing orange along its edge with flames and smoke rising. Right: the fire's page: 9.7 km² seen burning, 144 hot spots, 3,960 MW, growing, spreading east at about 2 km a day, the fire weather, and a map of its hot spots coloured by age with a Play the spread button." width="100%" /></p>
 <p align="center"><sub>A made-up test fire in northern California (the build machine cannot reach NASA FIRMS), seen from a helicopter at night, and its page.</sub></p>
@@ -704,7 +718,9 @@ Fifteen lessons on the [Learn page](https://normansrule.github.io/global-intelli
 | v2.10 | The Global Intelligence Atlas (GIA) repository launch: this README, browser tuning, release branding |
 | v2.11 | Cameras from 22 more agencies and Osiris's worldwide webcam list, the rest of World Monitor's map datasets, markers that share a spot, economy, property and industry |
 | v2.12 | A News tab: headlines from 16 publishers' own feeds around the world and free live news channels from broadcasters' official streams |
-| **v2.39** | **A wildfire tracker: hot spots by age, each fire's spread played back over 7 days, and the view from the ground** |
+| **v2.41** | **After God's Eye View: world radio with a tuner, detection boxes, contacts, directions, drawing, live transit and bike share; real photos first, and drawn views labelled as representations** |
+| v2.40 | The hilltop view: stand on the real hills and look across the city in 3D, with labels over what you see; WCAG 2.2 AA accessibility; desktop security updates |
+| v2.39 | A wildfire tracker: hot spots by age, each fire's spread played back over 7 days, and the view from the ground |
 | v2.38 | A world clock with a meeting finder, and a website deploy that retries by itself |
 | v2.37 | Visitors from other stars: ʻOumuamua, Borisov and 3I/ATLAS on their real open paths, where each is now and how fast it is leaving |
 | v2.36 | **A sleeker look (frosted map controls, one-line layer rows, info buttons) and 22 spacecraft at work: L1, L2, Mars, Parker Solar Probe and the missions on the way** |

@@ -724,7 +724,7 @@ export function installCosmos({ globe, now, earthMaterial, eclipse, watchEclipse
 
   // ---------------------------------------------------------------- labels (a few DOM buttons, placed each frame)
   const host = document.getElementById('stage') ?? document.body;
-  const layer = document.createElement('div'); layer.className = 'space-labels'; layer.setAttribute('aria-label', 'The Sun, the Moon and the planets'); host.appendChild(layer);
+  const layer = document.createElement('div'); layer.className = 'space-labels'; layer.setAttribute('role', 'group'); layer.setAttribute('aria-label', 'The Sun, the Moon and the planets'); host.appendChild(layer);
   const L = {};
   for (const id of ORDER) {
     const el = document.createElement('button'); el.type = 'button'; el.className = 'space-label'; el.dataset.space = id;

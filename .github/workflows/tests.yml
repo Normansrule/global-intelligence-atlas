@@ -24,6 +24,20 @@ jobs:
       - run: pip install playwright==1.56.0 && python -m playwright install --with-deps chromium
       - name: v2.16 speed (every start-up module preloaded in parallel) and v2.25 offline shell (every start-up file cached by the service worker)
         run: node tools/build-preload.mjs --check
+      - name: v2.40 hilltop view, WCAG 2.2 AA accessibility (axe-core) and the framing guard
+        shell: bash
+        run: |
+          npm install --prefix /tmp/axe --no-save --no-audit --no-fund --ignore-scripts axe-core@4.10.2
+          echo "b511cd9dec01c76f4b2ad1723b66b6db37d4c2eb4ed199076e1829d9ee7b75e3  /tmp/axe/node_modules/axe-core/axe.min.js" | sha256sum -c -
+          node tests/hilltop/test-hillmath.mjs
+          AXE_JS=/tmp/axe/node_modules/axe-core/axe.min.js bash tests/e2e/run.sh test_v240.py | tee v240.log
+          grep -q "SUMMARY 32 / 32" v240.log
+      - name: v2.41 world radio, live transit, bike share, directions, drawing, contacts, detection boxes and real photos
+        shell: bash
+        run: |
+          node tests/gev/test-gev.mjs
+          AXE_JS=/tmp/axe/node_modules/axe-core/axe.min.js bash tests/e2e/run.sh test_v241.py | tee v241.log
+          grep -q "SUMMARY 25 / 25" v241.log
       - name: v2.39 wildfire tracker (fires from hot spots, spread, playback, the view from the ground)
         run: node tests/wildfire/test-wildfire.mjs && bash tests/e2e/run.sh test_v239.py | tee v239.log && grep -q "SUMMARY 19 / 19" v239.log
       - name: v2.38 world clock and meeting finder

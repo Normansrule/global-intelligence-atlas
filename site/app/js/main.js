@@ -66,7 +66,7 @@ import { isOffline, servedSince } from './lastknown.js'; // offline mode
 import { isDesktop, feedsReady, appConfig } from './feeds.js';
 import { REGISTRY, EXTRA_GROUPS, EDITIONS, editionOf, manifest, validateLayer, pluginNames } from './registry.js';
 import { DATASET_MODES, OPEN_DATA, WM_ONLY, datasetMode, setDatasetMode, infraData, origins } from './opendata.js';
-export const VERSION = '2.39';
+export const VERSION = '2.41';
 const NEW_VERSION = (() => { try { return localStorage.getItem('global-intelligence-atlas-version') !== VERSION; } catch { return false; } })();
 
 import { glyphSvg, unitSvg } from './icons.js';
@@ -78,6 +78,8 @@ const layerGlyph = (l) => LAYER_GLYPH[l.id] ?? (typeof l.pin === 'string' ? l.pi
 /** The symbol for one item (a wildfire → flame, a tanker → tanker…). */
 const itemGlyph = (ref) => { const l = ref && layerById[ref.layer]; if (!l) return null; try { return (typeof l.pin === 'function' ? l.pin(ref.d) : l.pin) ?? layerGlyph(l); } catch { return layerGlyph(l); } };
 import { orbitOf } from './layers.js';
+import { installGev } from './gevtools.js'; // v2.41 radio, transit, bikes, directions, draw, detection, contacts
+import { fillPhotos } from './photos.js'; // v2.41 real photos first
 import { passes, positions as satPositions } from './satellites.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -342,8 +344,36 @@ async function setTilt(deg) {
   if (deg > 0 && state.pov.altitude > 0.05) { const p = globe.pointOfView(); globe.pointOfView({ lat: p.lat, lng: p.lng, altitude: 0.012 }, reduceMotion ? 0 : 1600); if (!setTilt.told) { setTilt.told = true; toast('Tilt works close to the ground: zooming in. Shift + drag up or down to tilt by hand.'); } }
   t.set(deg); return t;
 }
-$('#tilt')?.addEventListener('click', () => setTilt((tilter?.get() ?? 0) > 0 ? 0 : 60));
-document.addEventListener('keydown', (e) => { if (!e.target.matches('input, select, textarea') && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'v' || e.key === 'V')) setTilt((tilter?.get() ?? 0) > 0 ? 0 : 60); });
+// v2.40 the tilt toggle opens the hilltop view (hilltop.js): real hills, the satellite picture draped over them,
+// the buildings standing up and labels over what you can see, from the highest ground near the middle of the screen.
+// Closing it leaves the globe tilted; V or the button again turns the tilt off.
+let hill = null; let hillLoading = null;
+async function openHill() {
+  if (hill || hillLoading || state.space) return;
+  const p = globe.pointOfView(); const label = placeName(p.lat, p.lng).replace(/^the /, '') || 'this place';
+  hillLoading = import('./hilltop.js').then((m) => {
+    hill = m.openHilltop({ lat: p.lat, lng: p.lng, label,
+      onReady: () => { globe.pauseAnimation?.(); },
+      onClose: (o) => { hill = null; globe.resumeAnimation?.(); if (o.tiltOff) setTilt(0); } });
+    return hill;
+  }).finally(() => { hillLoading = null; });
+  return hillLoading;
+}
+function toggleTiltView() {
+  const on = (tilter?.get() ?? 0) > 0;
+  if (on) { hill?.close(); return setTilt(0); }
+  const far = state.pov.altitude > 0.05;
+  const t = setTilt(60);
+  setTimeout(() => openHill(), far && !reduceMotion ? 1700 : 0);
+  return t;
+}
+$('#tilt')?.addEventListener('click', () => toggleTiltView());
+document.addEventListener('click', (e) => { // What's new: fly to Rio de Janeiro (hills all round the city) and stand on them
+  if (!e.target.closest?.('[data-try-hill]')) return;
+  closeNotes(); globe.pointOfView({ lat: -22.9519, lng: -43.2105, altitude: 0.004 }, reduceMotion ? 0 : 2500);
+  setTimeout(() => { if (!((tilter?.get() ?? 0) > 0)) toggleTiltView(); else openHill(); }, reduceMotion ? 50 : 2700);
+});
+document.addEventListener('keydown', (e) => { if (!e.target.matches('input, select, textarea') && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'v' || e.key === 'V')) toggleTiltView(); });
 { // Shift + drag up or down tilts by hand (the drag does not also turn the globe)
   let drag = null; const el = $('#globe');
   el?.addEventListener('pointerdown', (e) => { if (!e.shiftKey || e.button !== 0) return; drag = { y: e.clientY, from: tilter?.get() ?? 0 }; controls.enabled = false; el.setPointerCapture(e.pointerId); e.stopPropagation(); loadTilt(); }, true);
@@ -365,7 +395,7 @@ cosmos.setBodies(state.on.has('planets'));
 const stars = { set visible(v) { cosmos.setDark(v); airMaterial.uniforms.strength.value = v ? 1 : 0.7; }, get visible() { return cosmos.stars.visible; } };
 installTheme({ globe, stars, button: $('#theme-toggle') });
 // Sharper Earth: once the page is idle, add the relief and water maps, then swap the quick 2K day/night textures for 4K.
-(window.requestIdleCallback ?? ((f) => setTimeout(f, 2500)))(() => {
+(window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 4000 }) : (f) => setTimeout(f, 2500))(() => {
   const u = dayNightMaterial.uniforms; const texel = u.texel.value;
   loader.load('textures/earth-topology.png', (t) => { u.topo.value = t; texel.set(1 / t.image.width, 1 / t.image.height); gov?.wake(300); });
   loader.load('textures/earth-water.png', (t) => { u.water.value = t; gov?.wake(300); });
@@ -397,7 +427,7 @@ function setBase(base) {
   if (base === 'weather' && !state.excluded?.has('skyfx') && (!booted || !state.on.has('skyfx'))) { state.wxStyle = true; if (booted) toggleLayer('skyfx', true); else state.on.add('skyfx'); }
   if (state.base === 'weather' && base !== 'weather' && state.wxStyle) { state.wxStyle = false; if (state.on.has('skyfx')) toggleLayer('skyfx', false); }
   state.base = base; state.detailTiles = null;
-  document.querySelectorAll('[data-base]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.base === base)));
+  document.querySelectorAll('[role="radio"][data-base]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.base === base)));
   viewLabel();
   applyBase();
   refreshLayer('sun');
@@ -989,7 +1019,7 @@ function select(ref) {
   // Fewest words first: photo, name, the figures, then one row of buttons. Everything else waits under "More".
   const quick = zoomRow(c.probe ?? locOf(ref.d), ref.layer) + (c.links ?? []).filter((x) => x.url).map((x) => `<a class="btn ghost" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a>`).join('') + '<button class="btn ghost" data-share="1" title="Copy a link to this">Share</button>';
   openNotes(l.label, `
-    <div id="sel-wiki"></div>
+    <div id="sel-photo" class="sel-photo"></div><div id="sel-wiki"></div>
     <h3 class="withglyph">${itemGlyph(ref) ? glyphSvg(itemGlyph(ref), l.swatch, 30) : ''}<span>${esc(c.title)}</span></h3>${c.sub ? `<p class="sub">${esc(c.sub)}</p>` : ''}
     ${c.html ?? ''}${factsHtml(c.rows)}${c.body ? `<p class="fold" tabindex="0" role="button" aria-expanded="false" title="Show the full text">${esc(c.body)}</p>` : ''}
     ${c.actions?.length ? `<div class="row">${c.actions.map(([a, t]) => `<button class="btn ghost" data-action="${a}">${esc(t)}</button>`).join('')}</div><div id="sel-action"></div>` : ''}
@@ -1002,6 +1032,7 @@ function select(ref) {
   writeHash();
   if (c.probe) fillProbe(c.probe[0], c.probe[1]);
   if (c.wiki) wikiCard(c.wiki, key);
+  fillPhotos($('#sel-photo'), ref, c, { getFeed, alive: () => isOpen(key) }); // v2.41 real photos first (photos.js)
   if (c.fill) c.fill(() => isOpen(key));
   if (ref.layer === 'airports' && state.data.aircraft) runAction('airport-board');
 }
@@ -1132,6 +1163,7 @@ function groundClick(e, c) {
 function surfaceClick(lat, lng, country) {
   if (state.clickConsumed) return; // a marker already handled this click (globe.gl's own click can arrive a frame later)
   if (state.watchPick) return watch.pick(lat, lng);
+  if (state.groundTap) return state.groundTap(lat, lng); // v2.41 Directions and Draw (gevtools.js)
   if (state.mode === 'measure') return measureClick(lat, lng);
   if (state.mode === 'quiz') return quizClick(lat, lng);
   if (state.mode === 'trace') return tracer.trace(lat, lng);
@@ -1196,7 +1228,7 @@ async function lookAround(lat, lng, token) {
   const cams = state.data.cameras?.cams;
   if (cams) {
     const near = cams.map((c) => ({ c, km: astro.haversineKm(lat, lng, c.lat, c.lng) })).filter((x) => x.km < 25).sort((a, b) => a.km - b.km).slice(0, 4);
-    if (near.length && $('#probe-cams')) $('#probe-cams').innerHTML = `<h4>Live cameras nearby</h4><div class="camwall">${near.map(({ c, km }) => `<button class="camtile" data-cam="${esc(c.id)}"><img src="${esc(c.img)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"/><span>${esc(c.name)}</span><small>${km.toFixed(1)} km</small></button>`).join('')}</div>`;
+    if (near.length && $('#probe-cams')) $('#probe-cams').innerHTML = `<h4>Live cameras nearby</h4><div class="camwall">${near.map(({ c, km }) => `<button class="camtile" data-cam="${esc(c.id)}"><img src="${esc(c.img)}" alt="" loading="lazy" data-fallback="hide"/><span>${esc(c.name)}</span><small>${km.toFixed(1)} km</small></button>`).join('')}</div>`;
   }
   try {
     const d = 0.004;
@@ -1365,7 +1397,7 @@ function aboutPanel() {
     <div class="credit"><p><b>Global Intelligence Atlas grew out of <a href="https://github.com/koala73/worldmonitor" target="_blank" rel="noopener">World Monitor</a> by Elie Habib.</b>
     Its original 3D-globe concept, layer catalogue and curated datasets come from that project. Global Intelligence Atlas is now its own project: a static, server-free globe for the web and the desktop with live public feeds, deep-zoom imagery, tours, a quiz and teaching notes.</p></div>
     <p>Free software under the <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU AGPL v3.0</a>. You can read, copy and change the source code of this exact site: <a href="${esc(repo)}" target="_blank" rel="noopener">${esc(repo.replace('https://', ''))}</a>.</p>
-    <h4>Keyboard</h4>${rowsHtml([['C', 'Trace connections'], ['S', 'Area scan'], ['[ ]', 'Time machine slower / faster'], ['\\', 'Back to live time'], ['/', 'Search'], ['R', 'Auto-rotate'], ['1 – 4', 'Normal, night vision, thermal, CRT'], ['L', 'Layers'], ['?', 'Keyboard and about'], ['Ctrl+K', 'Find anything: layers, places, flights, tools'], ['T · Q · M', 'Tours, quiz, measure'], ['Esc', 'Close the details, then the section']])}
+    <h4>Keyboard</h4>${rowsHtml([['C', 'Trace connections'], ['S', 'Area scan'], ['[ ]', 'Time machine slower / faster'], ['\\', 'Back to live time'], ['/', 'Search'], ['R', 'Auto-rotate'], ['1 – 4', 'Normal, night vision, thermal, CRT'], ['L', 'Layers'], ['?', 'Keyboard and about'], ['Ctrl+K', 'Find anything: layers, places, flights, tools'], ['T · Q · M', 'Tours, quiz, measure'], ['D', 'Detection boxes on everything tracked'], ['N', 'Next contact nearby'], ['Esc', 'Close the details, then the section']])}
     <p><button class="btn ghost" data-health="open">Data health: is every source working?</button> <button class="btn ghost" data-manifest>Layer manifest</button> <button class="btn ghost" data-datasets>Datasets: open data or World Monitor</button></p>
     <h4>Data, libraries and references</h4>
     <p class="muted">What the atlas assumes, approximates or could not check, and why it chose each source: <a href="${esc(repo)}/blob/main/docs/ASSUMPTIONS.md" target="_blank" rel="noopener">assumptions, release by release</a>.</p>
@@ -1525,7 +1557,7 @@ function closeups(pov) {
   closeupLoading = true;
   import('./closeup.js').then((m) => {
     closeup = m.installCloseup({ globe, R, ships: () => (state.on.has('ships') ? state.data.ships : null),
-      note: (t) => { if (t === closeNote.text) return; closeNote.text = t; const a = $('#attribution'); if (a) { a.querySelector('.close-note')?.nextSibling?.remove(); a.querySelector('.close-note')?.remove(); if (t) a.insertAdjacentHTML('afterbegin', `<b class="close-note">${esc(t)}</b> · `); } if (t && !closeNote.told) { closeNote.told = true; toast('Close-up: ships are drawn at their real size; the cars are simulated on the real roads.'); } } });
+      note: (t) => { if (t === closeNote.text) return; closeNote.text = t; const a = $('#attribution'); if (a) { a.querySelector('.close-note')?.nextSibling?.remove(); a.querySelector('.close-note')?.remove(); if (t) a.insertAdjacentHTML('afterbegin', `<b class="close-note">${esc(t)}</b> · `); } if (t && !closeNote.told) { closeNote.told = true; toast('Close-up: the roads and buildings are real; the cars are a simulated representation of traffic, and ships are typical models at their real size.'); } } });
     closeup.update(state.pov);
   }).catch(() => { closeupLoading = false; });
 }
@@ -1783,7 +1815,7 @@ function setLook(look) {
   state.look = LOOKS.includes(look) ? look : 'normal';
   document.body.dataset.look = state.look;
   hud?.show(state.look === 'hud');
-  document.querySelectorAll('[data-look]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.look === state.look)));
+  document.querySelectorAll('[role="radio"][data-look]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.look === state.look)));
   viewLabel();
 }
 function viewLabel() {
@@ -1794,7 +1826,7 @@ function viewLabel() {
 document.getElementById('view-btn')?.addEventListener('click', () => shell?.open('map'));
 document.querySelectorAll('[data-look]').forEach((b) => b.addEventListener('click', () => setLook(b.dataset.look)));
 document.addEventListener('keydown', (e) => { if (!e.target.matches('input, select, textarea') && /^[1-6]$/.test(e.key)) setLook(LOOKS[Number(e.key) - 1]); });
-let hud = null; let tracer = null; let extras = null; let sky = null; let shell = null;
+let gev = null; let hud = null; let tracer = null; let extras = null; let sky = null; let shell = null;
 $('#gibs-date-input').max = new Date(Date.now() - 24 * 3600_000).toISOString().slice(0, 10);
 $('#gibs-date-input').value = gibsDate();
 $('#gibs-date-input').addEventListener('change', (e) => { state.gibsDate = e.target.value || null; applyBase(); });
@@ -1984,6 +2016,7 @@ api.liveOverview = () => {
 };
 shell = installShell({ $, esc, TOURS, closeNotes, closeDetails: () => { state.leftAuto = false; closeNotes(); }, openLive: () => live.openFeed('all'), openSaved: () => extras.viewsPanel(), openAbout: () => aboutPanel(), sky: () => sky.open(state.pov.lat, state.pov.lng), palette: () => extras.open() });
 installIntel({ ...api, shell });
+gev = installGev({ ...api, shell });
 installNewsDesk({ ...api, shell });
 $('#flights-chip').addEventListener('click', () => extras.flightsBoard());
 // Live countdowns in any open card
@@ -2016,7 +2049,24 @@ function layerName(label) {
 }
 function whatsNew() {
   const g = (n, c) => glyphSvg(n, c, 26);
-  openNotes(`What’s new in v${VERSION}`, `<h3>A wildfire tracker</h3>
+  openNotes(`What’s new in v${VERSION}`, `<h3>Track, listen, plan and draw: from God’s Eye View</h3>
+    <div class="newlist">
+      <span>${g('radio', '#ffcf6b')}<b>World radio:</b> thousands of stations that stream online, at the places they broadcast from. Click one to listen and drag the tuner: the globe flies from station to station. <button class="btn ghost" data-gev="radio">Turn on world radio</button></span>
+      <span>${g('eye', '#7dffb2')}<b>Detection boxes [D]:</b> corner brackets and an id on every plane, ship, satellite, vehicle and pin in view, with a sweep and the track count. <button class="btn ghost" data-gev="detect">Try it</button></span>
+      <span>${g('target', '#5fe3ff')}<b>Contacts [N]:</b> everything tracked within 250 km of the middle of the view, nearest first; press N to jump to the next. <button class="btn ghost" data-gev="contacts">Open contacts</button></span>
+      <span>${g('route', '#5fe3ff')}<b>Directions:</b> click a start and a finish for a drive, walk or cycle route along real roads, with every turn, then fly along it. <button class="btn ghost" data-gev="directions">Plan a route</button></span>
+      <span>${g('pen', '#ffcf6b')}<b>Draw:</b> areas, lines and pins on the real world, named and coloured, measured, kept on this device and saved as GeoJSON. <button class="btn ghost" data-gev="draw">Start drawing</button></span>
+      <span>${g('bus', '#ffcf6b')}<b>Live transit and bike share:</b> every bus, tram and train in Boston and Toronto with trails, and live bikes and docks in nine cities.</span>
+      <span>${g('camera', '#eef3f6')}<b>Real photos first:</b> cards open with a real photograph of that aircraft, that ship or the place, credited to its photographer. Where the atlas has to draw something (a typical plane or ship model, simulated traffic), the view now says plainly that it is a representation.</span>
+    </div>
+    <h4>From v2.40: stand on the hills and look across the city</h4>
+    <div class="newlist">
+      <span>${g('peak', '#9fd3ff')}<b>Hilltop view:</b> zoom in on a city and press the tilt button (or V). You stand on the highest ground nearby with the real hills rising around you out to about 30 km, the satellite picture draped over them and the buildings standing up. <button class="btn ghost" data-try-hill>Try it over Rio de Janeiro</button></span>
+      <span>${g('city', '#ffd166')}<b>Labels pop up</b> over the sights, peaks, parks, lakes and districts you can see, with how far and which way. Click one to turn to it or walk over.</span>
+      <span>${g('eye', '#c9b79a')}<b>Look around</b> by dragging, with the arrow keys or the turn buttons; go up to drone or helicopter height, or stretch gentle hills taller.</span>
+      <span>${g('badge', '#8fe3b0')}<b>Safer and easier to use:</b> 11 known problems in the desktop app’s parts fixed, and the whole atlas checked against the WCAG 2.2 AA accessibility standard.</span>
+    </div>
+    <h4>From v2.39: a wildfire tracker</h4>
     <div class="newlist">
       <span>${g('flame', '#ff9a3c')}<b>Fires by age:</b> every NASA FIRMS hot spot is now coloured by how long ago a satellite saw it, pale yellow in the last 3 hours to red a day ago, so the burning edge of a fire is its brightest side. <button class="btn ghost" data-tool="wildfires">Try the wildfire tracker</button></span>
       <span>${g('eye', '#ffd37a')}<b>Each fire’s page:</b> click a hot spot for its whole fire: how much ground it has burnt, which way and how fast it is spreading, whether it is growing, the fire weather, and its spread played back pass by pass over up to 7 days, on a map and on the globe.</span>
@@ -2382,7 +2432,7 @@ if (window.__TAURI_INTERNALS__) {
     if (a && new URL(a.href).origin !== location.origin) { e.preventDefault(); window.__TAURI_INTERNALS__.invoke('plugin:opener|open_url', { url: a.href }); }
   });
 }
-window.gia = { cosmos, layerManifest, loadPlugins, applyEdition, health, watch, planeCounts, lightCount, gov: () => gov, extras: () => extras, tracer: () => tracer, markers, pickAt: (x, y) => pickAt(x, y), live, applyPending, preset, VERSION, globe, state, setBase, toggleLayer, startTour, setMode, select, closeup: () => closeup, tilt: (d) => setTilt(d).then((t) => t.effective()), tilter: () => tilter, showLearn, surfaceClick, countryAt, setLook, refreshLayer, flightState, clock }; // for tinkering in the console
+window.gia = { cosmos, layerManifest, loadPlugins, applyEdition, health, watch, planeCounts, lightCount, gov: () => gov, extras: () => extras, tracer: () => tracer, markers, pickAt: (x, y) => pickAt(x, y), live, applyPending, preset, VERSION, globe, state, setBase, toggleLayer, startTour, setMode, select, closeup: () => closeup, tilt: (d) => setTilt(d).then((t) => t.effective()), tilter: () => tilter, gev: () => gev, openHill: () => openHill(), showLearn, surfaceClick, countryAt, setLook, refreshLayer, flightState, clock }; // for tinkering in the console
 
 // Fewer words on screen: long explanatory lines in the section drawer fold to one line ending in "…"; click or
 // press Enter on one to read it all. Short notes and status lines are left as they are.

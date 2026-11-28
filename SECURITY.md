@@ -56,14 +56,29 @@ the details stay private until a fix is out. Do not open a public issue for a se
   an exact version with a lock file, installed with `npm ci --ignore-scripts`.
 - API keys live only in GitHub Actions secrets, are passed to the one step that needs each, and are never printed.
 
+## Added in v2.40
+
+- **Known-vulnerable desktop crates updated.** `cargo audit` against the RustSec advisory database found 11
+  advisories in `desktop/src-tauri/Cargo.lock` (among them `rustls-webpki`, `tokio`, `url`, `quinn-proto` and
+  `webpki-roots`); all are fixed by patch-level updates and the lock file now audits clean. What remains are
+  "unmaintained" or "unsound" notes on crates inside Tauri's Linux (GTK) stack, which only a Tauri upgrade can remove.
+- **Security checks now fail on any finding.** The `cargo audit` and `npm audit` steps run with `shell: bash`, which
+  turns on `pipefail`, so a finding can no longer hide behind the `| tee` that saves the report. `npm audit` now fails
+  on low-severity advisories too, not only high ones.
+- **Framing guard.** Because GitHub Pages cannot send `frame-ancestors`, `guard.js` now covers any page that another
+  site frames with a single "open in its own tab" link, so hidden-frame click tricks have nothing to click.
+- **`/.well-known/security.txt`** (RFC 9116) says where to report a problem and when that notice expires.
+
 ## What is still open (honest limits)
 
 No software can be made impossible to attack. These are the known gaps, and why they remain:
 
 1. **GitHub Pages cannot send security headers.** The CSP is a `<meta>` tag, which cannot forbid framing
-   (`frame-ancestors`), so another site could show the Atlas inside a frame. There is nothing on the Atlas to click
-   that changes an account or spends money, so the harm is small. Moving the site behind Cloudflare Pages would allow
-   real headers.
+   (`frame-ancestors`). Since v2.40 a framed page hides itself behind a link (see above), but that guard is a script,
+   and a frame with scripts switched off would still show the page. There is nothing on the Atlas to click that
+   changes an account or spends money, so the harm is small. Moving the site behind Cloudflare Pages would allow
+   real headers. The `security.txt` file sits under the project's path, not the root of `normansrule.github.io`,
+   because a project site cannot write there.
 2. **Styles may be inline** (`style-src 'unsafe-inline'`) because the app sets thousands of positions and colours in
    `style` attributes. Injected CSS cannot run code, but could change how a page looks.
 3. **Pictures, video and data may come from any `https:` host** (`img-src`, `media-src`, `connect-src`), because

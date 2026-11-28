@@ -7,6 +7,7 @@
 //  2. Links can only go to http(s), mailto, tel or a place on this page. A feed that hands over a javascript: or
 //     data: link gets a dead link instead.
 //  3. Frames the app opens itself (live TV) are sandboxed so they can't move this page somewhere else.
+//  4. (v2.40) A page framed by another site covers itself with a link that opens it in its own tab.
 // New code should write data-fallback="remove|hide|figure|button" and data-onload="ready" instead of onerror/onload.
 (function () {
   'use strict';
@@ -84,4 +85,24 @@
     var a = e.target && e.target.closest && e.target.closest('a[href]');
     if (a && !SAFE_HREF.test((a.getAttribute('href') || '').replace(/[\u0000- ]/g, ''))) { e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);
+
+  // 4. (v2.40) Framing. GitHub Pages cannot send the frame-ancestors header, so another site could show the Atlas in
+  //    a hidden frame and trick clicks onto it ("clickjacking"). When the page finds itself framed by a different
+  //    site, it covers itself with one plain link that opens the Atlas in its own tab. Same-site frames still work.
+  function framedByStranger() {
+    if (window.top === window.self) return false;
+    try { return window.top.location.origin !== window.location.origin; } catch (e) { return true; }
+  }
+  if (framedByStranger()) {
+    var cover = function () {
+      if (document.getElementById('gia-framed')) return;
+      var a = document.createElement('a');
+      a.id = 'gia-framed'; a.href = window.location.href; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.textContent = 'Open the Global Intelligence Atlas in its own tab';
+      a.setAttribute('style', 'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;background:#0b1622;color:#fff;font:600 18px/1.4 system-ui,sans-serif;text-align:center');
+      document.documentElement.setAttribute('data-framed', '');
+      (document.body || document.documentElement).appendChild(a);
+    };
+    if (document.body) cover(); else document.addEventListener('DOMContentLoaded', cover);
+  }
 })();

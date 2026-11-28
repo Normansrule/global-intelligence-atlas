@@ -33,6 +33,7 @@ import { pesticideUseLayer, pesticideEstimatesLayer, toxicReleasesLayer, calEnvi
 import { WM_BASELINE } from './wmbaseline.js';
 import { companyNewsLayer, countryNewsLayer } from './companynews.js';
 import { housePricesLayer, homeValuesLayer, propertySalesLayer, exportsLayer, industryLayer, osmWorksLayer } from './economy.js';
+import { worldRadioLayer, transitLayer, bikeLayer, drawingsLayer } from './gevtools.js';
 import { SOURCES } from './sources.js';
 
 /** Groups the registry adds to the core ones, with the index they take. */
@@ -91,6 +92,11 @@ export const REGISTRY = [
   // v2.33 companies in the news, from credible outlets only (companynews.js)
   { make: () => companyNewsLayer(), after: 'economic' },
   { make: () => countryNewsLayer(), after: 'news' }, // v2.35 countries shaded by the news
+  // v2.41 after God's Eye View (gevtools.js)
+  { make: (api) => worldRadioLayer(api), after: 'radio' },
+  { make: (api) => transitLayer(api), after: 'aircraft' },
+  { make: (api) => bikeLayer(api), after: 'landmarks' },
+  { make: () => drawingsLayer(), after: 'bikeshare' },
 
 ];
 
@@ -106,7 +112,7 @@ export const EDITIONS = {
   lite: {
     label: 'Lite',
     about: 'For slow computers and phones: leaves out the heaviest layers (camera lists, the wind field, weather radar, the lightning image, replay, crime maps and square-mile pesticide records, home sales by postcode and factories mapped in OpenStreetMap).',
-    exclude: ['cameras', 'webcams', 'alpr', 'crime', 'wind', 'radar', 'lightning', 'replay', 'pur', 'propsales', 'osmworks'],
+    exclude: ['cameras', 'webcams', 'alpr', 'crime', 'worldradio', 'wind', 'radar', 'lightning', 'replay', 'pur', 'propsales', 'osmworks'],
     hideSections: [],
   },
 };
