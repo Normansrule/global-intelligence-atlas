@@ -94,3 +94,29 @@ body.detect-on #globe canvas { filter: saturate(0.85) contrast(1.05); }
 
 @keyframes gev-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .realphoto, .route-sum { animation: none; } body.radio-on .rail [data-section='layers']::after { animation: none; } }
+
+/* ================= v2.42: track anything, global context, scene director, Noir (js/tracker.js) */
+#trackfx { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.trackbar { position: absolute; left: 50%; top: 108px; transform: translateX(-50%); z-index: 6; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px;
+  max-width: min(760px, calc(100% - 32px)); padding: 8px 12px; border-radius: 14px; background: color-mix(in srgb, var(--panel) 88%, transparent); border: 1px solid color-mix(in srgb, var(--detect) 45%, var(--line));
+  box-shadow: 0 10px 30px #0006; backdrop-filter: blur(10px); font: 600 0.78rem ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); animation: gev-rise 0.3s ease-out both; }
+.trackbar[hidden] { display: none; }
+.trackbar .tb-lock { display: inline-flex; align-items: center; gap: 6px; color: var(--detect); letter-spacing: 0.06em; }
+.trackbar .tb-row i { font-style: normal; color: var(--ink-2); margin-right: 5px; letter-spacing: 0.08em; }
+.trackbar .tb-row { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.trackbar .btn { min-height: 30px; padding: 3px 10px; font: inherit; font-family: inherit; }
+body.tracking #globe { cursor: crosshair; }
+body.context-on .rail [data-section='layers']::before { content: ''; position: absolute; left: 8px; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.tool[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--accent); }
+.shots-list { margin: 8px 0; padding-left: 22px; font-size: 0.85rem; }
+.shots-list li { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
+.shots-list li > span:first-child { display: flex; flex-direction: column; }
+.shots-list small { color: var(--ink-2); }
+.shots-list .shape-act { grid-column: 1 / -1; }
+.dir-sec { color: var(--ink-2); font-size: 0.8rem; white-space: nowrap; }
+.dir-sec input { width: 4.2em; font: inherit; color: var(--ink); background: var(--sunk); border: 1px solid var(--line); border-radius: 6px; padding: 2px 4px; }
+/* Noir: black-and-white film with grain and a soft vignette (key 7) */
+body[data-look='noir'] #globe canvas { filter: grayscale(1) contrast(1.45) brightness(0.92); }
+body[data-look='noir'] .look-overlay { display: block; background: radial-gradient(circle, transparent 55%, rgba(0, 0, 0, 0.62) 100%), repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 2px), repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0 1px, transparent 1px 3px); animation: flicker 5s infinite steps(1); }
+@media (prefers-reduced-motion: reduce) { .trackbar { animation: none; } body[data-look='noir'] .look-overlay { animation: none; } }
+@media (max-width: 860px) { .trackbar { top: 96px; font-size: 0.72rem; gap: 4px 10px; } }

@@ -4,6 +4,16 @@ Release notes for Global Intelligence Atlas (GIA), newest first. Versions before
 
 ---
 
+## 🎯 v2.42: track anything, see the whole picture, direct the camera
+
+- **Track anything (F):** open a plane, ship, satellite, vehicle or place and press Track. The camera locks on, a fading trail grows behind it, a readout gives its height, speed, heading and position, and the nearest live camera within 50 km is one click away.
+- **Global context (G):** one switch for the full picture (flights, ships, satellites, quakes, fires, alerts, storms, conflicts and news) over the whole Earth; press G again for your exact view and layers back.
+- **Scene director:** keep views as shots, play them as a smooth camera tour, record a video clip, and share the tour as a link or a file.
+- **Real photos on more cards:** flight cards lead with the real aircraft; satellites, rockets, landmarks, ports and plants are looked up by name; a stand-in photo of the same type says so.
+- **Noir:** a black-and-white film look (key 7). The ISS docking scene and 3D surroundings now say they are representations.
+
+---
+
 ## 📻 v2.41: from God's Eye View: world radio, live transit, directions, drawing, detection boxes and real photos first
 
 - **World radio:** about 1,500 stations that stream online, at the places they broadcast from and coloured by what they play. Click one to listen and drag the analogue tuner: the globe flies from station to station.

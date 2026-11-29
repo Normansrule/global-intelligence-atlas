@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.41');localStorage.setItem('gia-theme','%s')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.42');localStorage.setItem('gia-theme','%s')}catch(e){}"
 # axe-core 4.10.2 (MPL-2.0), installed by the CI step; its SHA-256 is checked so a changed file cannot run here
 AXE_PATHS=[os.environ.get('AXE_JS', ''), '/tmp/axe/node_modules/axe-core/axe.min.js', '/tmp/claude-0/axe/node_modules/axe-core/axe.min.js']
 AXE_SHA='b511cd9dec01c76f4b2ad1723b66b6db37d4c2eb4ed199076e1829d9ee7b75e3'
@@ -26,7 +26,7 @@ with sync_playwright() as p:
     for theme in ('dark', 'light'):
         ctx=b.new_context(viewport={'width':1440,'height':900}, bypass_csp=True); pg=ctx.new_page(); pg.route('**/*', handler); pg.add_init_script(INIT % theme)
         pg.goto('http://localhost:8765/app/#@30,10,2.2&l=borders,quakes,fires', wait_until='commit'); pg.wait_for_function("() => window.gia && gia.globe && gia.state.data.quakes", timeout=60000); pg.wait_for_timeout(3000)
-        if theme=='dark': check('version 2.40', pg.evaluate("() => gia.VERSION")=='2.41')
+        if theme=='dark': check('version 2.40', pg.evaluate("() => gia.VERSION")=='2.42')
         v=axe(pg); check(f'the app meets WCAG 2.2 AA in the {theme} theme (axe-core: no violations)', not v, v)
         if theme=='dark':
             check('the page itself is not marked as a ticked radio button', pg.evaluate("() => document.body.getAttribute('aria-checked')") is None)

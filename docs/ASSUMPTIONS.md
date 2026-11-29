@@ -8,6 +8,26 @@ Every release adds a section at the top. `tests/docs/check_release.py` fails if 
 
 ---
 
+## v2.42: track anything, global context, the scene director, Noir, and real photos on more cards
+
+More features after God's Eye View (Sidhu, 2026), MIT licence (`LICENSES/godseyeview-MIT.txt`): click to track, the one-switch full picture, and camera tours for clips. Ideas and behaviour only; the code is the atlas's own (`site/app/js/tracker.js`, `site/app/js/trackmath.js`). Photos still come from Planespotters.net (n.d.) and Wikimedia Commons; no new services.
+
+**Overlap check:** the atlas already had Follow this flight (flights only, no trail or readout), guided tours (fixed, not your own), the sensor looks NVG, thermal, CRT, HUD and Print, share links and the tilt button. Track anything generalises Follow to every layer; the Scene director lets you make your own tours; Noir is the one God's Eye View look the atlas lacked. Still not taken: voice and chat with an AI, the MCP server, Google Photorealistic 3D Tiles and Cesium (keys and terms that do not fit a key-free public site).
+
+- **Judgement:** a tracked thing is found again after each feed refresh by a stable key: its transponder address, MMSI, NORAD number, IMO number or station id, else its name. Something that disappears from its feed stays at its last position and the readout keeps the last figures.
+- **Approximation:** when a feed gives no speed or heading (satellites, some vehicles), the readout works them out from the last two fixes of the trail at least a second apart, on a sphere of 6,371 km, so they lag by up to one refresh.
+- **Approximation:** the trail is the positions seen since you started tracking (up to 60, a new one only after 15 m of movement), joined by straight lines on screen, not the exact path flown or sailed.
+- **Judgement:** the camera hand-off offers the nearest camera within 50 km that publishes a picture (the traffic cameras and, when loaded, the worldwide webcams). It says how far away it is; a camera 40 km off shows the area, not the tracked thing.
+- **Judgement:** Global context turns on only layers that were off (flights, ships, satellites, earthquakes, fire hot spots, disaster alerts, hurricane forecasts, conflict zones, news) and, when you leave it, turns off only those and returns the camera to where it was. Layers you change in between are left as you set them.
+- **Approximation:** the director flies between shots with an ease-in-out curve, latitude and height eased on a log scale, longitude the short way round, rising by up to 1.5 Earth radii on long hops so the camera never skims the ground between far shots. It is a smooth path for a clip, not a great-circle flight.
+- **Assumption:** Record a clip uses the browser's own MediaRecorder on the globe canvas (WebM, VP9 or VP8 where supported). Panels and labels drawn outside the globe canvas are not in the clip. Nothing is uploaded; the clip stays on the device until you download it.
+- **Judgement (real photos, Alek, 28 November 2026):** cards for named things (landmarks, ports, power and nuclear plants, airports, spaceports, mines, data centres, AI labs, bases, chokepoints, cities, satellites, space stations and rockets) now search Wikimedia Commons by the name before photos nearby. A plane with no photo of its own shows a photo of the same type and a ship one of the same kind, captioned "Same type, not this aircraft" or "like it, not this ship", so a stand-in is never passed off as the thing itself. Flight cards now lead with the real aircraft too (in v2.41 they did not).
+- **Not verified:** a Commons search by name can return a photo of something else with the same name (a ship and a town called the same). The caption always names the source and links the file page so it can be checked.
+- **Judgement:** the ISS docking scene and the 3D surroundings in camera cards now say they are representations (NASA's model and a drawn capsule; real heights with mapped buildings raised to their size), like the plane, ship, fire and hilltop views since v2.41.
+- **Not verified:** Planespotters.net and Wikimedia Commons cannot be reached from the build environment; the searches were tested with answers in each service's own format (`tests/e2e/gevmock.py`, `tests/e2e/test_v242.py`, `tests/track/test-track.mjs`).
+
+---
+
 ## v2.41: from God's Eye View (world radio, live transit, bike share, directions, drawing, detection boxes, contacts) and real photos first
 
 Features after God's Eye View (Sidhu, 2026), MIT licence (`LICENSES/godseyeview-MIT.txt`). Ideas and behaviour only: the atlas's code is its own (`site/app/js/gev.js`, `site/app/js/gevtools.js`, `site/app/js/photos.js`, `site/app/css/gev.css`). Sources: Radio Browser (n.d.), the MBTA V3 API (Massachusetts Bay Transportation Authority, n.d.), Umo IQ (n.d.) for the Toronto Transit Commission (TTC), GBFS (MobilityData, n.d.), OSRM (Luxen & Vetter, 2011) on the FOSSGIS servers over OpenStreetMap, Planespotters.net (n.d.), Wikimedia Commons and Panoramax (n.d.).

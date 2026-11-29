@@ -410,6 +410,7 @@ EXTRA_USE = [
  ('godseye', 'v2.16 idea source for the lifelike close-ups: simulated traffic on real roads. Ideas only; no code copied.', 'MIT'),
  ('godseye', 'v2.25 idea source for the live watch layers (lightning, hurricane forecasts, wildfire outlines, restricted airspace, GPS interference): which public feeds to use, their field names and its rule for an aircraft with poor GPS. Ideas only; no code copied.', 'MIT'),
  ('godseye', 'v2.41 idea source for world radio with an analogue tuner, live transit with trails, bike share, directions, drawing, detection boxes and contacts. Ideas and behaviour only; the code is the atlas’s own.', 'MIT'),
+ ('godseye', 'v2.42 idea source for Track anything (camera lock, trail, readout, camera hand-off), Global context, the Scene director (camera tours and clips) and the Noir look. Ideas and behaviour only; the code is the atlas’s own.', 'MIT'),
  ('osm', 'v2.16 close-ups: the roads the simulated traffic drives on and the buildings around it, via the Overpass API.', 'ODbL'),
  ('ditherskill', 'v2.16 idea source for the Print look (ordered dithering as a visual style). Ideas only: the repository has no licence file, so no code or text was copied.', 'No licence stated'),
  ('bayer1973', 'The 4×4 ordered-dither threshold matrix behind the Print look.', 'Paper'),

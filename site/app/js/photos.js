@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Global Intelligence Atlas v2.41: real photographs first. Every card the atlas opens tries, in order:
+// Global Intelligence Atlas v2.41 (v2.42: by name, and same type said so): real photographs first. Every card the atlas opens tries, in order:
 //   • an aircraft: a photo of that exact aircraft by its transponder address (Planespotters.net public photo API);
 //   • a ship: a photo of that exact ship by its IMO number, then by its name (Wikimedia Commons);
+//   • v2.42: a named thing (landmark, port, plant, satellite, rocket…) by its name; failing the exact plane or ship,
+//     a photo of the same type or kind, captioned so ("Same type, not this aircraft");
 //   • anything else with a place: real photographs taken within 3 km of it (Wikimedia Commons, by location).
 // Each photo carries its photographer and licence and links to its page, as both services ask. When there is no photo
 // the card says so rather than showing a drawing. Pure helpers are exported for tests.
@@ -41,20 +43,43 @@ export function photosHtml(ps, what = 'Photos nearby') {
   return `<figure class="realphoto"><a href="${esc(h.page)}" target="_blank" rel="noopener"><img src="${esc(h.src)}" alt="${esc(h.title ?? what)}" loading="lazy" data-fallback="figure"/></a><figcaption>${esc(what)} · ${cap(h)}</figcaption></figure>${rest.length ? `<div class="realphoto-more">${rest.slice(0, 3).map((p) => `<a href="${esc(p.page)}" target="_blank" rel="noopener" title="${cap(p)}"><img src="${esc(p.src)}" alt="${esc(p.title ?? '')}" loading="lazy" data-fallback="remove"/></a>`).join('')}</div>` : ''}`;
 }
 
+/** Layers whose cards name one real thing (a landmark, a port, a satellite…), so a photo can be searched by its name. */
+export const NAMED = ['landmarks', 'ports', 'power', 'nuclear', 'airports', 'satellites', 'stations', 'spaceports', 'mining', 'internet', 'datacenters', 'ailabs', 'techhqs', 'bases', 'chokepoints', 'cities', 'launches'];
+const NO_NEARBY = ['aircraft', 'satellites', 'stations', 'sun', 'moon', 'planets', 'launches'];
+/** A card's position, from its probe ([lat, lng] or {lat, lng}) or the thing itself; null without a real one. */
+export function placeOf(card, d = {}) {
+  const pr = card?.probe;
+  const c = Array.isArray(pr) ? pr : pr && typeof pr === 'object' ? [pr.lat, pr.lng ?? pr.lon] : [d.lat, d.lng ?? d.lon];
+  return c.length === 2 && c.every((v) => v != null && v !== '' && Number.isFinite(Number(v))) ? c.map(Number) : null;
+}
+/** v2.42: the searches to try, in order, as [source, url, parser, caption]. The exact thing first, then a thing of
+ * the same name, then (said so in the caption) the same type or kind, then photos taken nearby. */
+export function photoPlan(ref, card) {
+  const d = ref?.d ?? {}; const layer = ref?.layer; const tries = [];
+  const hex = d.id ?? d.hex ?? '';
+  if (layer === 'aircraft') {
+    if (/^[0-9a-f]{6}$/i.test(hex)) tries.push(['planespotters', planespottersUrl(hex), parsePlanespotters, 'This aircraft']);
+    const type = card?.photo?.type; if (type && String(type).length > 2) tries.push(['commons', commonsSearchUrl(`"${type}" aircraft`), parseCommons, `Same type (${type}), not this aircraft`]);
+  }
+  if (layer === 'ships') {
+    const imo = card?.photo?.imo ?? d.imo; const name = card?.photo?.name ?? d.name; const kind = card?.photo?.kind;
+    if (imo && /^\d{7}$/.test(String(imo))) tries.push(['commons', commonsSearchUrl(`"IMO ${imo}"`), parseCommons, 'This ship']);
+    if (name && String(name).length > 3) tries.push(['commons', commonsSearchUrl(`"${name}" ship`), parseCommons, 'A ship of this name']);
+    if (kind && String(kind).length > 2) tries.push(['commons', commonsSearchUrl(`${kind} at sea`), parseCommons, `A ${String(kind).toLowerCase()} like it, not this ship`]);
+  }
+  if (NAMED.includes(layer)) {
+    const name = String(card?.photo?.q ?? card?.title ?? '').split('|')[0].trim();
+    if (name.length > 3) tries.push(['commons', commonsSearchUrl(`"${name}"`), parseCommons, layer === 'satellites' || layer === 'stations' ? 'This spacecraft' : layer === 'launches' ? 'This rocket' : 'This place']);
+  }
+  const at = placeOf(card, d);
+  if (at && !NO_NEARBY.includes(layer)) tries.push(['commons', commonsNearUrl(at[0], at[1]), parseCommons, 'Photos taken nearby']);
+  return tries;
+}
+
 /** Fill `el` with real photos for a selected thing. `getFeed` is feeds.js's; `alive()` says the card is still open. */
 export async function fillPhotos(el, ref, card, { getFeed, alive = () => true }) {
   if (!el) return;
-  const d = ref?.d ?? {}; const layer = ref?.layer;
-  const pr = card?.probe; const cand = Array.isArray(pr) ? pr : pr && typeof pr === 'object' ? [pr.lat, pr.lng ?? pr.lon] : [d.lat, d.lng ?? d.lon];
-  const at = cand.map(Number).every(Number.isFinite) && cand.length === 2 && cand[0] != null && cand[1] != null ? cand.map(Number) : null;
-  const tries = [];
-  if (layer === 'aircraft' && /^[0-9a-f]{6}$/i.test(d.id ?? d.hex ?? '')) tries.push(['planespotters', planespottersUrl(d.id ?? d.hex), parsePlanespotters, 'This aircraft']);
-  if (layer === 'ships') {
-    const imo = card?.photo?.imo ?? d.imo; const name = card?.photo?.name ?? d.name;
-    if (imo && /^\d{7}$/.test(String(imo))) tries.push(['commons', commonsSearchUrl(`"IMO ${imo}"`), parseCommons, 'This ship']);
-    if (name && String(name).length > 3) tries.push(['commons', commonsSearchUrl(`"${name}" ship`), parseCommons, 'A ship of this name']);
-  }
-  if (at && !['aircraft', 'satellites', 'stations', 'sun', 'moon', 'planets'].includes(layer)) tries.push(['commons', commonsNearUrl(at[0], at[1]), parseCommons, 'Photos taken nearby']);
+  const tries = photoPlan(ref, card);
   for (const [id, url, parse, what] of tries) {
     try {
       const ps = parse(await getFeed(id, url, { ttl: 86_400_000, timeout: 12_000 }));

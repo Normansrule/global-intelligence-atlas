@@ -10,7 +10,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 
 /** Mounts the view in `host`. Returns { dispose, ready: Promise<landscape> } or null without WebGL. */
 export function mountSurroundings(host, { lat, lng, label = 'This place', radiusM = 1200, buildingsM = 600 }) {
-  host.innerHTML = `<div class="sv"><canvas class="sv-canvas" aria-label="3D view of the landscape around ${esc(label)}"></canvas><p class="sv-note muted">Loading the terrain and buildings around ${esc(label)}…</p></div>`;
+  host.innerHTML = `<div class="sv"><canvas class="sv-canvas" aria-label="3D view of the landscape around ${esc(label)}"></canvas><p class="sv-note muted">Loading the terrain and buildings around ${esc(label)}…</p><p class="repr" role="note">A representation of this spot: real heights and mapped building outlines raised to their size, not a photograph.</p></div>`;
   const canvas = host.querySelector('canvas'); const note = host.querySelector('.sv-note');
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); } catch { host.innerHTML = '<p class="muted">The 3D view needs WebGL.</p>'; return null; }

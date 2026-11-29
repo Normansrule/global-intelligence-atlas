@@ -76,6 +76,9 @@ export function installShell(x) {
         <button class="tool" data-gev="contacts">${g('target', '#5fe3ff')}<b>Contacts [N]</b><small>Everything tracked within 250 km, nearest first.</small></button>
         <button class="tool" data-gev="directions">${g('route', '#5fe3ff')}<b>Directions</b><small>Drive, walk or cycle from A to B, then fly it.</small></button>
         <button class="tool" data-gev="draw">${g('pen', '#ffcf6b')}<b>Draw</b><small>Areas, lines and pins, measured and kept.</small></button>
+        <button class="tool" data-track="1" aria-pressed="false">${g('lock', '#7dffb2')}<b>Track what is open [F]</b><small>Camera lock, a trail and a live readout.</small></button>
+        <button class="tool" data-gctx="1" aria-pressed="false">${g('globe2', '#5fe3ff')}<b>Global context [G]</b><small>The full picture, then your view back.</small></button>
+        <button class="tool" data-gev-dir="1">${g('film', '#ffcf6b')}<b>Scene director</b><small>Shots, smooth camera tours, clips.</small></button>
         <button class="tool" data-gev="radio">${g('radio', '#ffcf6b')}<b>World radio</b><small>Listen to stations around the world.</small></button>
       </div>
       <h4>Monitor</h4>

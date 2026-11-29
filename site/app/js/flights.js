@@ -11,6 +11,7 @@ import { getFeed, getSnapshot, isDesktop, liveProxy, viaOf, feedsReady } from '.
 import { haversineKm, greatCirclePoints, fmtLat, fmtLng, localSolarTime } from './astro.js';
 import { classOf, planeGeometry as modelGeometry, CLASS_IDS, CLASSES, trueHalfLength } from './planes3d.js';
 import { mountPlaneView } from './planeview.js';
+import { fillPhotos } from './photos.js'; // v2.42: the real photo leads the flight card too
 import { loadFlightDb, decodeCall, model, registeredIn, scheduledRoute, parseFlightQuery, findAirlines } from './flightdb.js';
 let planeView = null;
 
@@ -612,6 +613,7 @@ async function openDeck(a, api) {
   routeInfo(a.call, a).then(() => { if (api.isOpen(`flight:${a.id}`)) { updateDeck(a); api.refreshLayer('aircraft', { soft: true }); } });
   api.openNotes('Flight view', `
     <div class="deck" data-key="flight:${a.id}">
+      <div id="deck-realphoto" class="sel-photo"></div>
       <p class="kicker">${a.src ?? ''}</p>
       <div class="fl-head"><h3>${esc(d?.flight ?? (a.call || a.id.toUpperCase()))}</h3>${d?.flight ? `<span class="fl-call">${esc(a.call)}</span>` : ''}</div>
       <p class="sub" id="deck-airline">${esc([d?.airline, m?.name ?? a.desc ?? a.type].filter(Boolean).join(' · ') || 'Looking up aircraft…')}</p>
@@ -622,6 +624,7 @@ async function openDeck(a, api) {
         <button class="btn" data-deck="follow">Follow this flight</button>
         <button class="btn ghost" data-deck="window">Window view</button>
         <button class="btn ghost" data-deck="stop">Stop following</button>
+        <button class="btn ghost" data-track="1" title="Lock on with a trail and a live readout (F)">Track</button>
         <button class="btn ghost" data-share="1">Copy link</button>
       </div>
       <h4>3D model of this aircraft</h4><div id="deck-3d"></div>
@@ -635,6 +638,7 @@ async function openDeck(a, api) {
       <p class="muted">Squawk ${esc(a.squawk ?? '—')} · ICAO address ${esc(a.id)} · <a href="https://globe.adsb.lol/?icao=${encodeURIComponent(a.id)}" target="_blank" rel="noopener">Track on adsb.lol</a></p></details>
     </div>`, `flight:${a.id}`);
   planeView?.dispose(); planeView = mountPlaneView(document.getElementById('deck-3d'), a);
+  fillPhotos(document.getElementById('deck-realphoto'), { layer: 'aircraft', d: a }, { photo: { type: m?.name ?? a.desc ?? null } }, { getFeed, alive: () => api.isOpen(`flight:${a.id}`) });
   api.refreshLayer('aircraft', { soft: true });
   if (!a.type && await fillTypes([a])) { planeView?.update(); if (api.isOpen(`flight:${a.id}`)) { document.getElementById('deck-aircraft').innerHTML = api.factsHtml(aircraftRows(a)); document.getElementById('deck-airline').textContent = [d?.airline, model(a.type)?.name ?? a.type].filter(Boolean).join(' · '); } api.refreshLayer('aircraft', { soft: true }); }
   const [info, route] = await Promise.all([aircraftInfo(a.id), routeInfo(a.call, a)]);

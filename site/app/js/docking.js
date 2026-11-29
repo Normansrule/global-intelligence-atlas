@@ -282,6 +282,7 @@ export async function openDocking({ iss = () => null, now = () => new Date(), on
     <header class="dock-top"><div><b>Dock with the ISS</b><small class="dock-where">…</small></div>
       <button class="dock-x" aria-label="Close" title="Close (Esc)">×</button></header>
     <p class="dock-below" aria-live="off"></p><p class="dock-hint">Drag to look around · scroll or pinch to zoom · double-click to reset</p>
+    <p class="repr dock-repr" role="note">A representation: NASA's 3D model of the station and a drawn capsule over the real ground the station is above now, not a live picture.</p>
     <small class="dock-attr" hidden>Imagery © Esri, Maxar, Earthstar Geographics</small>
     <dl class="dock-hud"></dl>
     <p class="dock-msg" aria-live="polite"></p>

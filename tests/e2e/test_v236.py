@@ -7,14 +7,14 @@ from playwright.sync_api import sync_playwright
 res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.41');localStorage.setItem('gia-theme','dark')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.42');localStorage.setItem('gia-theme','dark')}catch(e){}"
 with sync_playwright() as p:
     b=p.chromium.launch(args=ARGS)
     pg=b.new_page(viewport={'width':1440,'height':900}); errs=[]
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.route('**/*', handler); pg.add_init_script(INIT)
     pg.goto('http://localhost:8765/app/#@30,10,2.2&l=sun,borders,quakes', wait_until='commit'); pg.wait_for_timeout(9000)
-    check('version 2.41', pg.evaluate("() => gia.VERSION")=='2.41')
+    check('version 2.42', pg.evaluate("() => gia.VERSION")=='2.42')
     r=pg.evaluate("""() => { const row = document.querySelector('label[for=ly-fires]:not(.sw)'); const l = document.querySelector('[data-learn="fires"]');
       return { name: row?.querySelector('.ln')?.firstChild?.textContent, src: row?.querySelector('.ln .src')?.textContent, learnText: l?.textContent.trim(), learnLabel: l?.getAttribute('aria-label'), svg: !!l?.querySelector('svg'), w: l?.getBoundingClientRect().width,
         h: row?.getBoundingClientRect().height }; }""")

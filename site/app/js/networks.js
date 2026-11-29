@@ -209,7 +209,7 @@ export const shipsLayer = {
     const sameFlag = f?.cc ? shipState.all.filter((x) => x.mmsi !== s.mmsi && mmsiInfo(x.mmsi)?.cc === f.cc).length : 0;
     const on = !!shipState.kind && shipState.kind === kind;
     return {
-      photo: { imo: m.imo, name: m.name }, // v2.41 real photo by IMO number or name (photos.js)
+      photo: { imo: m.imo, name: m.name, kind: { cargo: 'Cargo ship', tanker: 'Oil tanker', passenger: 'Passenger ferry', fishing: 'Fishing vessel', tug: 'Tugboat', leisure: 'Sailing yacht' }[kind] }, // real photo by IMO number, name, then (v2.42, said so) its kind (photos.js)
       title: m.name || `Vessel ${s.mmsi}`, sub: [type, dest ? `bound for ${dest}` : '', NAV[s.nav]].filter(Boolean).join(' · '),
       rows: [['Type', type ?? '—'], ['Flag', f?.flag ? `${f.flag}${f.kind !== 'Ship' ? ` (${f.kind.toLowerCase()})` : ''}` : f?.kind ?? '—'], ...(dest ? [['Destination', dest !== m.destination ? `${dest} (${m.destination})` : dest]] : []),
         ['Speed', `${s.sog ?? 0} knots (${Math.round((s.sog ?? 0) * 1.852)} km/h)`], ['Course', s.cog != null ? `${Math.round(s.cog)}°` : '—'],

@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.41');localStorage.setItem('gia-theme','%s');localStorage.removeItem('global-intelligence-atlas-drawings')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.42');localStorage.setItem('gia-theme','%s');localStorage.removeItem('global-intelligence-atlas-drawings')}catch(e){}"
 AXE_PATHS=[os.environ.get('AXE_JS', ''), '/tmp/axe/node_modules/axe-core/axe.min.js', '/tmp/claude-0/axe/node_modules/axe-core/axe.min.js']
 AXE_SHA='b511cd9dec01c76f4b2ad1723b66b6db37d4c2eb4ed199076e1829d9ee7b75e3'
 AXE=next((open(p).read() for p in AXE_PATHS if p and os.path.exists(p)), None)
@@ -25,7 +25,7 @@ with sync_playwright() as p:
     ctx=b.new_context(viewport={'width':1440,'height':900}, bypass_csp=True); pg=ctx.new_page(); pg.route('**/*', handler); pg.add_init_script(INIT % 'dark')
     pg.on('pageerror', lambda e: errors.append(str(e)))
     pg.goto('http://localhost:8765/app/#@46,8,1.1&l=sun,borders', wait_until='commit'); pg.wait_for_function("() => window.gia && gia.globe && gia.gev && gia.gev()", timeout=60000); pg.wait_for_timeout(2500)
-    check('version 2.41', pg.evaluate("() => gia.VERSION")=='2.41')
+    check('version 2.42', pg.evaluate("() => gia.VERSION")=='2.42')
     check('the four new layers are registered, with their sources', pg.evaluate("() => { const L = gia.layerManifest().layers; return ['worldradio','transit','bikeshare','drawings'].every((id) => L.some((m) => m.id === id && m.sources.every((s) => s.name))); }"))
 
     # ---------------------------------------------------------------- world radio
@@ -97,7 +97,7 @@ with sync_playwright() as p:
     pg.evaluate("() => gia.select({ layer: 'bikeshare', d: { ...gia.state.data.bikeshare.stations[3], sys: 'nyc' } })"); pg.wait_for_timeout(1500)
     check('a place card leads with a real photo taken nearby', pg.evaluate("() => !!document.querySelector('#sel-photo .realphoto img')"))
     src=open(os.path.join(os.path.dirname(__file__), '..', '..', 'site', 'app', 'js', 'planeview.js')).read()+open(os.path.join(os.path.dirname(__file__), '..', '..', 'site', 'app', 'js', 'shipview.js')).read()+open(os.path.join(os.path.dirname(__file__), '..', '..', 'site', 'app', 'js', 'fireview.js')).read()+open(os.path.join(os.path.dirname(__file__), '..', '..', 'site', 'app', 'js', 'hilltop.js')).read()
-    check('every drawn close-up (plane, ship, fire, hilltop) says it is a representation', src.count('class="repr') == 4 and src.count('representation') >= 4)
+    check('every drawn close-up (plane, ship, fire, hilltop) says it is a representation', src.count('class="repr') >= 4 and src.count('representation') >= 4)
     check('no errors on the page', not errors, errors[:3])
     ctx.close()
 

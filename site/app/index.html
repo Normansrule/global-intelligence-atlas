@@ -86,6 +86,7 @@
   <link rel="modulepreload" href="js/cosmos.js" />
   <link rel="modulepreload" href="js/gevtools.js" />
   <link rel="modulepreload" href="js/photos.js" />
+  <link rel="modulepreload" href="js/tracker.js" />
   <link rel="modulepreload" href="js/satellites.js" />
   <link rel="modulepreload" href="js/flightdb.js" />
   <link rel="modulepreload" href="js/shipdb.js" />
@@ -120,6 +121,7 @@
   <link rel="modulepreload" href="js/spacecraft.js" />
   <link rel="modulepreload" href="js/interstellar.js" />
   <link rel="modulepreload" href="js/gev.js" />
+  <link rel="modulepreload" href="js/trackmath.js" />
   <link rel="modulepreload" href="js/newsangles.js" />
   <link rel="modulepreload" href="js/osint-core.js" />
   <link rel="modulepreload" href="js/landscape.js" />
@@ -132,7 +134,7 @@
   <header class="topbar">
     <a class="brand" href="#" id="brand" title="Back to the whole Earth">
       <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" /><path d="M5 32h54M32 5c11 9 11 45 0 54M32 5c-11 9-11 45 0 54" /></svg>
-      <span>Global Intelligence Atlas</span><small class="ver">v2.41</small>
+      <span>Global Intelligence Atlas</span><small class="ver">v2.42</small>
     </a>
     <form class="search" id="search" role="search">
       <label class="sr" for="q">Search places and layers</label>
@@ -180,7 +182,7 @@
         </div>
         <label class="gibs-pick" id="gibs-pick" hidden>Date <input type="date" id="gibs-date-input" min="2012-01-19" /></label>
         <h3>Sensor look</h3>
-        <p class="muted">Colour filters over the whole view (keys 1–6). HUD adds an overlay; press S to scan.</p>
+        <p class="muted">Colour filters over the whole view (keys 1–7). HUD adds an overlay; press S to scan.</p>
         <div class="looks" role="radiogroup" aria-label="Sensor look">
           <button data-look="normal" role="radio" title="Normal (1)">Normal</button>
           <button data-look="nvg" role="radio" title="Night vision (2)">NVG</button>
@@ -188,6 +190,7 @@
           <button data-look="crt" role="radio" title="CRT screen (4)">CRT</button>
           <button data-look="hud" role="radio" title="Overwatch HUD (5) — press S to scan">HUD</button>
           <button data-look="print" role="radio" title="Print: halftone dots in ink on paper (6)">Print</button>
+          <button data-look="noir" role="radio" title="Noir: black-and-white film (7)">Noir</button>
         </div>
         <label class="toggle" title="Switch to high-resolution tiles automatically when you zoom close"><input type="checkbox" id="autodetail" checked /> Sharp satellite imagery when zoomed in</label>
         <label class="toggle" title="When you zoom right in: live ships as 3D models at their real size, simulated traffic on the real roads, and buildings"><input type="checkbox" id="closeups" checked /> Lifelike close-ups: ships, traffic and buildings</label>

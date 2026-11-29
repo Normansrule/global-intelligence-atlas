@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.41');localStorage.removeItem('global-intelligence-atlas-clock')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.42');localStorage.removeItem('global-intelligence-atlas-clock')}catch(e){}"
 with sync_playwright() as p:
     b=p.chromium.launch(args=ARGS)
     pg=b.new_page(viewport={'width':1440,'height':900}, timezone_id='Europe/London'); errs=[]
@@ -14,7 +14,7 @@ with sync_playwright() as p:
     pg.route('**/*', handler); pg.add_init_script(INIT)
     pg.goto('http://localhost:8765/app/#@30,10,2.2&l=borders', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.globe", timeout=60000); pg.wait_for_timeout(1500)
-    check('version 2.41', pg.evaluate("() => gia.VERSION")=='2.41')
+    check('version 2.42', pg.evaluate("() => gia.VERSION")=='2.42')
     pg.click('.rail [data-section=tools]'); pg.wait_for_timeout(400)
     check('Tools has a World clock button', pg.locator('#sect-tools [data-tool=clock]').count()==1)
     pg.click('#sect-tools [data-tool=clock]'); pg.wait_for_timeout(500)

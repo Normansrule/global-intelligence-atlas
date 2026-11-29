@@ -32,6 +32,12 @@ jobs:
           node tests/hilltop/test-hillmath.mjs
           AXE_JS=/tmp/axe/node_modules/axe-core/axe.min.js bash tests/e2e/run.sh test_v240.py | tee v240.log
           grep -q "SUMMARY 32 / 32" v240.log
+      - name: v2.42 track anything, global context, the scene director, Noir and real photos on more cards
+        shell: bash
+        run: |
+          node tests/track/test-track.mjs
+          AXE_JS=/tmp/axe/node_modules/axe-core/axe.min.js bash tests/e2e/run.sh test_v242.py | tee v242.log
+          grep -q "SUMMARY 21 / 21" v242.log
       - name: v2.41 world radio, live transit, bike share, directions, drawing, contacts, detection boxes and real photos
         shell: bash
         run: |

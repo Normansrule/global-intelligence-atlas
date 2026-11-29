@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.41');localStorage.setItem('gia-theme','dark')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.42');localStorage.setItem('gia-theme','dark')}catch(e){}"
 with sync_playwright() as p:
     b=p.chromium.launch(args=ARGS)
     pg=b.new_page(viewport={'width':1440,'height':900}); errs=[]
@@ -15,7 +15,7 @@ with sync_playwright() as p:
     pg.route('**/*', handler); pg.add_init_script(INIT)
     pg.goto('http://localhost:8765/app/#@30,10,2.2&l=sun,borders', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.cosmos && gia.cosmos.ready()", timeout=60000); pg.wait_for_timeout(1500)
-    check('version 2.41', pg.evaluate("() => gia.VERSION")=='2.41')
+    check('version 2.42', pg.evaluate("() => gia.VERSION")=='2.42')
     pg.evaluate("() => gia.cosmos.explore('system', { instant: true })"); pg.wait_for_timeout(4000)
     d=pg.evaluate("""() => { const { VS, B } = gia.cosmos.debug(); const AU = B.sun.r / 696000 * 149597870.7;
       return { r: Object.fromEntries(Object.entries(VS).map(([k, v]) => [k, v.pos.length() / AU])), labels: [...document.querySelectorAll('.space-label.visitor:not([hidden])')].map((e) => e.dataset.spaceVisitor) }; }""")
