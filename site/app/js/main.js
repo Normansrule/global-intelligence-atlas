@@ -66,7 +66,7 @@ import { isOffline, servedSince } from './lastknown.js'; // offline mode
 import { isDesktop, feedsReady, appConfig } from './feeds.js';
 import { REGISTRY, EXTRA_GROUPS, EDITIONS, editionOf, manifest, validateLayer, pluginNames } from './registry.js';
 import { DATASET_MODES, OPEN_DATA, WM_ONLY, datasetMode, setDatasetMode, infraData, origins } from './opendata.js';
-export const VERSION = '2.42';
+export const VERSION = '2.44';
 const NEW_VERSION = (() => { try { return localStorage.getItem('global-intelligence-atlas-version') !== VERSION; } catch { return false; } })();
 
 import { glyphSvg, unitSvg } from './icons.js';
@@ -81,6 +81,7 @@ import { orbitOf } from './layers.js';
 import { installGev } from './gevtools.js'; // v2.41 radio, transit, bikes, directions, draw, detection, contacts
 import { fillPhotos } from './photos.js'; // v2.41 real photos first
 import { installTracker } from './tracker.js'; // v2.42 track anything, global context, scene director
+import { installAnalyst } from './analyst.js'; // v2.43 ask about what is on the globe
 import { passes, positions as satPositions } from './satellites.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -1398,7 +1399,7 @@ function aboutPanel() {
     <div class="credit"><p><b>Global Intelligence Atlas grew out of <a href="https://github.com/koala73/worldmonitor" target="_blank" rel="noopener">World Monitor</a> by Elie Habib.</b>
     Its original 3D-globe concept, layer catalogue and curated datasets come from that project. Global Intelligence Atlas is now its own project: a static, server-free globe for the web and the desktop with live public feeds, deep-zoom imagery, tours, a quiz and teaching notes.</p></div>
     <p>Free software under the <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU AGPL v3.0</a>. You can read, copy and change the source code of this exact site: <a href="${esc(repo)}" target="_blank" rel="noopener">${esc(repo.replace('https://', ''))}</a>.</p>
-    <h4>Keyboard</h4>${rowsHtml([['C', 'Trace connections'], ['S', 'Area scan'], ['[ ]', 'Time machine slower / faster'], ['\\', 'Back to live time'], ['/', 'Search'], ['R', 'Auto-rotate'], ['1 – 7', 'Normal, night vision, thermal, CRT, HUD, Print, Noir'], ['F', 'Track what is open: camera lock, trail, readout'], ['G', 'Global context on and off'], ['L', 'Layers'], ['?', 'Keyboard and about'], ['Ctrl+K', 'Find anything: layers, places, flights, tools'], ['T · Q · M', 'Tours, quiz, measure'], ['D', 'Detection boxes on everything tracked'], ['N', 'Next contact nearby'], ['Esc', 'Close the details, then the section']])}
+    <h4>Keyboard</h4>${rowsHtml([['C', 'Trace connections'], ['S', 'Area scan'], ['[ ]', 'Time machine slower / faster'], ['\\', 'Back to live time'], ['/', 'Search'], ['R', 'Auto-rotate'], ['1 – 7', 'Normal, night vision, thermal, CRT, HUD, Print, Noir'], ['F', 'Track what is open: camera lock, trail, readout'], ['G', 'Global context on and off'], ['A', 'Analyst: ask about what is on the globe'], ['L', 'Layers'], ['?', 'Keyboard and about'], ['Ctrl+K', 'Find anything: layers, places, flights, tools'], ['T · Q · M', 'Tours, quiz, measure'], ['D', 'Detection boxes on everything tracked'], ['N', 'Next contact nearby'], ['Esc', 'Close the details, then the section']])}
     <p><button class="btn ghost" data-health="open">Data health: is every source working?</button> <button class="btn ghost" data-manifest>Layer manifest</button> <button class="btn ghost" data-datasets>Datasets: open data or World Monitor</button></p>
     <h4>Data, libraries and references</h4>
     <p class="muted">What the atlas assumes, approximates or could not check, and why it chose each source: <a href="${esc(repo)}/blob/main/docs/ASSUMPTIONS.md" target="_blank" rel="noopener">assumptions, release by release</a>.</p>
@@ -1827,7 +1828,7 @@ function viewLabel() {
 document.getElementById('view-btn')?.addEventListener('click', () => shell?.open('map'));
 document.querySelectorAll('[data-look]').forEach((b) => b.addEventListener('click', () => setLook(b.dataset.look)));
 document.addEventListener('keydown', (e) => { if (!e.target.matches('input, select, textarea') && /^[1-7]$/.test(e.key)) setLook(LOOKS[Number(e.key) - 1]); });
-let gev = null; let tracker = null; let hud = null; let tracer = null; let extras = null; let sky = null; let shell = null;
+let gev = null; let tracker = null; let analyst = null; let hud = null; let tracer = null; let extras = null; let sky = null; let shell = null;
 $('#gibs-date-input').max = new Date(Date.now() - 24 * 3600_000).toISOString().slice(0, 10);
 $('#gibs-date-input').value = gibsDate();
 $('#gibs-date-input').addEventListener('change', (e) => { state.gibsDate = e.target.value || null; applyBase(); });
@@ -2019,6 +2020,7 @@ shell = installShell({ $, esc, TOURS, closeNotes, closeDetails: () => { state.le
 installIntel({ ...api, shell });
 gev = installGev({ ...api, shell });
 tracker = installTracker({ ...api, shell, currentRef: () => state.selected ?? (flightState.selected ? { layer: 'aircraft', d: state.data.aircraft?.ac?.find((a) => a.id === flightState.selected) } : null) });
+analyst = installAnalyst({ ...api, shell });
 installNewsDesk({ ...api, shell });
 $('#flights-chip').addEventListener('click', () => extras.flightsBoard());
 // Live countdowns in any open card
@@ -2051,7 +2053,17 @@ function layerName(label) {
 }
 function whatsNew() {
   const g = (n, c) => glyphSvg(n, c, 26);
-  openNotes(`What’s new in v${VERSION}`, `<h3>Lock on, see the whole picture, direct the camera</h3>
+  openNotes(`What’s new in v${VERSION}`, `<h3>The world’s shipwrecks, and a sharper Analyst</h3>
+    <div class="newlist">
+      <span>${g('anchor', '#d9824b')}<b>Shipwrecks:</b> every wreck in Wikidata with a position, coloured by age and sized by lives lost, each card led by a photograph of the ship, with when it was lost, how many died and how deep it lies. <button class="btn ghost" data-gev-wrecks="1">Turn on shipwrecks</button></span>
+      <span>${g('ask', '#5fe3ff')}<b>The Analyst asks more [A]:</b> “oldest shipwrecks in view”, “deadliest shipwrecks worldwide”, “newest dams”, then “which of those is closest?” to ask again of what it just found. <button class="btn ghost" data-gev-analyst="1">Ask something</button></span>
+    </div>
+    <h4>From v2.43: ask the globe, and the world’s dams</h4>
+    <div class="newlist">
+      <span>${g('ask', '#5fe3ff')}<b>Analyst [A]:</b> ask in plain words (“fastest planes in view”, “how many ships within 200 km?”, “deepest earthquakes worldwide”) and get a count and a ranked list you can click. It reads the question on this device and sends nothing anywhere. <button class="btn ghost" data-gev-analyst="1">Ask something</button></span>
+      <span>${g('hydro', '#6fb7ff')}<b>Dams:</b> every dam of 30 m or more in Wikidata, shaded by height, with its river, the year it was built, its hydro capacity, its rank, and its own photograph. <button class="btn ghost" data-gev-dams="1">Turn on dams</button></span>
+    </div>
+    <h4>Also from v2.42: lock on, see the whole picture, direct the camera</h4>
     <div class="newlist">
       <span>${g('lock', '#7dffb2')}<b>Track anything [F]:</b> open a plane, ship, satellite, vehicle or place and press Track. The camera locks on, a fading trail grows behind it, a readout gives its height, speed and heading, and the nearest live camera within 50 km is one click away.</span>
       <span>${g('globe2', '#5fe3ff')}<b>Global context [G]:</b> one switch for the full picture (flights, ships, satellites, quakes, fires, disaster alerts, storms, conflicts and news) over the whole Earth. Press G again for your exact view and layers back. <button class="btn ghost" data-gctx="1">Try it</button></span>
@@ -2059,7 +2071,7 @@ function whatsNew() {
       <span>${g('camera', '#eef3f6')}<b>Real photos on more cards:</b> flight cards now lead with the real aircraft; satellites, rockets, landmarks, ports and power plants are looked up by name. When only a photo of the same type exists it says so (“Same type, not this aircraft”).</span>
       <span>${g('eye', '#d9d9d9')}<b>Noir:</b> a black-and-white film look (key 7), next to night vision, thermal and CRT.</span>
     </div>
-    <h4>From v2.41: track, listen, plan and draw, after God’s Eye View</h4>
+    <h4>And from v2.41: track, listen, plan and draw, after God’s Eye View</h4>
     <div class="newlist">
       <span>${g('radio', '#ffcf6b')}<b>World radio:</b> thousands of stations that stream online, at the places they broadcast from. Click one to listen and drag the tuner: the globe flies from station to station. <button class="btn ghost" data-gev="radio">Turn on world radio</button></span>
       <span>${g('eye', '#7dffb2')}<b>Detection boxes [D]:</b> corner brackets and an id on every plane, ship, satellite, vehicle and pin in view, with a sweep and the track count. <button class="btn ghost" data-gev="detect">Try it</button></span>
@@ -2442,7 +2454,7 @@ if (window.__TAURI_INTERNALS__) {
     if (a && new URL(a.href).origin !== location.origin) { e.preventDefault(); window.__TAURI_INTERNALS__.invoke('plugin:opener|open_url', { url: a.href }); }
   });
 }
-window.gia = { cosmos, layerManifest, loadPlugins, applyEdition, health, watch, planeCounts, lightCount, gov: () => gov, extras: () => extras, tracer: () => tracer, markers, pickAt: (x, y) => pickAt(x, y), live, applyPending, preset, VERSION, globe, state, setBase, toggleLayer, startTour, setMode, select, closeup: () => closeup, tilt: (d) => setTilt(d).then((t) => t.effective()), tilter: () => tilter, gev: () => gev, tracker: () => tracker, openHill: () => openHill(), showLearn, surfaceClick, countryAt, setLook, refreshLayer, flightState, clock }; // for tinkering in the console
+window.gia = { cosmos, layerManifest, loadPlugins, applyEdition, health, watch, planeCounts, lightCount, gov: () => gov, extras: () => extras, tracer: () => tracer, markers, pickAt: (x, y) => pickAt(x, y), live, applyPending, preset, VERSION, globe, state, setBase, toggleLayer, startTour, setMode, select, closeup: () => closeup, tilt: (d) => setTilt(d).then((t) => t.effective()), tilter: () => tilter, gev: () => gev, tracker: () => tracker, analyst: () => analyst, view: () => viewOf(state.pov), openHill: () => openHill(), showLearn, surfaceClick, countryAt, setLook, refreshLayer, flightState, clock }; // for tinkering in the console
 
 // Fewer words on screen: long explanatory lines in the section drawer fold to one line ending in "…"; click or
 // press Enter on one to read it all. Short notes and status lines are left as they are.

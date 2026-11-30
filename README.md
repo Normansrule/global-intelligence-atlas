@@ -17,7 +17,7 @@
 
 <sub><a href="https://normansrule.github.io/global-intelligence-atlas/">Website</a> · <a href="#-get-the-app">Install it from the browser, or which download to pick</a></sub>
 
-[![Version](https://img.shields.io/badge/version-2.42.0-1f4e9c)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.44.0-1f4e9c)](CHANGELOG.md)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 [![Deploy to Pages](https://github.com/Normansrule/global-intelligence-atlas/actions/workflows/pages.yml/badge.svg)](https://github.com/Normansrule/global-intelligence-atlas/actions/workflows/pages.yml)
 [![Tests](https://github.com/Normansrule/global-intelligence-atlas/actions/workflows/tests.yml/badge.svg)](https://github.com/Normansrule/global-intelligence-atlas/actions/workflows/tests.yml)
@@ -41,7 +41,7 @@
   <img src="site/docs-media/layers-dark.svg" alt="The layers of the atlas scrolling past as labelled chips, each with its colour: air quality, US weather warnings, live flights, earthquakes, ships, rocket launches, wildlife, satellites, undersea cables, landmarks and the rest" width="100%" />
 </picture>
 
-[What's new](#-new-in-v240-stand-on-the-hills-and-look-across-the-city) · [Get the app](#-get-the-app) · [Click anything](#-click-anything) · [At a glance](#-at-a-glance) · [Web or desktop](#-web-app-and-desktop-app) · [Gallery](#-gallery) · [Features](#-features) · [Design](#-design) · [Progress](#-progress) · [How it works](#-how-it-works) · [Run it](#-run-it-yourself) · [References](#-data-and-references) · [Credits](#-credits) · [Changelog](CHANGELOG.md)
+[What's new](#-new-in-v244-the-worlds-shipwrecks-and-a-sharper-analyst) · [Get the app](#-get-the-app) · [Click anything](#-click-anything) · [At a glance](#-at-a-glance) · [Web or desktop](#-web-app-and-desktop-app) · [Gallery](#-gallery) · [Features](#-features) · [Design](#-design) · [Progress](#-progress) · [How it works](#-how-it-works) · [Run it](#-run-it-yourself) · [References](#-data-and-references) · [Credits](#-credits) · [Changelog](CHANGELOG.md)
 
 <sub>Global Intelligence Atlas (GIA) is built on the basis of <a href="https://github.com/koala73/worldmonitor">World Monitor</a> by Elie Habib.</sub>
 
@@ -49,14 +49,28 @@
 
 ---
 
-## 🎯 New in v2.42: track anything, see the whole picture, direct the camera
+## ⚓ New in v2.44: the world's shipwrecks, and a sharper Analyst
+
+<p align="center"><img src="site/docs-media/v244-wreck.jpg" alt="The North Atlantic at night with shipwreck pins: an anchor for the Titanic, labelled lost 1912 and 1,517 died, and another for the Lusitania off Ireland. On the right the Titanic card leads with a photograph of the ship, credited, then lost 1912 (114 years ago), 1,517 lives lost, 3,800 m deep, built 1911 and the United Kingdom flag." width="100%" /></p>
+<p align="center"><sub>Sample wrecks and photos (the build machine cannot reach the live feeds).</sub></p>
+
+One more layer from [God's Eye View](https://github.com/bilawalsidhu/gods-eye-view) by Bilawal Sidhu (MIT), in the Atlas's own code. **Shipwrecks:** every wreck in Wikidata with a position, coloured by age and sized by lives lost, each card led by a photograph of the ship, with when it was lost, how many died and how deep it lies. **The Analyst asks more (A):** "oldest shipwrecks in view", "deadliest shipwrecks worldwide", "newest dams", then "which of those is closest?" to ask again of what it just found.
+
+## 🔎 Also new in v2.43: ask the globe, and the world's dams
+
+<p align="center"><img src="site/docs-media/v243-analyst.jpg" alt="The Analyst panel on the left has answered 'tallest dams worldwide': 5 dams loaded worldwide, the highest Jinping-I Dam at 305 m, with a numbered list of dams, their heights and distances. In the middle the satellite view over the Yangtze near Yichang shows the Three Gorges Dam and Geheyan Dam pins with their heights. On the right the Three Gorges Dam card leads with its photograph, credited, then 181 m (taller than the Great Pyramid), 3 of 5 by height, built 2003, the Yangtze, and 22,500 MW of hydro capacity." width="100%" /></p>
+<p align="center"><sub>Sample dams, flights and photos (the build machine cannot reach the live feeds).</sub></p>
+
+Two more ideas from [God's Eye View](https://github.com/bilawalsidhu/gods-eye-view) by Bilawal Sidhu (MIT), in the Atlas's own code. **Analyst (A):** ask in plain words, "fastest planes in view", "how many ships within 200 km?", "deepest earthquakes worldwide", and get a count, a one-line answer and a ranked list you can click; it reads the question on your device and sends nothing anywhere. **Dams:** every dam of 30 m or more in Wikidata, shaded by height, with its river, the year it was built, its hydro capacity, its rank and its own photograph.
+
+## 🎯 And in v2.42: track anything, see the whole picture, direct the camera
 
 <p align="center"><img src="site/docs-media/v242-track.jpg" alt="Tracking a flight over the western United States: a green lock ring and LOCK label on the plane with its fading trail, a readout at the top with height 5,646 ft, speed 780 km/h, heading 225° and position, a button for the live camera 4.4 km away, and the flight card on the right led by a photo of that exact aircraft credited to its photographer." width="100%" /></p>
 <p align="center"><sub>Sample flights and photos (the build machine cannot reach the live feeds).</sub></p>
 
 More from [God's Eye View](https://github.com/bilawalsidhu/gods-eye-view) by Bilawal Sidhu (MIT), in the Atlas's own code. **Track anything (F):** the camera locks on to any plane, ship, satellite, vehicle or place, with a fading trail, a live readout of height, speed and heading, and the nearest live camera one click away. **Global context (G):** one switch for the full picture over the whole Earth, and your exact view back after. **Scene director:** keep views as shots, play them as a smooth camera tour, record a video clip or share the tour as a link. **Real photos on more cards:** flight cards lead with the real aircraft, named places, satellites and rockets are looked up by name, and a stand-in of the same type says so. Plus a **Noir** film look (key 7).
 
-## 📻 Also new in v2.41: track, listen, plan and draw, after God's Eye View
+## 📻 Earlier, in v2.41: track, listen, plan and draw, after God's Eye View
 
 <p align="center"><img src="site/docs-media/v241-detect.jpg" alt="Detection boxes over Europe: thousands of live aircraft, each of the nearest 70 in green corner brackets, the nearest with their callsigns and track numbers, a reticle in the middle of the screen and a line reading TRACKS and BOXED with the position. On the right, a World radio card with an amber analogue tuner dial, its red needle over a row of coloured station marks." width="100%" /></p>
 <p align="center"><sub>Sample flights and stations (the build machine cannot reach the live feeds or the satellite picture).</sub></p>
@@ -725,7 +739,9 @@ Fifteen lessons on the [Learn page](https://normansrule.github.io/global-intelli
 | v2.10 | The Global Intelligence Atlas (GIA) repository launch: this README, browser tuning, release branding |
 | v2.11 | Cameras from 22 more agencies and Osiris's worldwide webcam list, the rest of World Monitor's map datasets, markers that share a spot, economy, property and industry |
 | v2.12 | A News tab: headlines from 16 publishers' own feeds around the world and free live news channels from broadcasters' official streams |
-| **v2.42** | **Track anything with a trail, readout and camera hand-off; global context; the scene director for camera tours and clips; Noir; real photos on more cards** |
+| **v2.44** | **Shipwrecks of the world from Wikidata, each with a photo of the ship; the Analyst ranks oldest, newest and deadliest and answers follow-ups; every CI step checked** |
+| v2.43 | The Analyst: ask what is on the globe and get a ranked, clickable answer; dams of the world from Wikidata, each with its own photo |
+| v2.42 | Track anything with a trail, readout and camera hand-off; global context; the scene director for camera tours and clips; Noir; real photos on more cards |
 | v2.41 | After God's Eye View: world radio with a tuner, detection boxes, contacts, directions, drawing, live transit and bike share; real photos first, and drawn views labelled as representations |
 | v2.40 | The hilltop view: stand on the real hills and look across the city in 3D, with labels over what you see; WCAG 2.2 AA accessibility; desktop security updates |
 | v2.39 | A wildfire tracker: hot spots by age, each fire's spread played back over 7 days, and the view from the ground |

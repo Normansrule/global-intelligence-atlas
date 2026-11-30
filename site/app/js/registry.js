@@ -34,6 +34,8 @@ import { WM_BASELINE } from './wmbaseline.js';
 import { companyNewsLayer, countryNewsLayer } from './companynews.js';
 import { housePricesLayer, homeValuesLayer, propertySalesLayer, exportsLayer, industryLayer, osmWorksLayer } from './economy.js';
 import { worldRadioLayer, transitLayer, bikeLayer, drawingsLayer } from './gevtools.js';
+import { damsLayer } from './dams.js'; // v2.43
+import { shipwrecksLayer } from './shipwrecks.js'; // v2.44
 import { SOURCES } from './sources.js';
 
 /** Groups the registry adds to the core ones, with the index they take. */
@@ -96,6 +98,8 @@ export const REGISTRY = [
   { make: (api) => worldRadioLayer(api), after: 'radio' },
   { make: (api) => transitLayer(api), after: 'aircraft' },
   { make: (api) => bikeLayer(api), after: 'landmarks' },
+  { make: (api) => damsLayer(api), after: 'power' },
+  { make: (api) => shipwrecksLayer(api), after: 'landmarks' },
   { make: () => drawingsLayer(), after: 'bikeshare' },
 
 ];

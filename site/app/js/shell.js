@@ -78,6 +78,7 @@ export function installShell(x) {
         <button class="tool" data-gev="draw">${g('pen', '#ffcf6b')}<b>Draw</b><small>Areas, lines and pins, measured and kept.</small></button>
         <button class="tool" data-track="1" aria-pressed="false">${g('lock', '#7dffb2')}<b>Track what is open [F]</b><small>Camera lock, a trail and a live readout.</small></button>
         <button class="tool" data-gctx="1" aria-pressed="false">${g('globe2', '#5fe3ff')}<b>Global context [G]</b><small>The full picture, then your view back.</small></button>
+        <button class="tool" data-gev-analyst="1">${g('ask', '#5fe3ff')}<b>Analyst [A]</b><small>Ask what is on the globe; get a ranked list.</small></button>
         <button class="tool" data-gev-dir="1">${g('film', '#ffcf6b')}<b>Scene director</b><small>Shots, smooth camera tours, clips.</small></button>
         <button class="tool" data-gev="radio">${g('radio', '#ffcf6b')}<b>World radio</b><small>Listen to stations around the world.</small></button>
       </div>

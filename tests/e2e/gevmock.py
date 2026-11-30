@@ -49,9 +49,48 @@ COMMONS = {'query': {'pages': {'1': {'index': 1, 'title': 'File:Real place photo
                                '2': {'index': 2, 'title': 'File:Second.jpg', 'imageinfo': [{'url': 'https://upload.wikimedia.org/second.jpg', 'thumburl': 'https://upload.wikimedia.org/640px-second.jpg', 'descriptionurl': 'https://commons.wikimedia.org/wiki/File:Second.jpg', 'extmetadata': {}}]}}}}
 PANORAMAX = {'type': 'FeatureCollection', 'features': [{'type': 'Feature', 'id': 'p1', 'geometry': {'type': 'Point', 'coordinates': [2.3, 48.86]}, 'assets': {'thumb': {'href': 'https://panoramax.example.org/thumb.jpg'}, 'hd': {'href': 'https://panoramax.example.org/hd.jpg'}}, 'properties': {}}]}
 
+# v2.43 dams: a Wikidata Query Service answer in its own format (the Three Gorges, Hoover, Jinping-I and a few small ones)
+def _dam(q, name, lat, lng, h, river=None, country=None, inc=None, image=None, w=None):
+    b = {'d': {'type': 'uri', 'value': f'http://www.wikidata.org/entity/{q}'}, 'dLabel': {'type': 'literal', 'value': name},
+         'coord': {'type': 'literal', 'value': f'Point({lng} {lat})'}, 'h': {'type': 'literal', 'value': str(h)}}
+    if river: b['riverLabel'] = {'type': 'literal', 'value': river}
+    if country: b['countryLabel'] = {'type': 'literal', 'value': country}
+    if inc: b['inc'] = {'type': 'literal', 'value': inc}
+    if image: b['image'] = {'type': 'uri', 'value': 'http://commons.wikimedia.org/wiki/Special:FilePath/' + image}
+    if w: b['w'] = {'type': 'literal', 'value': str(w)}
+    return b
+DAMS = {'head': {'vars': ['d']}, 'results': {'bindings': [
+    _dam('Q12514', 'Three Gorges Dam', 30.8233, 111.0036, 181, 'Yangtze', "People's Republic of China", '2003-01-01T00:00:00Z', 'Three%20Gorges%20Dam.jpg', 22500000000),
+    _dam('Q190340', 'Hoover Dam', 36.0156, -114.7378, 221.4, 'Colorado River', 'United States of America', '1936-01-01T00:00:00Z', 'Hoover%20Dam.jpg', 2080000000),
+    _dam('Q1186513', 'Jinping-I Dam', 28.1844, 101.6306, 305, 'Yalong River', "People's Republic of China", '2013-01-01T00:00:00Z', None, 3600000000),
+    _dam('Q900001', 'Gezhouba Dam', 30.7378, 111.2733, 47, 'Yangtze', "People's Republic of China", '1988-01-01T00:00:00Z'),
+    _dam('Q900002', 'Geheyan Dam', 30.4128, 111.0711, 151, 'Qing River', "People's Republic of China"),
+]}}
+
+# v2.44 shipwrecks: a Wikidata Query Service answer in its own format
+def _wreck(q, name, lat, lng, lost=None, deaths=None, depth=None, country=None, image=None, built=None, when=None):
+    b = {'w': {'type': 'uri', 'value': f'http://www.wikidata.org/entity/{q}'}, 'wLabel': {'type': 'literal', 'value': name}, 'coord': {'type': 'literal', 'value': f'Point({lng} {lat})'}}
+    for k, v in [('lost', lost), ('when', when), ('built', built)]:
+        if v: b[k] = {'type': 'literal', 'value': v}
+    if deaths is not None: b['deaths'] = {'type': 'literal', 'value': str(deaths)}
+    if depth is not None: b['depth'] = {'type': 'literal', 'value': str(depth)}
+    if country: b['countryLabel'] = {'type': 'literal', 'value': country}
+    if image: b['image'] = {'type': 'uri', 'value': 'http://commons.wikimedia.org/wiki/Special:FilePath/' + image}
+    return b
+WRECKS = {'head': {'vars': ['w']}, 'results': {'bindings': [
+    _wreck('Q25173', 'Titanic', 41.7325, -49.9469, '1912-04-15T00:00:00Z', 1500, 3800, 'United Kingdom', 'RMS%20Titanic%203.jpg', '1911-05-31T00:00:00Z'),
+    _wreck('Q25173', 'Titanic', 41.7325, -49.9469, None, 1517),
+    _wreck('Q190100', 'Lusitania', 51.41, -8.55, '1915-05-07T00:00:00Z', 1198, 93, 'United Kingdom', 'Lusitania.jpg'),
+    _wreck('Q216500', 'Mary Rose', 50.7667, -1.1, None, 500, 11, 'Kingdom of England', None, '1511-01-01T00:00:00Z', '1545-07-19T00:00:00Z'),
+    _wreck('Q1166300', 'SS Edmund Fitzgerald', 46.9996, -85.1083, '1975-11-10T00:00:00Z', 29, 162, 'United States of America'),
+    _wreck('Q900010', 'Kyrenia ship', 35.34, 33.32, '-0300-01-01T00:00:00Z'),
+]}}
+
 def route(u):
     """(status, body, content type) for a v2.41 request, or None."""
     js = lambda o: (200, json.dumps(o), 'application/json')
+    if 'query.wikidata.org/sparql' in u and 'Q12323' in __import__('urllib.parse').parse.unquote(u): return js(DAMS)
+    if 'query.wikidata.org/sparql' in u and 'Q852190' in __import__('urllib.parse').parse.unquote(u): return js(WRECKS)
     if '.api.radio-browser.info/json/stations/search' in u: return js(STATIONS)
     if '.api.radio-browser.info/json/url/' in u: return js({'ok': True})
     if 'streams.example.org' in u: return (404, '', 'text/plain')

@@ -32,6 +32,17 @@ jobs:
           node tests/hilltop/test-hillmath.mjs
           AXE_JS=/tmp/axe/node_modules/axe-core/axe.min.js bash tests/e2e/run.sh test_v240.py | tee v240.log
           grep -q "SUMMARY 32 / 32" v240.log
+      - name: v2.44 shipwrecks with photos of the ships, and the Analyst's oldest, newest, deadliest and follow-ups
+        shell: bash
+        run: |
+          AXE_JS=/tmp/axe/node_modules/axe-core/axe.min.js bash tests/e2e/run.sh test_v244.py | tee v244.log
+          grep -q "SUMMARY 15 / 15" v244.log
+      - name: v2.43 the Analyst (ask what is on the globe) and dams with their own photos
+        shell: bash
+        run: |
+          node tests/analyst/test-analyst.mjs | tee analyst.log && grep -q "SUMMARY 10 / 10" analyst.log
+          AXE_JS=/tmp/axe/node_modules/axe-core/axe.min.js bash tests/e2e/run.sh test_v243.py | tee v243.log
+          grep -q "SUMMARY 18 / 18" v243.log
       - name: v2.42 track anything, global context, the scene director, Noir and real photos on more cards
         shell: bash
         run: |

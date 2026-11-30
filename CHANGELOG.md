@@ -4,6 +4,21 @@ Release notes for Global Intelligence Atlas (GIA), newest first. Versions before
 
 ---
 
+## ⚓ v2.44: the world's shipwrecks, and a sharper Analyst
+
+- **Shipwrecks:** every wreck in Wikidata with a position, coloured by age and sized by lives lost. Each card leads with a photograph of the ship and gives when it was lost and how long ago, how many died, how deep it lies, when it was built and its flag.
+- **The Analyst asks more (A):** "oldest shipwrecks in view", "deadliest shipwrecks worldwide", "newest dams", then "which of those is closest?" to ask again of what it just found. Years read as years, and BC is kept.
+- **CI:** every check run step by step as GitHub runs it. A flight-photo check that depended on timing now waits for the photo, and Track no longer loses its zoom-in on a slow frame.
+
+---
+
+## 🔎 v2.43: ask the globe, and the world's dams
+
+- **Analyst (A):** ask in plain words, "fastest planes in view", "how many ships within 200 km?", "deepest earthquakes worldwide", "tallest dams in view", and get a count, a one-line answer and a ranked list you can click. It reads the question on this device and sends nothing anywhere; a layer that is off is one click from on.
+- **Dams:** every dam of 30 m or more in Wikidata, shaded and sized by height, with its river, country, the year it was built, its hydro capacity, its rank by height and its own photograph from Wikimedia Commons.
+
+---
+
 ## 🎯 v2.42: track anything, see the whole picture, direct the camera
 
 - **Track anything (F):** open a plane, ship, satellite, vehicle or place and press Track. The camera locks on, a fading trail grows behind it, a readout gives its height, speed, heading and position, and the nearest live camera within 50 km is one click away.

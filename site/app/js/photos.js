@@ -14,6 +14,7 @@ const strip = (h) => String(h ?? '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' '
 export const planespottersUrl = (hex) => `https://api.planespotters.net/pub/photos/hex/${encodeURIComponent(String(hex).toLowerCase())}`;
 const COMMONS = 'https://commons.wikimedia.org/w/api.php?format=json&origin=*&action=query&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=640';
 export const commonsNearUrl = (lat, lng, m = 3000) => `${COMMONS}&generator=geosearch&ggscoord=${lat.toFixed(5)}%7C${lng.toFixed(5)}&ggsradius=${m}&ggsnamespace=6&ggslimit=12`;
+export const commonsFileUrl = (file) => `${COMMONS}&titles=${encodeURIComponent(`File:${String(file).replace(/^File:/, '')}`)}`;
 export const commonsSearchUrl = (q) => `${COMMONS}&generator=search&gsrnamespace=6&gsrlimit=6&gsrsearch=${encodeURIComponent(q)}`;
 
 /** Planespotters answer → photos [{src, page, by, licence}]. */
@@ -44,7 +45,7 @@ export function photosHtml(ps, what = 'Photos nearby') {
 }
 
 /** Layers whose cards name one real thing (a landmark, a port, a satellite…), so a photo can be searched by its name. */
-export const NAMED = ['landmarks', 'ports', 'power', 'nuclear', 'airports', 'satellites', 'stations', 'spaceports', 'mining', 'internet', 'datacenters', 'ailabs', 'techhqs', 'bases', 'chokepoints', 'cities', 'launches'];
+export const NAMED = ['landmarks', 'ports', 'power', 'nuclear', 'airports', 'satellites', 'stations', 'spaceports', 'mining', 'internet', 'datacenters', 'ailabs', 'techhqs', 'bases', 'chokepoints', 'cities', 'launches', 'dams', 'shipwrecks'];
 const NO_NEARBY = ['aircraft', 'satellites', 'stations', 'sun', 'moon', 'planets', 'launches'];
 /** A card's position, from its probe ([lat, lng] or {lat, lng}) or the thing itself; null without a real one. */
 export function placeOf(card, d = {}) {
@@ -67,9 +68,10 @@ export function photoPlan(ref, card) {
     if (name && String(name).length > 3) tries.push(['commons', commonsSearchUrl(`"${name}" ship`), parseCommons, 'A ship of this name']);
     if (kind && String(kind).length > 2) tries.push(['commons', commonsSearchUrl(`${kind} at sea`), parseCommons, `A ${String(kind).toLowerCase()} like it, not this ship`]);
   }
+  if (card?.photo?.file) tries.push(['commons', commonsFileUrl(card.photo.file), parseCommons, card.photo.what ?? 'This place']); // v2.43: the item's own photo
   if (NAMED.includes(layer)) {
     const name = String(card?.photo?.q ?? card?.title ?? '').split('|')[0].trim();
-    if (name.length > 3) tries.push(['commons', commonsSearchUrl(`"${name}"`), parseCommons, layer === 'satellites' || layer === 'stations' ? 'This spacecraft' : layer === 'launches' ? 'This rocket' : 'This place']);
+    if (name.length > 3) tries.push(['commons', commonsSearchUrl(`"${name}"`), parseCommons, layer === 'satellites' || layer === 'stations' ? 'This spacecraft' : layer === 'launches' ? 'This rocket' : card?.photo?.what ?? 'This place']);
   }
   const at = placeOf(card, d);
   if (at && !NO_NEARBY.includes(layer)) tries.push(['commons', commonsNearUrl(at[0], at[1]), parseCommons, 'Photos taken nearby']);

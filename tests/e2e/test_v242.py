@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.42');localStorage.setItem('gia-theme','%s');localStorage.removeItem('global-intelligence-atlas-scene')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.44');localStorage.setItem('gia-theme','%s');localStorage.removeItem('global-intelligence-atlas-scene')}catch(e){}"
 AXE_PATHS=[os.environ.get('AXE_JS', ''), '/tmp/axe/node_modules/axe-core/axe.min.js', '/tmp/claude-0/axe/node_modules/axe-core/axe.min.js']
 AXE_SHA='b511cd9dec01c76f4b2ad1723b66b6db37d4c2eb4ed199076e1829d9ee7b75e3'
 AXE=next((open(p).read() for p in AXE_PATHS if p and os.path.exists(p)), None)
@@ -24,10 +24,12 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: errors.append(str(e)))
     pg.goto('http://localhost:8765/app/#@50,0,1.4&l=sun,borders,aircraft', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.tracker && gia.tracker() && gia.state.data.aircraft?.ac?.length", timeout=60000); pg.wait_for_timeout(2500)
-    check('version 2.42', pg.evaluate("() => gia.VERSION")=='2.42')
+    check('version 2.44', pg.evaluate("() => gia.VERSION")=='2.44')
 
     # ---------------------------------------------------------------- Track anything: a flight
-    pg.evaluate("() => { const a = gia.state.data.aircraft.ac.find((x) => x.kt > 200 && !x.ground && /^[0-9a-f]{6}$/.test(x.id)); window.__a = a.id; gia.select({ layer: 'aircraft', d: a }); }"); pg.wait_for_timeout(2500)
+    pg.evaluate("() => { const a = gia.state.data.aircraft.ac.find((x) => x.kt > 200 && !x.ground && /^[0-9a-f]{6}$/.test(x.id)); window.__a = a.id; gia.select({ layer: 'aircraft', d: a }); }"); pg.wait_for_timeout(1500)
+    try: pg.wait_for_function("() => /This aircraft · Test Photographer/.test(document.querySelector('#deck-realphoto')?.textContent ?? '')", timeout=12000)
+    except Exception: pass
     check('the flight card leads with the real aircraft, credited', pg.evaluate("() => !!document.querySelector('#deck-realphoto .realphoto img') && /This aircraft · Test Photographer/.test(document.querySelector('#deck-realphoto').textContent)"))
     pg.evaluate("() => document.querySelector('#notes [data-track]').click()"); pg.wait_for_timeout(4500)
     t=pg.evaluate("() => ({ key: gia.tracker().tracking(), trail: gia.tracker().trail(), bar: document.querySelector('#trackbar')?.innerText ?? '', hidden: document.querySelector('#trackbar')?.hidden, pressed: document.querySelector('#notes [data-track]')?.getAttribute('aria-pressed') })")

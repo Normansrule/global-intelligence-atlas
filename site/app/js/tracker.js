@@ -60,7 +60,7 @@ export function installTracker(x) {
     tr.pos = resolve(); if (!tr.pos) { untrack(); x.toast('This has no position to follow'); return; }
     pushTrail(tr.trail, tr.pos.lat, tr.pos.lng, Date.now());
     const alt = Math.min(state.pov.altitude, ref.layer === 'satellites' || ref.layer === 'stations' ? 1.2 : 0.35);
-    globe.pointOfView({ lat: tr.pos.lat, lng: tr.pos.lng, altitude: alt }, x.reduceMotion ? 0 : 1200);
+    tr.alt = alt; globe.pointOfView({ lat: tr.pos.lat, lng: tr.pos.lng, altitude: alt }, x.reduceMotion ? 0 : 1200);
     tick(); tr.timer = setInterval(tick, 1000);
     const loop = (t) => { if (!tr.key) return; if (t - tr.last > 66) { tr.last = t; paint(); } tr.raf = requestAnimationFrame(loop); }; tr.raf = requestAnimationFrame(loop);
     cameras().then((cs) => { if (!tr.key) return; tr.cam = nearestCamera(cs, tr.pos.lat, tr.pos.lng, 50); bar(); });
@@ -83,7 +83,7 @@ export function installTracker(x) {
     const p = resolve(); if (!p) return;
     tr.pos = p; pushTrail(tr.trail, p.lat, p.lng, Date.now());
     // the camera stays on it at whatever height you zoom to
-    const v = state.pov; if (Date.now() >= tr.hold && (Math.abs(v.lat - p.lat) > 1e-4 || Math.abs(v.lng - p.lng) > 1e-4)) globe.pointOfView({ lat: p.lat, lng: p.lng, altitude: v.altitude }, x.reduceMotion ? 0 : 900);
+    const v = state.pov; if (Date.now() >= tr.hold && (Math.abs(v.lat - p.lat) > 1e-4 || Math.abs(v.lng - p.lng) > 1e-4)) globe.pointOfView({ lat: p.lat, lng: p.lng, altitude: Date.now() - tr.since < 5000 ? Math.min(v.altitude, tr.alt ?? v.altitude) : v.altitude }, x.reduceMotion ? 0 : 900); // a slow frame must not undo the zoom-in
     if (tr.cams && Date.now() - lastCamAt > 15_000) { lastCamAt = Date.now(); tr.cam = nearestCamera(tr.cams, p.lat, p.lng, 50); }
     bar();
   }

@@ -8,6 +8,42 @@ Every release adds a section at the top. `tests/docs/check_release.py` fails if 
 
 ---
 
+## v2.44: shipwrecks, a sharper Analyst, and CI checked step by step
+
+One more layer from God's Eye View (Sidhu, 2026), MIT licence (`LICENSES/godseyeview-MIT.txt`): Shipwrecks. Its version joins EMODnet's European wreck records with Wikidata through its own server; the atlas has no server of its own for this, so it asks the Wikidata Query Service (Wikimedia Foundation, n.d.-c) from the browser, as the Dams layer does. Ideas only; the code is the atlas's own (`site/app/js/shipwrecks.js`). The Analyst's follow-up questions also follow God's Eye View's analyst engine, which keeps the last result set to ask again.
+
+**Overlap check:** the atlas already had ports, ships live, the 3D ship view and the landmarks layer. None of them shows wrecks. The new Analyst measures (oldest, newest, deadliest) extend the existing Analyst rather than adding another panel.
+
+- **Judgement:** a shipwreck is a Wikidata item that is an instance of shipwreck (Q852190) or of a direct subclass of it, with a position. Ships that Wikidata records only as ships, with the sinking noted as an event, are not included. The year lost is the item's end date (P576), or else its point in time (P585).
+- **Not verified:** Q852190 and the property numbers were taken from Wikidata's documentation and could not be checked against the live service from the build environment, which cannot reach it. The layer was tested with an answer in the service's own format (`tests/e2e/gevmock.py`, `tests/e2e/test_v244.py`, `tests/analyst/test-analyst.mjs`). If the live service returns nothing or times out, the layer shows that it has no data or that the feed failed, and the Analyst says so.
+- **Assumption:** wreck positions are as recorded in Wikidata. For old wrecks they are often approximate (a bay or a stretch of coast), and the card does not claim better.
+- **Approximation:** "how long ago" subtracts the year lost from the current year. The calendar has no year 0, so for a wreck lost before Christ the figure is one year too many (300 BC to 2026 shows 2,326 years; the true span is 2,325).
+- **Judgement (real photos, Alek, 28 November 2026):** a wreck card leads with the photograph the Wikidata item names (P18). That is usually the ship afloat before it was lost, so the caption reads "This ship". When there is none, the card searches Commons by the ship's name, then photos taken nearby.
+- **Judgement:** zoomed out, only wrecks with a photograph or with 100 or more recorded deaths show, so the globe is not covered in dots. Up close, every wreck in view shows, up to 4,000.
+- **Judgement:** the Analyst's "oldest" and "newest" rank by the year built for dams and the year lost for wrecks. "Deadliest" ranks by recorded deaths, and a wreck with no recorded figure is counted but not ranked. "Which of those…" asks again of everything the last answer ranked (not only the ten shown), wherever it is, not of what is in view now.
+- **Judgement (CI, Alek, 29 November 2026):** every step of `.github/workflows/tests.yml` was run locally as GitHub runs it, with the same shell, environment and checks. The news snapshot test (`test_v2.py`) needs `MOCK_REAL=1`, which the workflow sets and an earlier local run had left out; with it, it passes 15 of 15. The v2.42 flight-photo check now waits for the photo instead of a fixed 2.5 seconds, and Track no longer lets a slow frame undo its zoom-in.
+- **Not verified:** the GitHub Actions results page cannot be read from the build environment, so the checks were run locally, not read from GitHub.
+
+---
+
+## v2.43: the Analyst and dams of the world
+
+Two more ideas from God's Eye View (Sidhu, 2026), MIT licence (`LICENSES/godseyeview-MIT.txt`): its analyst engine, which answers questions over the data already in its layers, and its Dams layer. Ideas only; the code is the atlas's own (`site/app/js/analyst.js`, `site/app/js/dams.js`). God's Eye View draws its dams from OpenStreetMap and OpenInfraMap; the atlas asks the Wikidata Query Service (Wikimedia Foundation, n.d.-c), which is CC0 and gives each dam's height, river, year, capacity and its own photograph.
+
+**Overlap check:** the atlas already had search (places and things by name), Contacts (everything within 250 km, nearest first), the layer summaries in Here now, and power plants with hydro capacity. None of them counts or ranks by a measure across a layer, and no layer showed dams as structures with their heights. Still not taken: voice questions and region shapes by name ("over Texas"), which need a speech service and a boundary lookup.
+
+- **Judgement:** the Analyst reads the question with a small set of word rules on this device (a subject such as planes, ships or dams; a measure word such as fastest, highest, deepest or largest; "in view", "worldwide" or "within N km"; "top N"). It sends nothing anywhere and needs no key. A question it cannot read gets a list of what it can count, not a guess.
+- **Assumption:** the Analyst answers only from what is loaded on the globe now: the same picks the map uses, so a layer that is off or still loading has nothing to count, and the answer offers to turn it on. When a feed is old, saved or on a fallback the answer says so under the sentence.
+- **Approximation:** "in view" is a circle round the middle of the view, the same radius the map uses for its view-dependent layers (to the horizon, or 0.95 × height × 6,371 km when lower), not the exact screen rectangle. Distances are great-circle on a sphere of 6,371 km.
+- **Judgement:** things without the figure asked for (a plane with no speed, a fire with no power) are counted but not ranked, and the answer says how many were left out. Speeds are shown in km/h from knots × 1.852; plane heights in feet as the transponders give them.
+- **Judgement:** Dams are every Wikidata item that is a dam or a kind of dam (instance of Q12323 or a subclass) with a position and a height of 30 m to 400 m, the height read in normalised SI units so a height entered in feet still counts in metres. Zoomed out, only the dams of 150 m or more show; closer in, all those in view (up to 4,000).
+- **Not verified:** Wikidata's coverage of dams is uneven: best in Europe, North America, China and Japan, with many small dams missing and some heights given for the reservoir level or the spillway rather than the crest. The rank on the card is "of the dams in Wikidata", not of all dams in the world.
+- **Approximation:** the comparisons on the card ("taller than the Great Pyramid", "about as tall as the Hoover Dam") use round heights: a 15-storey building about 46 m, the Statue of Liberty with its pedestal 93 m, the Great Pyramid 139 m today (146 m when built), the Hoover Dam 221 m, the Eiffel Tower's top platform 276 m.
+- **Judgement (real photos, Alek, 28 November 2026):** a dam card leads with the photograph the Wikidata item names (its P18 image on Wikimedia Commons), credited to its author, then a Commons search by the dam's name, then photos nearby, so the picture is of that dam whenever one exists.
+- **Not verified:** the Wikidata Query Service cannot be reached from the build environment, so how long the dams query takes on the live service (it asks for up to 12,000 rows, once a week per browser) was not measured. It was tested with an answer in the service's own format (`tests/e2e/gevmock.py`, `tests/e2e/test_v243.py`, `tests/analyst/test-analyst.mjs`). If it times out, the layer shows the error and the Analyst says the feed did not load.
+
+---
+
 ## v2.42: track anything, global context, the scene director, Noir, and real photos on more cards
 
 More features after God's Eye View (Sidhu, 2026), MIT licence (`LICENSES/godseyeview-MIT.txt`): click to track, the one-switch full picture, and camera tours for clips. Ideas and behaviour only; the code is the atlas's own (`site/app/js/tracker.js`, `site/app/js/trackmath.js`). Photos still come from Planespotters.net (n.d.) and Wikimedia Commons; no new services.
