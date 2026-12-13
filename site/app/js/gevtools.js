@@ -312,8 +312,9 @@ export function installGev(x) {
     const box = document.createElement('div'); box.className = 'step-photo'; box.textContent = 'Looking for a street-level photo here…'; li.appendChild(box);
     try {
       const dd = 0.0015; const j = await getFeed('panoramax', `https://api.panoramax.xyz/api/search?bbox=${s.lng - dd},${s.lat - dd},${s.lng + dd},${s.lat + dd}&limit=1`, { ttl: 3600_000 });
-      const f = (j.features ?? []).find((z) => z.assets?.thumb?.href);
-      box.innerHTML = f ? `<a href="${esc(f.assets.hd?.href ?? f.assets.thumb.href)}" target="_blank" rel="noopener"><img src="${esc(f.assets.thumb.href)}" alt="Street-level photo at this turn" loading="lazy" data-fallback="hide"/></a><small class="muted">Panoramax contributors, CC BY-SA</small>` : '<small class="muted">No street-level photo has been taken at this turn yet.</small>';
+      const ok = (u) => (/^https:\/\/[^\s"'<>]+$/i.test(String(u ?? '')) ? String(u) : ''); // v2.45 https only
+      const f = (j.features ?? []).find((z) => ok(z.assets?.thumb?.href));
+      box.innerHTML = f ? `<a href="${esc(ok(f.assets.hd?.href) || ok(f.assets.thumb.href))}" target="_blank" rel="noopener"><img src="${esc(f.assets.thumb.href)}" alt="Street-level photo at this turn" loading="lazy" data-fallback="hide"/></a><small class="muted">Panoramax contributors, CC BY-SA</small>` : '<small class="muted">No street-level photo has been taken at this turn yet.</small>';
     } catch { box.innerHTML = '<small class="muted">Street-level photos did not load.</small>'; }
   }
   let flyTimer = null;
@@ -498,7 +499,7 @@ export function installGev(x) {
     else if (e.key === 'Enter' && draw.kind && draw.kind !== 'pin' && shell.isOpen('tool:draw')) finish();
   });
   // a tap tool ends when its panel is left
-  const mo = new MutationObserver(() => { if (state.groundTap && !shell.isOpen('tool:directions') && !shell.isOpen('tool:draw')) { setTap(null); if (route.flying) { route.flying = false; clearInterval(flyTimer); } } });
+  const mo = new MutationObserver(() => { if (state.groundTap && !shell.isOpen('tool:directions') && !shell.isOpen('tool:draw') && !shell.isOpen('tool:impact') && !shell.isOpen('tool:outbreak')) { setTap(null); if (route.flying) { route.flying = false; clearInterval(flyTimer); } } });
   const title = document.getElementById('drawer-title'); if (title) mo.observe(title, { childList: true, characterData: true, subtree: true });
   mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
 

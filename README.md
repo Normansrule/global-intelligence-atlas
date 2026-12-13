@@ -17,7 +17,7 @@
 
 <sub><a href="https://normansrule.github.io/global-intelligence-atlas/">Website</a> · <a href="#-get-the-app">Install it from the browser, or which download to pick</a></sub>
 
-[![Version](https://img.shields.io/badge/version-2.44.0-1f4e9c)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.62.0-1f4e9c)](CHANGELOG.md)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 [![Deploy to Pages](https://github.com/Normansrule/global-intelligence-atlas/actions/workflows/pages.yml/badge.svg)](https://github.com/Normansrule/global-intelligence-atlas/actions/workflows/pages.yml)
 [![Tests](https://github.com/Normansrule/global-intelligence-atlas/actions/workflows/tests.yml/badge.svg)](https://github.com/Normansrule/global-intelligence-atlas/actions/workflows/tests.yml)
@@ -41,7 +41,7 @@
   <img src="site/docs-media/layers-dark.svg" alt="The layers of the atlas scrolling past as labelled chips, each with its colour: air quality, US weather warnings, live flights, earthquakes, ships, rocket launches, wildlife, satellites, undersea cables, landmarks and the rest" width="100%" />
 </picture>
 
-[What's new](#-new-in-v244-the-worlds-shipwrecks-and-a-sharper-analyst) · [Get the app](#-get-the-app) · [Click anything](#-click-anything) · [At a glance](#-at-a-glance) · [Web or desktop](#-web-app-and-desktop-app) · [Gallery](#-gallery) · [Features](#-features) · [Design](#-design) · [Progress](#-progress) · [How it works](#-how-it-works) · [Run it](#-run-it-yourself) · [References](#-data-and-references) · [Credits](#-credits) · [Changelog](CHANGELOG.md)
+[What's new](#-new-in-v248-aircraft-that-look-like-real-ones) · [Get the app](#-get-the-app) · [Click anything](#-click-anything) · [At a glance](#-at-a-glance) · [Web or desktop](#-web-app-and-desktop-app) · [Gallery](#-gallery) · [Features](#-features) · [Design](#-design) · [Progress](#-progress) · [How it works](#-how-it-works) · [Run it](#-run-it-yourself) · [References](#-data-and-references) · [Credits](#-credits) · [Changelog](CHANGELOG.md)
 
 <sub>Global Intelligence Atlas (GIA) is built on the basis of <a href="https://github.com/koala73/worldmonitor">World Monitor</a> by Elie Habib.</sub>
 
@@ -49,21 +49,141 @@
 
 ---
 
-## ⚓ New in v2.44: the world's shipwrecks, and a sharper Analyst
+## ☀️ New in v2.62: shadows where the real Sun puts them, and a Sun clock
+
+<p align="center"><img src="site/docs-media/v262-shadows.jpg" alt="The same block of a city close-up twice. Left: a June morning, the Sun 46° up in the east, short shadows falling west from each building and a long one from a tower. Right: a December afternoon, the Sun 7° up in the south-west, long shadows stretching far to the north-east across the ground, with the Sun clock bar below." width="900"></p>
+<p align="center"><sub>Rendered in the build machine's software graphics on made-up test buildings. The shadows come from where the Sun is at that place and moment.</sub></p>
+
+**Real shadows:** in a street close-up every building and tree throws its shadow where the Sun really is over that street now, short at a summer noon, long on a winter afternoon, none at night; low Sun turns the light golden. **The Sun clock:** a bar at the foot of the close-up moves the Sun through the day, or to 21 June, 20 March or 21 December, and the whole globe follows; Now brings it back.
+
+## 🪐 Also new in v2.61: each view keeps its own overlays, a locator that knows when it cannot help
+
+<p align="center"><img src="site/docs-media/v261-views.jpg" alt="Left: Mars in space with the globe's green Detect boxes and heads-up reticle still drawn over it, as before. Middle: the same view in v2.61 with Mars clear of them. Right: a container ship under way on a blue sea that runs out to a hazy horizon under a pale sky." width="900"></p>
+<p align="center"><sub>Rendered in the build machine's software graphics, in the heads-up display look (hence the teal Mars). Left, before; middle and right, v2.61.</sub></p>
+
+**Overlays that belong to the view:** Detect boxes, the heads-up display and the other globe tools go when you fly out to space (or dock, or stand on a hilltop) and come back with the globe. **Where was this?** turns away a picture or a recording that holds no clue to where on Earth it was made, and says why; it reads the echoes in a recording (indoors, a big hall, outdoors) and knows a kookaburra from howler monkeys. **Ships under a real sky**, with a horizon.
+
+## 📍 Also new in v2.60: Where was this? from the front page, ships under way, real building colours
+
+<p align="center"><img src="site/docs-media/v260-sea-where.jpg" alt="Left: a container ship under way on open sea, seen from astern and to one side, with a white wake fanning out behind it in a wedge and churned water down the middle. Right: the globe with three labelled pins, Russia 37 %, Ukraine 20 % and France 3 %, beside the Where was this? panel listing what the photo AI saw: traffic on the right, Cyrillic writing and snow." width="900"></p>
+<p align="center"><sub>Rendered in the build machine's software graphics, with a stand-in for the AI (the test's). The wake and sea are drawn; the ship's size and speed come from its broadcast.</sub></p>
+
+**Where was this?, from the front page:** drop a photo or a recording on the home page (or anywhere on the globe, or paste it, or press <kbd>W</kbd>) and the globe works out where it was taken; the AI now also looks for the side of the road, the writing on signs and snow, palms or desert, and the pins show each country's share. **Ships under way:** a moving ship sails on open sea with its bow and stern waves and its wake. **Real building colours:** drawn buildings take their mapped wall and roof colours.
+
+## ✈️ Also new in v2.59: planes in flight, a trail back out, balconies
+
+<p align="center"><img src="site/docs-media/v259-flight.jpg" alt="A Boeing 747-400 in flight seen from ahead and to its right against a dark high-altitude sky with a cloud deck far below: wheels up, a green light on its right wingtip, a red light on the far wingtip, a white light on the tail, and four white contrails streaming back from its engines." width="100%"></p>
+<p align="center"><sub>Rendered in the build machine's software graphics. The model and its attitude come from the type and its live data; the clouds and lights are drawn.</sub></p>
+
+**In flight:** a plane in the air is shown flying: wheels up, its nose raised as it climbs, its navigation lights, strobes and beacon flashing as the real ones do, contrails at cruise height and cloud far below. **Where am I:** a trail at the foot of the globe (World › Europe › France › Paris) flies you back out a step at a time; <kbd>O</kbd> steps out one level. **Balconies** on blocks of flats in drawn city close-ups.
+
+## 🧭 Also new in v2.58: easier to find your way, ships and streets in more detail
+
+<p align="center"><img src="site/docs-media/v258-detail.jpg" alt="Left: a container ship up close with a raked bow, a dark hull with a red waterline, stacks of coloured containers, a white bridge block with a radar mast, an orange lifeboat at the stern and the name MAERSK ESSEX painted on the bow. Right: a street of drawn houses with gabled, hipped, pyramid and single-slope roofs in red and slate, cornice bands and windows, with a glass office tower behind." width="100%"></p>
+<p align="center"><sub>Rendered in the build machine's software graphics. The ship's shape is drawn from its type and size; the houses' outlines and roof shapes come from OpenStreetMap where mapped.</sub></p>
+
+**Every key on one sheet:** press <kbd>?</kbd> for all the keyboard shortcuts. **Back through what you opened:** the browser's Back button steps back through the cards you opened. **Ships with real hull lines:** a raked bow with a bulb, a stern over the propeller and rudder, masts, anchors, a lifeboat, draught marks and the ship's name on the bows. **Roofs with their real shape** in drawn city close-ups (gabled, hipped, pyramid, single slope, from OpenStreetMap where mapped), rooftop plant and cornices, and a fix that brings the drawn buildings back.
+
+## ✈️ Also new in v2.57: planes on their own wheels, and links that work in an open atlas
+
+<p align="center"><img src="site/docs-media/v257-gear.jpg" alt="Side views of three real 3D aircraft standing on their own landing gear: a Boeing 747-400 with a twin-wheel nose leg and four four-wheel bogies under the wings and body, an Airbus A380 with four-wheel wing bogies and six-wheel body bogies, and a Boeing 777 with a six-wheel bogie on each main leg." width="100%"></p>
+<p align="center"><sub>Rendered in the build machine's software graphics.</sub></p>
+
+**Each airliner on its own gear:** up close, the real 3D aircraft stand on their own type's landing gear at its real spacing, from twin wheels under an A320 to 18 under a 747, 22 under an A380 and 32 under the An-225, and the plane card names it. **ATR 72s in 3D** from the ATR 42 model. **Links that work in an open atlas:** paste a shared view into the address bar, or go Back and Forward, and the globe flies there with its layers. **Quieter failures:** pictures that cannot load step aside without tripping the page's security policy.
+
+## 🦠 Also new in v2.56: the outbreak simulator
+
+<p align="center"><img src="site/docs-media/v256-outbreak.jpg" alt="The Outbreak simulator panel beside the globe on day 110: tiles for 41.8 thousand infected now, 95.5 thousand so far, 376 deaths and 86 countries, an effective reproduction number of 1.78, a timeline chart with the dashed no-response curve, a note that the response saved 3.38 million lives, and a list of hotspots led by Hong Kong; on the globe, glowing dots over infected cities across Asia, the Middle East and Europe and faint arcs of infected travellers leaving Hong Kong." width="100%"></p>
+<p align="center"><sub>Rendered in the build machine's software graphics. Hypothetical and educational: a fictional germ on real travel data, not a forecast.</sub></p>
+
+**Watch a germ travel the world:** pick a fictional pathogen (how it spreads, how contagious, how long it hides, how deadly) and the city where it starts, and watch it ride the real scheduled flights between 1,500 cities day by day, as a heat map with the busiest routes for infected travellers lit up. **Run the response:** testing and isolation, travel limits, masks or bed nets, a vaccine, and how soon to act; see the curve bend, a situation report, the hotspots and the lives saved against doing nothing. A metapopulation SEIR model after GLEAM and other travel models, with every assumption written down. Tools → Simulate.
+
+## 🛫 Also new in v2.55: flight status, is it on time?
+
+<p align="center"><img src="site/docs-media/v255-flight-status.jpg" alt="Two flight status panels for a made-up British Airways flight from London Heathrow to New York JFK. Left, with no timetable: estimated gate departure and arrival times in your own time, marked est., and a timeline from gate, taxi and take-off to cruise (highlighted), landing and gate. Right, with an AeroDataBox key: a red pill saying 3 h 42 min late, reported departure with the scheduled time struck through, Terminal 5 Gate B42 and Check-in Zone E at London, Terminal 7 Gate 4 and Bags 3 at New York, and the folded sections Where this plane goes next, Making a connection?, On-time record and Schedule data." width="760" /></p>
+<p align="center"><sub>Made-up test data in the build machine's browser, to show the layout.</sub></p>
+
+**On time, late or early:** open a plane for when it left and when it gets in against the timetable, with terminal, gate and baggage belt and a gate-to-gate timeline. **Where this plane goes next:** when it can be ready again and whether its next flight will leave late. **Making a connection?** type your next flight's time for comfortable, tight or at risk. **On-time record** for the past week. Without a timetable every time is worked out from the plane's live position and speed and marked as an estimate; add a free AeroDataBox key (kept in your browser) for the timetable, gates and history.
+
+## 📍 Also new in v2.54: "Where was this?" with real AI on the web
+
+**Ask the AI:** give it a photo and StreetCLIP (or CLIP on computers without a suitable graphics card) names the country and then the likeliest city; give it a recording and Whisper names the language and writes the words down, while CLAP names the sounds around. It all runs in your browser, on your computer, and nothing is uploaded. **Try an example:** four photos and three recordings from Wikimedia Commons, credited, with the answer hidden until you ask. **Every file checked:** its real type is read from its first bytes, disguised SVG, web pages, scripts and programs are refused, and every photo or recording is redrawn into a clean new file before anything uses it.
+
+## 🏙️ Also new in v2.53: fly into a city at its real size
+
+**Snow-globe view:** zoom down into any city and the view leans over by itself while a tilt-shift lens keeps the middle sharp and softens the edges, like a tilt-shift photograph of a real city. **Photoreal 3D cities:** with your own Google Map Tiles key (or a Cesium ion token, or any 3D Tiles address) under Map → 3D cities, the photographed city streams into the globe at true scale, lit by the real Sun. Without a key, the open map city's roofs now come from the real aerial photograph. **Live cameras in the city:** the public cameras around you float over their spots as small live screens; click one to watch it. About 2,500 more US traffic cameras join the camera layer. **What's new → Take me to a city** flies you in.
+
+## 🌍 Also new in v2.52: a photoreal Earth, and the world right now
+
+<p align="center"><img src="site/docs-media/v252-earth.jpg" alt="Three views of the globe: the Sun-lit Earth with a thin blue line of air at its edge, haze towards the rim and the Future view heads-up layer (a longitude ring with the Sun's mark, a faint grid, corner brackets and a card of live counts); the same Earth at the day and night line with the air reddening; and the Vivid style with the whole planet in daylight." width="100%"></p>
+<p align="center"><sub>Rendered in the build machine's software graphics, which cannot reach the live cloud map, so the clouds are not shown here.</sub></p>
+
+**Real air:** the haze over the ground, the thin blue line at the Earth's edge and the red light at sunset are worked out from how sunlight scatters in the air, not painted on. **Today's real clouds** from weather satellites, refreshed every 3 hours, with their shadows on the ground. **Future view:** a heads-up layer with a longitude ring that marks where the Sun is overhead, the day and night line, a grid with a scan sweep, and a card of what is moving in the world right now with every simulation one click away (button or U). **Vivid:** the whole planet in daylight.
+
+## 💥 Also new in v2.51: the impact simulator
+
+<p align="center"><img src="site/docs-media/v251-impact.jpg" alt="Four panels: the Impact simulator panel with Little Boy over Paris (about 47,000 estimated deaths, the damage rings listed); a mushroom cloud over Paris on the tilted globe; an iron asteroid's dust cloud and ejecta over Meteor Crater with the blast rings on the ground; and a 340 m asteroid's crater and rings seen from above." width="100%" /></p>
+<p align="center"><sub>Rendered in the build machine's software graphics. An educational simulation: rough public physics, not a forecast.</sub></p>
+
+**Nuclear blast:** pick a weapon or any yield, click anywhere, press Detonate: flash, fireball, shock wave, blast, burn and radiation rings, the mushroom cloud at its real height, fallout downwind and a rough casualty count. **Asteroid impact:** size, speed, angle and material, or Chelyabinsk, Tunguska, Meteor Crater, Chicxulub: break-up in the air, airburst or crater, quake, ocean waves. Tools → Simulate, or What's new.
+
+## ✈️ Also new in v2.50: real 3D aircraft
+
+<p align="center"><img src="site/docs-media/v250-aircraft.jpg" alt="Two plane close-ups on a sunlit concrete apron: on the left an Airbus A320 seen from behind the tail, with its row of cabin windows, rear door, swept wings and landing gear; on the right a long Boeing 777-300 seen from the side, with its big twin engines, doors, flap fairings and a raked tail, both in plain white house colours." width="100%" /></p>
+<p align="center"><sub>Rendered in the build machine's software graphics. Each is a model of the type, not of that exact aircraft, as the card says.</sub></p>
+
+**The real thing up close:** the plane close-up now shows a detailed 3D model of the exact type for 39 aircraft and 68 type codes (every A320 and 737, the A330, A340, A350, A380, 747, 757, 767, 777, 787, regional jets, turboprops, a business jet, a light aircraft, a glider and a helicopter), made by FlightGear's modellers and shared by Flightradar24 under GPL-2.0. **True to size:** scaled to the type's real length; a type without its own model borrows its closest relative's and says so. **On its wheels:** landing gear under every airliner. Every other type keeps the drawn model. Credits: [`site/app/models/aircraft/CREDITS.md`](site/app/models/aircraft/CREDITS.md).
+
+## 🪐 Also new in v2.49: planets, ships and planes that look more real
+
+<p align="center"><img src="site/docs-media/v249-lifelike.jpg" alt="Four views: Saturn with the dark shadow of its rings lying across its cream clouds; Mars in dusky red-brown with no blue cast; a container ship whose stacks and bridge throw shadows onto the quay beside it; and the nose of a Lufthansa airliner with two windscreen panes, one door and a single row of windows." width="100%" /></p>
+<p align="center"><sub>Rendered in the build machine's software graphics. The ship and aircraft are representations of their kind, as their cards say.</sub></p>
+
+**Saturn's rings shade its clouds** from the Sun's real direction, and the giants and Venus darken towards their edges as in spacecraft photos. **Living clouds:** the giants' bands drift against each other. **Truer colours:** Mars without the blue cast; bare worlds brighten at full phase. **Ships in real sunlight:** shadows on deck and quay, white water at the hull. **Cleaner aircraft:** two windscreen panes, one row of windows and the main door. **What's new → Show me Saturn** flies there.
+
+## 🛫 Also new in v2.48: aircraft that look like real ones
+
+<p align="center"><img src="site/docs-media/v248-plane.jpg" alt="A Boeing 777-300ER in British Airways titles parked on a concrete apron in sunshine: aerofoil wings tilting up towards the tips with flap fairings underneath, a big turbofan with its intake lip and exhaust cone, a navy tail, a row of cabin windows, the nose wheel on a yellow taxi line and the plane's shadow cast on the slabs." width="100%" /></p>
+<p align="center"><sub>The close-up of a live flight, rendered in the build machine's software graphics. It is a representation of the type, as the card says.</sub></p>
+
+**Real shapes:** wings, tail and fin are true aerofoils with the upward tilt of real wings; engines have a rounded intake, a core exhaust and a cone; a belly fairing, flap fairings under the wing and a tail that sweeps up. **Real details:** the airline's name along the side, a grey belly, door seams, propeller blades you can count, and a cabin and wing struts on small planes. **On a real apron:** concrete slabs, a taxi line under the nose wheel and the Sun's own shadow. **What's new → Show me a plane** opens one.
+
+## ✨ Also new in v2.47: a more lifelike sky, planes, ships and cities
+
+<p align="center"><img src="site/docs-media/v247-lifelike.jpg" alt="Left, the solar system view against a sky of real stars in their own colours, with faint constellation lines and names such as Crux, Circinus and Octans, and bright stars named, like Rigil Kentaurus, Hadar and Acrux. Right, a close-up of a wide-body airliner on the apron: a rounded nose with a dark windscreen band, a row of passenger windows, engines with fan faces, landing gear down and a soft shadow underneath." width="100%" /></p>
+<p align="center"><sub>Rendered in the build machine's software graphics; the airliner is a representation of its type, as the card says.</sub></p>
+
+**Real stars:** the space view now shows 8,920 stars from the HYG catalogue at their true positions, brightness and colours (blue-white Rigel, orange Betelgeuse), and they disappear behind planets the way real stars do. **Constellations:** faint lines and names for all 88, with the brightest stars named; the **Stars** button hides them. **Planes:** every aircraft gets a detailed model of its type, even when only its size class is known, with windows, doors, engine fans, landing gear on the ground and light from the whole sky. **Ships:** a rippled sea that reflects the sky, cabin windows on the bridge and weathered containers. **Cities:** buildings pick up sky light, darken towards the street and glint where glass faces the Sun.
+
+## 📍 Also new in v2.46: "Where was this?" from a photo or a sound
+
+<p align="center"><img src="site/docs-media/v246-where.jpg" alt="The globe over Japan with an orange pin on Tokyo and two dimmer pins, between two faint orange lines of longitude. On the right the Where was this? panel reads Likely: Japan 72 percent, from the side of the road, the camera clock and the writing (Han and Kana), with bars for Japan, Australia, Hong Kong, Indonesia, Macao and Malaysia." width="100%" /></p>
+<p align="center"><sub>A test photo whose camera clock says UTC+9, with left-hand traffic and a Japanese sign typed in.</sub></p>
+
+**Intel → Tools → Where was this?** Give it a photo or a sound recording and the globe flies to where it was most likely taken, with how sure it is and why. It reads the GPS position in a photo, the place a phone writes into a video or voice memo, the camera clock's offset from UTC and the 50 or 60 Hz mains hum in a recording; add the side of the road, words on signs or the language you hear to narrow it down. **In the desktop app** an on-device AI can also look at the photo (CLIP) and write down what is said (Whisper); it downloads once when you ask and runs on your computer. Nothing you give it is uploaded. How it decides, and what it cannot do, is in [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md).
+
+## 🌊 Also new in v2.45: a more lifelike Earth and planets
+
+<p align="center"><img src="site/docs-media/v245-realism.jpg" alt="Left, the whole Earth over the Indian Ocean: the Sun's glint breaks into a sparkling patch on the sea east of Madagascar, the air glows blue at the edge and the land fades into haze towards the rim. Right, the Moon in the space view, its craters and highlands in relief along the line between day and night." width="100%" /></p>
+<p align="center"><sub>Rendered in the build machine's software graphics at High quality.</sub></p>
+
+**The sea moves:** waves catch the Sun in a sparkling glint path that changes as you zoom, the water mirrors the sky at a low angle, haze thickens towards the edge of the Earth and city lights glow at night; choose **Ultra** under Performance for the sharpest picture. **Planets in relief:** the Moon, Mercury, Mars and the small worlds show their highlands and craters in raking light, and worlds with air wear a thin glowing halo. **A quieter space view:** out in space the Earth's pins and hover tips no longer answer the mouse. **Safer:** the desktop app moves to Tauri 2.13, fixing a moderate advisory in its GTK bindings.
+
+## ⚓ Also new in v2.44: the world's shipwrecks, and a sharper Analyst
 
 <p align="center"><img src="site/docs-media/v244-wreck.jpg" alt="The North Atlantic at night with shipwreck pins: an anchor for the Titanic, labelled lost 1912 and 1,517 died, and another for the Lusitania off Ireland. On the right the Titanic card leads with a photograph of the ship, credited, then lost 1912 (114 years ago), 1,517 lives lost, 3,800 m deep, built 1911 and the United Kingdom flag." width="100%" /></p>
 <p align="center"><sub>Sample wrecks and photos (the build machine cannot reach the live feeds).</sub></p>
 
 One more layer from [God's Eye View](https://github.com/bilawalsidhu/gods-eye-view) by Bilawal Sidhu (MIT), in the Atlas's own code. **Shipwrecks:** every wreck in Wikidata with a position, coloured by age and sized by lives lost, each card led by a photograph of the ship, with when it was lost, how many died and how deep it lies. **The Analyst asks more (A):** "oldest shipwrecks in view", "deadliest shipwrecks worldwide", "newest dams", then "which of those is closest?" to ask again of what it just found.
 
-## 🔎 Also new in v2.43: ask the globe, and the world's dams
+## 🔎 And in v2.43: ask the globe, and the world's dams
 
 <p align="center"><img src="site/docs-media/v243-analyst.jpg" alt="The Analyst panel on the left has answered 'tallest dams worldwide': 5 dams loaded worldwide, the highest Jinping-I Dam at 305 m, with a numbered list of dams, their heights and distances. In the middle the satellite view over the Yangtze near Yichang shows the Three Gorges Dam and Geheyan Dam pins with their heights. On the right the Three Gorges Dam card leads with its photograph, credited, then 181 m (taller than the Great Pyramid), 3 of 5 by height, built 2003, the Yangtze, and 22,500 MW of hydro capacity." width="100%" /></p>
 <p align="center"><sub>Sample dams, flights and photos (the build machine cannot reach the live feeds).</sub></p>
 
 Two more ideas from [God's Eye View](https://github.com/bilawalsidhu/gods-eye-view) by Bilawal Sidhu (MIT), in the Atlas's own code. **Analyst (A):** ask in plain words, "fastest planes in view", "how many ships within 200 km?", "deepest earthquakes worldwide", and get a count, a one-line answer and a ranked list you can click; it reads the question on your device and sends nothing anywhere. **Dams:** every dam of 30 m or more in Wikidata, shaded by height, with its river, the year it was built, its hydro capacity, its rank and its own photograph.
 
-## 🎯 And in v2.42: track anything, see the whole picture, direct the camera
+## 🎯 Earlier, in v2.42: track anything, see the whole picture, direct the camera
 
 <p align="center"><img src="site/docs-media/v242-track.jpg" alt="Tracking a flight over the western United States: a green lock ring and LOCK label on the plane with its fading trail, a readout at the top with height 5,646 ft, speed 780 km/h, heading 225° and position, a button for the live camera 4.4 km away, and the flight card on the right led by a photo of that exact aircraft credited to its photographer." width="100%" /></p>
 <p align="center"><sub>Sample flights and photos (the build machine cannot reach the live feeds).</sub></p>
@@ -739,7 +859,25 @@ Fifteen lessons on the [Learn page](https://normansrule.github.io/global-intelli
 | v2.10 | The Global Intelligence Atlas (GIA) repository launch: this README, browser tuning, release branding |
 | v2.11 | Cameras from 22 more agencies and Osiris's worldwide webcam list, the rest of World Monitor's map datasets, markers that share a spot, economy, property and industry |
 | v2.12 | A News tab: headlines from 16 publishers' own feeds around the world and free live news channels from broadcasters' official streams |
-| **v2.44** | **Shipwrecks of the world from Wikidata, each with a photo of the ship; the Analyst ranks oldest, newest and deadliest and answers follow-ups; every CI step checked** |
+| **v2.62** | **Shadows where the real Sun puts them in the city close-ups, golden low-Sun light, and a Sun clock that moves the Sun through the day and the year** |
+| v2.61 | Each view keeps its own overlays (nothing from the globe over space), Where was this? turns away files with no place clue and reads the echoes, ships under a real sky |
+| v2.60 | Where was this? from the home page (drop, paste, W), the photo AI looking for road, writing and land clues, ships under way with their wake, real building colours |
+| v2.59 | Planes in flight (wheels up, climb attitude, working lights, contrails), a where-am-I trail that flies you back out, balconies on blocks of flats |
+| v2.58 | Easier to find your way (every key on one sheet, Back through the cards you opened), ships with real hull lines and their names, roofs with their real shape in drawn cities |
+| v2.57 | Polish: each airliner on its own type's landing gear (wheel counts and spacing), ATR 72s in 3D, view links that work in an open atlas, pictures that fail without security-policy errors |
+| v2.56 | The outbreak simulator: a fictional germ spreading on real flights between 1,503 cities, with a public-health response (testing, travel limits, masks, vaccines), a heat map, a timeline and the lives saved |
+| v2.55 | Flight status: departure and arrival against the timetable, delay, terminal, gate and baggage belt, gate-to-gate timeline, the aircraft's next flight, connection risk and the on-time record |
+| v2.54 | "Where was this?" with real AI on the web (country then city from a photo, language and sounds from a recording), example photos and recordings, and every upload checked and rebuilt |
+| v2.53 | Fly into a city at its real size: the view leans in as you zoom, a tilt-shift lens, photoreal 3D Tiles at true scale with your own key (Google, Cesium ion or any 3D Tiles address), roofs from the aerial photograph, live camera screens in the city, about 2,500 more US traffic cameras |
+| v2.52 | A photoreal Earth: physical atmospheric scattering, live satellite clouds with shadows, Vivid style, Future view heads-up layer and The world right now card |
+| v2.51 | The impact simulator: a nuclear blast or an asteroid anywhere on the globe, with fireball, shock wave, damage rings, mushroom cloud, fallout, craters, ocean waves and a rough casualty count |
+| v2.50 | Real 3D aircraft: a detailed model of the exact type for 39 aircraft (68 type codes) from FlightGear via Flightradar24, scaled to real length, with landing gear |
+| v2.49 | Planets, ships and planes that look more real: Saturn's ring shadow, darker edges and drifting bands on the giants, Mars without the blue cast, the Sun's shadows on ships, simpler airliner windows |
+| v2.48 | Aircraft that look like real ones: aerofoil wings and tail, shaped engines, fairings, the airline's name, propeller blades; a sunlit close-up on a concrete apron |
+| v2.47 | A more lifelike sky (8,920 real stars in their colours, all 88 constellations), planes with a detailed model for every class and landing gear, ships on a rippled sea, cities lit by the sky |
+| v2.46 | "Where was this?": a photo or a sound to a pin on the globe from its GPS, camera clock, mains hum, road side, writing and language, plus an on-device AI in the desktop app |
+| v2.45 | A more lifelike Earth (moving sea and Sun glint, haze, city glow, Ultra quality), planets in relief with air halos, a space view free of Earth widgets, Tauri 2.13 for the desktop alert |
+| v2.44 | Shipwrecks of the world from Wikidata, each with a photo of the ship; the Analyst ranks oldest, newest and deadliest and answers follow-ups; every CI step checked |
 | v2.43 | The Analyst: ask what is on the globe and get a ranked, clickable answer; dams of the world from Wikidata, each with its own photo |
 | v2.42 | Track anything with a trail, readout and camera hand-off; global context; the scene director for camera tours and clips; Noir; real photos on more cards |
 | v2.41 | After God's Eye View: world radio with a tuner, detection boxes, contacts, directions, drawing, live transit and bike share; real photos first, and drawn views labelled as representations |

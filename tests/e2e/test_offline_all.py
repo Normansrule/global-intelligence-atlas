@@ -16,7 +16,7 @@ def route(r):
 with sync_playwright() as p:
     b=p.chromium.launch(args=ARGS); ctx=b.new_context(viewport={'width':1280,'height':800}, service_workers='allow')
     ctx.route('**/*', route)
-    ctx.add_init_script("try{localStorage.setItem('global-intelligence-atlas-version','2.44')}catch(e){}")
+    ctx.add_init_script("try{localStorage.setItem('global-intelligence-atlas-version','2.62')}catch(e){}")
     pg=ctx.new_page(); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)))
     # the service worker first, so everything after this goes through it
     pg.goto('http://localhost:8765/app/', wait_until='load')
@@ -86,7 +86,10 @@ with sync_playwright() as p:
     cu2=pg.evaluate("() => gia.closeup?.()?.stats?.() ?? null")
     check('offline: the Paris close-up comes back with its buildings from the saved copy', cu2 and cu2.get('buildings'), cu2)
     pg.evaluate("() => void gia.globe.pointOfView({ lat: 30, lng: -90, altitude: 2.2 }, 0)"); pg.wait_for_timeout(1000)
-    pg.evaluate("() => document.querySelector('#offline-chip').click()"); pg.wait_for_timeout(1500)
+    pg.evaluate("() => document.querySelector('#offline-chip').click()")
+    try: pg.wait_for_function("() => document.querySelector('#notes-title')?.textContent === 'Offline kit' && document.querySelector('.ok-works li')", timeout=15000)  # v2.54: wait for it rather than a fixed 1.5 s (slow machines)
+    except Exception: pass
+    pg.wait_for_timeout(300)
     kit=pg.evaluate("() => [...document.querySelectorAll('.ok-works li b')].map((e) => e.textContent)")
     check('the Offline kit lists what works offline, including space, close-ups, docking and the live watch layers', all(x in kit for x in ['Space','City close-ups','Dock with the ISS','Live watch layers']), kit)
     ctx.set_offline(False)

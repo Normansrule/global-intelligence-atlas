@@ -4,6 +4,183 @@ Release notes for Global Intelligence Atlas (GIA), newest first. Versions before
 
 ---
 
+## ☀️ v2.62: shadows where the real Sun puts them, and a Sun clock
+
+- **Real shadows in the city close-ups:** every drawn building and every tree throws its shadow on the ground where the Sun is over that street right now: short at noon in summer, long and stretched towards the north-east on a winter afternoon, none at night or with the Sun below the horizon. Shadows are blue-grey (lit by the sky alone, as real ones are), fade into the distant haze, and where two shadows overlap the ground is darkened once, not twice. Tall buildings with a raised base (building:min_height) leave a gap under their shadow; pitched roofs count half their rise.
+- **Golden light:** when the Sun is low its light crosses many times more air and loses its blue, so walls facing it and the ground turn warm at sunrise and sunset.
+- **The Sun clock:** in a street close-up a bar at the foot of the view moves the Sun through the day (local sun time, noon = the Sun at its highest) and to 21 June, 20 March or 21 December, and says in words how high the Sun is, from where, and how long the shadows are. It moves the atlas's own clock (the time machine), so the globe's day and night, the windows and the street lamps all agree; Now brings everything back to the real time. Hidden in space and the other views. (`site/app/js/sunclock.js`; `world.js` shadowReach, shadowCaster; `closeup.js` setSunTime, sun.)
+
+---
+
+## 🪐 v2.61: each view keeps its own overlays, a locator that knows when it cannot help
+
+- **Overlays that belong to the view:** the globe's tools no longer show over space. Flying out to a planet, docking with the ISS, a hilltop or a fire's ground view switches Detect boxes off (and back on when you return to the globe) and hides the heads-up display's reticle and counts, the where-am-I trail, the Future view's card and the hover tip; tracking and the ISS ride stop. S does not scan in space. (`site/app/js/scenes.js`, `<body data-scene>`.)
+- **Where was this? turns away what it cannot place:** a plain one-colour picture, a recording under 1.5 s, silence or a steady test tone is turned away with the reason, before anything else; with the AI, a screenshot, a page of text, a drawing, a close-up face or a plate of food (photos), or beeps or a studio music track (recordings) too. A file that carries its own position is never turned away, and "Use it anyway" overrides.
+- **What the sound itself says:** how long the echoes take to die away (the reverberation time, from the recording) says whether it was indoors in an ordinary room, in a large hard space (a church, hall, station or cave) or outdoors; wind on the microphone says outdoors. That tells the kind of place, not where on Earth, and the panel says so. Three animal calls that belong to one region are new soft clues for the sound AI: a kookaburra (Australia), howler monkeys (Central and South America) and a cicada chorus (warm countries).
+- **Ships under a real sky:** the ship close-up has the sky itself behind it (blue overhead, pale at the horizon, the Sun's glare) and the sea runs out to a hazy horizon, in both Alongside and Under way.
+- **Uploads:** audio already went through the same gate as photos (real type from the first bytes, size limits, no web page or script content) and is rebuilt into a clean WAV before anything plays or reads it (v2.54); v2.61's checks run on that clean copy.
+
+---
+
+## 📍 v2.60: Where was this? from the front page, ships under way, real building colours
+
+- **Where was this?, easier to start:** the home page has a drop zone: drop or choose a photo or a sound recording and the globe opens with it (the file is handed over inside the browser and deleted once taken; nothing is uploaded). On the globe, drop or paste (Ctrl+V) a photo or recording anywhere, or press W. Links open it too: `app/?where=1`, or an example such as `app/?where=lisbon`. "Where was this?" is also in Ctrl+K.
+- **Where was this?, sharper:** after naming the country and city, the photo AI looks for the clues a person would: which side of the road the traffic is on, the writing system on signs (13 choices), and snow, tropical plants or desert. A clue it is sure of (70 % for the road, 50 % for the rest) counts as a soft clue; snow and the camera's month together point to a hemisphere (snow in July: the south's winter). What it saw is shown as chips, the ones it used marked. The pins on the globe carry the country and its share, and an "Ask the AI on every file" switch (remembered) runs it by itself.
+- **Ships under way:** a ship making way (1 knot or more by its broadcast) gets an Under way view beside Alongside: open sea that runs past at its speed, a gentle roll and pitch (slower and smaller on bigger ships), its bow and stern waves in Kelvin's 19.47° wedge with crests 2πU²/g apart, and churned water from the propeller down the middle.
+- **Real building colours:** in drawn city close-ups, buildings take OpenStreetMap's `building:colour` and `roof:colour` where they are mapped (hex or names), else a colour from `building:material` and `roof:material` (brick, stone, glass, tiles, slate, copper…); the rest keep a typical colour.
+
+---
+
+## ✈️ v2.59: planes in flight, a trail back out, balconies
+
+- **In flight:** a plane that is in the air gets an In flight view beside Close up: wheels up, the nose raised or lowered by its live vertical rate (flight path angle plus a typical 2.5° cruise angle of attack), a cloud deck far below at a typical height, the sky darker with height, and its lights as the rules place them: red on the left wingtip, green on the right, white at the tail, white strobes double-flashing on both wingtips and red beacons on the top and bottom of the fuselage. Above 26,000 ft each engine leaves a contrail. The lights are placed on each model's own wingtips, tail and fuselage, found from its vertices. A plane that lands goes back to Close up.
+- **Where am I:** a trail at the foot of the globe names where the view is, from the world to its continent, country and the nearest town (World › Europe › France › Paris), or the ocean. Each step flies back out to it; O steps out one level (on the shortcuts sheet too). Countries come from the bundled outlines, so it works without the borders layer.
+- **Balconies:** in drawn city close-ups, two in three blocks of flats (four floors or more) get balconies on every other bay: a slab, a railing and the slab's shadow, fading with distance.
+- **Fixed:** the facade shader read each building's seed as an interpolated number, so on some graphics hardware the pattern of lit windows at night (and the new balconies) flickered from pixel to pixel; it is rounded now.
+
+---
+
+## 🧭 v2.58: easier to find your way, ships and streets in more detail
+
+- **Every key on one sheet:** press `?` (or Tools → All keys, or "Keyboard shortcuts" in Ctrl+K) for every keyboard shortcut grouped by what it does; About and sources is a button on it. Before, `?` opened About and the keys were only in button tooltips.
+- **Back through what you opened:** the browser's Back button (and Alt+←) now steps back through the cards you opened, then closes the last one, before it goes back to an earlier view. Closing a card takes its steps out of the history again, so Back never stalls on cards already closed.
+- **Ships with real hull lines:** the 3D ships have a lofted hull (34 stations) with a raked bow, a bulbous bow below the waterline on big ships, a round bilge, flare at the bow and a stern run that sweeps up over a propeller and rudder; antifouling red below the boot top; anchors, a radar mast with two scanners and a masthead light, green and red sidelights, a foremast, a freefall lifeboat on cargo ships, mooring bitts and draught marks; and the ship's own name (from its AIS signal) painted on both bows and across the stern.
+- **Roofs with their real shape:** in the drawn city close-ups, roofs follow OpenStreetMap's `roof:shape` and `roof:height` where they are mapped (gabled, hipped, pyramidal, skillion and their kin); houses with no tag get a typical gabled or hipped roof; gable walls rise to the ridge; big flat roofs carry air-conditioning plant and, on taller buildings, a lift room; walls have a cornice, a band over the ground floor and window sills.
+- **Fixed:** since v2.47 the drawn buildings' shader did not compile (a `mix()` of a colour with a number), so drawn city close-ups showed streets, parks and trees but no buildings. The browser only logged it; the v2.58 test now fails on any shader error.
+- **Small things:** an unknown map style name passed to `setBase` (a plugin, the console) is ignored instead of throwing.
+
+---
+
+## ✈️ v2.57: polish, real landing gear and links that work in an open atlas
+
+- **Each airliner on its own gear:** up close, the real 3D aircraft now stand on their own type's landing gear at its real track and wheelbase: twin wheels under the A320 and 737 families, four-wheel bogies under the 757, 767, 787, A330 and A350-900, six-wheel bogies under the 777 and A350-1000, the A340's centre leg, the 747's four bogies (18 wheels), the A380's 22 wheels and the An-225's 32, with bogie beams and hubs. The plane card lists the gear ("18 wheels: two main legs with four-wheel bogies, two body legs with four-wheel bogies").
+- **ATR 72 in 3D:** ATR 72s (AT72, AT75, AT76) are drawn from the ATR 42 model scaled to their length, named as a relative on the card, instead of the drawn stand-in.
+- **Links in an open atlas:** a view link pasted into the address bar of an atlas that is already open, or Back and Forward between links, now flies there and adds its layers, its selected item and its tilt or place in space (before, only a fresh page load read the link).
+- **Pictures that fail quietly:** camera walls, landmark and wildlife photos, news and launch pictures used inline `onerror`/`onload` attributes, which the page's security policy blocks (the browser logged a violation for each); they now use the guard's `data-fallback` and `data-onload`.
+- **Small things:** the Future view card says "1 natural event", "1 ship at sea" and so on when there is one.
+
+---
+
+## 🦠 v2.56: the outbreak simulator
+
+- **Watch a germ travel the world:** a fictional pathogen (route, R₀, days hidden, days infectious, fatality, or one of five made-up profiles) starts in any city you click and spreads day by day on the real scheduled flights between 1,503 cities and by road between neighbours: a heat map on the globe, arcs for the busiest routes for infected travellers, play, pause, speed and a day slider.
+- **Run the response:** testing and isolation, travel limits, masks and distancing (protective gear for close contact, bed nets for insect-borne), a vaccine with its readiness and rollout, and how soon to act after detection. Change anything and it is worked out again at once.
+- **Read the situation:** infected now and so far, deaths, countries, the effective reproduction number Rₜ, a timeline chart with detection, response and vaccine marks and the no-response curve, hotspots, a situation report of each turning point, and the lives saved against doing nothing.
+- **Hypothetical and educational:** a metapopulation SEIR model after the global travel models of epidemiology (GLEAM and others), run in a background worker; every assumption is in docs/ASSUMPTIONS.md. Tools → Simulate, What's new and the Future view card.
+- **Steadier checks:** four older browser tests (Intel inspector, v2.2 ships, v2.41 photo strip, security) now wait for results and open one browser page at a time, since the photoreal Earth draws more slowly on the test machines' software graphics.
+
+---
+
+## 🛫 v2.55: flight status, is it on time?
+
+- **On time, late or early:** open a plane and see when it left the gate and when it gets in, against the timetable, with the delay in minutes, the terminal, gate, check-in desk and baggage belt, and a timeline from gate to take-off, cruise, landing and gate.
+- **Where this plane goes next:** when this aircraft can be ready again after a typical turnaround for its size, and, with the timetable, its actual next flight and how late that is likely to leave because of it.
+- **Making a connection?** Type your next flight's departure time and pick the kind of change; the card says comfortable, tight, at risk or missed, against a typical minimum connection time.
+- **On-time record:** the flight number's last seven days, the share within 15 minutes of schedule, the average and worst delay and any cancellations, with a bar per flight.
+- **Honest estimates:** without a timetable every time is worked out from the plane's live position and ground speed and marked "est."; with a free AeroDataBox key (kept in your browser only) the timetable, gates and history come in too.
+
+---
+
+## 📍 v2.54: "Where was this?" with real AI on the web, examples to try, and every file checked
+
+- **Real AI in the browser:** ask the AI where a photo was taken and it names the country and then the likeliest city, running on your own computer (on the graphics card where it can). StreetCLIP, trained on 1.1 million street-level photos, where the graphics card supports it; CLIP otherwise. Nothing is uploaded.
+- **Recordings too:** Whisper works out which language is spoken and writes the words down; CLAP names the sounds around (a call to prayer, rainforest, snow and wind point to parts of the world).
+- **Examples to try:** four photos (Tokyo, Lisbon, Bangkok, Nairobi) and three recordings (Polish, Malayalam, a call to prayer) from Wikimedia Commons, each credited, with the answer hidden until you ask.
+- **Every file checked:** the real type is read from the file's first bytes, SVG, web pages, scripts, documents, archives and programs are refused even when renamed, sizes and picture dimensions are checked, and every photo or recording is redrawn into a new file with no metadata or hidden content before it is shown, played or given to the AI.
+- **Fix:** the AI engine now loads the WebAssembly build Transformers.js actually uses (v2.46 shipped the wrong one).
+
+---
+
+## 🏙️ v2.53: fly into a city at its real size
+
+- **Snow-globe view:** as you zoom down into a city the view leans over by itself (to 55° near the ground) and a tilt-shift lens keeps the middle sharp and softens the top and bottom, like a tilt-shift photograph of a real city. Your own tilt always wins. Settings under Map → 3D cities.
+- **Photoreal 3D cities:** give your own Google Map Tiles key, a Cesium ion token or any 3D Tiles address under Map → 3D cities and the photographed city streams into the globe as you zoom, at true scale, lit by the real Sun, with Google's credits on the map.
+- **Without a key:** the open map city's roofs now come from the real aerial photograph, and parks let the photograph show through.
+- **Live cameras in the city:** the public cameras around you float over their spots as small live screens on stems, refreshed every 20 seconds; click one to watch it.
+- **About 2,500 more US traffic cameras** (700 with live video) from OpenTrafficCamMap, added by the daily camera collector.
+- **What's new → Take me to a city**, and **City in 3D** in Future view's Simulate row, fly down into the nearest big city.
+- **Fixes:** in a city the tilt button opens the hilltop view again (the automatic lean no longer counts as your tilt); a map-marker error when a layer emptied mid-zoom; 3DTilesRendererJS moves from the reference projects (19 now) to the libraries, since its code ships; the close-up and Offline kit tests wait for the result instead of a fixed time, so CI's software renderer passes.
+
+---
+
+## 🌍 v2.52: a photoreal Earth, and the world right now
+
+- **Real air:** the haze over the ground, the thin blue line at the Earth's edge and the red light at sunset are worked out from how sunlight scatters in the air (Rayleigh and Mie single scattering), not painted on.
+- **Today's real clouds:** the cloud cover of the last few hours from weather satellites (Live Cloud Maps, from EUMETSAT imagery), lit by the real Sun, with shadows on the ground and city lights dimmed under them; refreshed every 3 hours, with a copy saved at each deploy.
+- **Future view:** a heads-up layer with a longitude ring marking where the Sun is overhead, the day and night line, a faint grid with a scan sweep, corner brackets and a card of what is moving in the world right now, with every simulation one click away (eclipse, quake replay, impact, ISS docking, hilltop, night sky). Button or U.
+- **Vivid:** a new map style with the whole planet in daylight under the live clouds.
+
+---
+
+## 💥 v2.51: the impact simulator, a nuclear blast or an asteroid anywhere on Earth
+
+- **Nuclear blast (Tools → Simulate):** pick a weapon from the Davy Crockett to Tsar Bomba, or any yield from 10 tonnes to 100 megatons, in the air or on the ground; click a place on the globe and press Detonate. The flash, the fireball, the shock wave sweeping out, the rings of blast (20, 5 and 1 psi), burns and radiation, the mushroom cloud rising to its real height, fallout plumes downwind for ground bursts, and a rough count of people killed and hurt in the cities under it.
+- **Asteroid impact:** size, speed, angle and what it is made of, or a famous one (Chelyabinsk, Tunguska, Meteor Crater, Apophis and Bennu if they hit, Chicxulub). It slows and breaks up in the air, then bursts in the sky or digs a crater; you see its glowing track, the airburst or the crater and the ejecta, the earthquake it makes, ocean waves if it lands at sea, and how often something that big hits the Earth.
+- **Min-max:** a short headline and the rings with their sizes; click a ring for what it means.
+- **An educational simulation,** labelled as such, built from public physics (Glasstone & Dolan 1977; Collins, Melosh & Marcus 2005; OTA 1979) with every assumption in docs/ASSUMPTIONS.md.
+
+---
+
+## ✈️ v2.50: real 3D aircraft
+
+- **Real aircraft models:** the plane close-up now shows a detailed 3D model of the actual type for 39 aircraft, covering 68 type codes: every A320 and 737 family member, the A330, A340, A350, A380, 747, 757, 767, 777, 787, CRJ, E-Jets, A220, ATR, Dash 8-400, BAe 146, Citation, Piper PA-28, the ASK 21 glider, the EC135 helicopter, the An-225 and the Beluga. They come from the Flightradar24 3D view set, made from FlightGear's aircraft (GPL-2.0).
+- **True to size:** each model is scaled to the type's real length; a type without its own model (the 777-300ER, the 737 MAX, the A320neo) uses its nearest relative and the card says which.
+- **On its wheels:** landing gear is added under models that were made for flight, so they sit on the apron.
+- **Small download:** the whole set is about 25 MB and each model loads only when you open that type's card; every other type keeps the drawn model.
+
+---
+
+## 🪐 v2.49: planets, ships and planes that look more real
+
+- **Saturn's rings cast their shadow** across its clouds, from where the Sun really is, and the giant planets and Venus darken towards their edges as they do in telescope and spacecraft photos (the Minnaert law).
+- **Living clouds:** the bands of Jupiter, Saturn, Uranus and Neptune drift slowly against each other and their edges curl.
+- **Truer colours:** Mars's dark ground is the dusky brown the rovers see instead of blue; the Moon and other bare worlds glow brighter at full phase (the opposition surge).
+- **Ships in real sunlight:** the bridge and container stacks shade the deck and throw their shadows onto the quay; white water where the hull meets the sea.
+- **Cleaner aircraft (Alek's request):** two windscreen panes, one row of passenger windows and the main door, nothing else on the outside.
+- **What's new → Show me Saturn** flies there.
+
+---
+
+## 🛫 v2.48: aircraft that look like real ones
+
+- **Real shapes:** wings, tailplane and fin are now true aerofoils (13% thick at the wing root, thinner at the tip) with the upward tilt of real wings and the kinked trailing edge of every airliner; turbofans have a rounded intake lip, the fat fan cowl, a core exhaust and a cone; a belly fairing over the wing root, flap-track fairings under the wing and a tail cone that sweeps up.
+- **Real details:** the airline's name along the forward fuselage, a light grey belly, door seams instead of grey slabs, smaller nose wheels, propeller blades you can count (six on an ATR 72-600 or Dash 8-400), and a light aircraft's cabin windows, wing struts and small wheels. Business jets get a few big windows.
+- **On a real apron:** the close-up stands the plane on concrete slabs with a yellow taxi line under the nose wheel, and the Sun now casts the plane's real shadow on the ground.
+- **What's new → Show me a plane** opens a live airliner's card with its 3D model.
+
+---
+
+## ✨ v2.47: a more lifelike sky, planes, ships and cities
+
+- **The real stars:** 8,920 stars you could see by eye on a dark night, from the HYG star catalogue, each at its true place, brightness and colour, drawn as sharp points over NASA's star map. Planets now hide the stars behind them.
+- **Star names and constellations (new):** in space, the **Stars** button names the brightest stars and draws the 88 constellations.
+- **Aircraft up close:** lit by the whole sky through a filmic curve, with a soft shadow; passenger windows, doors, a windscreen, engine fans and spinners, and the wheels down on the ground (long enough to clear the engines). A plane of unknown type gets the same detailed model of its class's example.
+- **Plane windows where they belong:** the cabin row sits at its real height (it was a quarter of the fuselage too high, near the roof), flush with the curved side and clear of the doors; the A380 has a row on each deck. The cockpit has proper panes, two at the front and one at each side, instead of a dark band over the top, and the nose droops to a tip below the middle as on real airliners.
+- **Publishing no longer blocked:** GitHub's push protection mistook a 32-letter name inside the on-device AI library for a Mistral AI key. Those names are now written with one escaped letter (the same code), and a new secret check (`tools/check-secrets.py`) runs in CI and before every push.
+- **Ships up close:** a rippled sea that mirrors the sky, cabin windows on every deck, a soot-black funnel top and containers in the weathered colours of real ones.
+- **Cities up close:** light from the open sky with a warm bounce from the street, walls darker towards the street where the sky is hidden, the Sun caught in glass towers and roofs that are not one flat colour.
+
+---
+
+## 📍 v2.46: "Where was this?" from a photo or a sound
+
+- **Where was this? (Intel → Tools):** give it a photo or a sound recording and the globe flies to where it was most likely taken, with how sure it is (Exact, Likely, Possible or a wide guess), the six likeliest countries as bars you can click, and a pin on the likeliest with the next two dimmer.
+- **Clues it reads by itself:** the GPS position in a photo, the place a phone writes into a video or voice memo, the camera clock's offset from UTC (drawn on the globe as a band of longitudes) and the 50 or 60 Hz mains hum in a recording. **Clues you add:** which side of the road cars drive on, words on signs (the writing system and language give a country away) and the language you hear.
+- **On-device AI in the desktop app only:** a picture model (CLIP) and a speech model (Whisper) download once on request and run on the computer; the web page uses the clues alone. Nothing you give it is uploaded.
+- **Easier to reach:** the file choosers in Intel's tools can now be reached with the keyboard.
+
+---
+
+## 🌊 v2.45: a more lifelike Earth and planets, and a quieter space view
+
+- **The sea moves:** waves catch the Sun in a sparkling glint path that changes as you zoom, the water mirrors the sky at a low angle, haze thickens towards the edge of the Earth and city lights glow at night. A new **Ultra** quality level draws the sharpest picture.
+- **Planets in relief:** the Moon, Mercury, Mars and the small worlds show highlands and craters in raking light, and worlds with air wear a thin glowing halo.
+- **Space without the Earth's clutter:** out in space, the Earth's pins, hover tips and clicks no longer answer the mouse.
+- **Smoother and green:** the waves come from a precomputed texture so the frame rate holds, the mouse wheel zooms to the same spot however fast you scroll, and the light theme's credit line passes the contrast check that had kept GitHub's e2e check red since v2.41.
+- **Security:** the desktop app moves to Tauri 2.13, fixing the moderate `glib` advisory (RUSTSEC-2024-0429); photo and archive links from outside services must be https.
+
+---
+
 ## ⚓ v2.44: the world's shipwrecks, and a sharper Analyst
 
 - **Shipwrecks:** every wreck in Wikidata with a position, coloured by age and sized by lives lost. Each card leads with a photograph of the ship and gives when it was lost and how long ago, how many died, how deep it lies, when it was built and its flag.

@@ -11,6 +11,7 @@ import { getLocal } from './feeds.js';
 import { glyphSvg } from './icons.js';
 import { openInspector, inspectUrl } from './redaction.js';
 import { openPhotoTool, openShadowTool, openWaybackTool } from './photo-osint.js';
+import { openWhereWas } from './wherewas.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const SWATCH = '#e3b55b';
@@ -123,6 +124,7 @@ export function installIntel(x) {
       html += `<p class="muted">Investigation tools that run on your own computer. Files you open are read in the browser and never uploaded.</p>
         <div class="toolgrid">
           <button class="tool" data-intel-tool="redact">${g('dossier', '#e3b55b')}<b>Redaction inspector</b><small>Are the black boxes in a PDF real, or is the text still underneath?</small></button>
+          <button class="tool" data-intel-tool="where">${g('pin', '#ff8a65')}<b>Where was this?</b><small>Give it a photo or a sound and the globe goes to where it was most likely taken.</small></button>
           <button class="tool" data-intel-tool="photo">${g('camera', '#7ed6c4')}<b>Photo location</b><small>Read where and when a photo was taken from its metadata.</small></button>
           <button class="tool" data-intel-tool="shadow">${g('sun', '#ffd37a')}<b>Shadow clock</b><small>Work out when or where a photo was taken from a shadow.</small></button>
           <button class="tool" data-intel-tool="wayback">${g('server', '#8ecbff')}<b>Web archive lookup</b><small>See old copies of a web page, even after it was changed or deleted.</small></button>
@@ -178,7 +180,7 @@ export function installIntel(x) {
       if (!x.state.on.has('declass')) { x.toggleLayer('declass', true); refreshDocs(); }
       x.fly(d.lat, d.lng, 1.2, false); x.select({ layer: 'declass', d });
     } else if (t.dataset.intelLayer) { x.toggleLayer('declass', !x.state.on.has('declass')); render(); }
-    else if (t.dataset.intelTool) ({ redact: () => openInspector(x), photo: () => openPhotoTool(x), shadow: () => openShadowTool(x), wayback: () => openWaybackTool(x) })[t.dataset.intelTool]();
+    else if (t.dataset.intelTool) ({ redact: () => openInspector(x), where: () => openWhereWas(x), photo: () => openPhotoTool(x), shadow: () => openShadowTool(x), wayback: () => openWaybackTool(x) })[t.dataset.intelTool]();
     else if (t.dataset.iaInspect) iaInspect(t.dataset.iaInspect);
   });
   root.addEventListener('input', (e) => {

@@ -11,9 +11,12 @@ import { getFeed, getSnapshot, isDesktop, liveProxy, viaOf, feedsReady } from '.
 import { haversineKm, greatCirclePoints, fmtLat, fmtLng, localSolarTime } from './astro.js';
 import { classOf, planeGeometry as modelGeometry, CLASS_IDS, CLASSES, trueHalfLength } from './planes3d.js';
 import { mountPlaneView } from './planeview.js';
+import { gearOf, gearWheels } from './planemodels.js'; // v2.57: each type's own landing gear
+import { mountFlightStatus } from './flightstatus.js'; // v2.55: flight status (times, delay, gates, next flight, connections)
 import { fillPhotos } from './photos.js'; // v2.42: the real photo leads the flight card too
 import { loadFlightDb, decodeCall, model, registeredIn, scheduledRoute, parseFlightQuery, findAirlines } from './flightdb.js';
 let planeView = null;
+let flightStatus = null;
 
 const R = 100;
 const MAX = 20000;
@@ -512,7 +515,7 @@ export function flightsLayer(api) {
       what: 'Aircraft broadcasting their position right now. Planes squawking an emergency code (7500, 7600, 7700) are drawn large in red with a pulsing ring and appear in the Live feed. Every plane has the shape of its class (wide-body, narrow-body, regional jet, turboprop, business jet, light aircraft, helicopter or fast jet), turned to its real heading; zoom in and they become 3D models, at their real size close to the ground. White is above 25,000 ft, yellow 10,000–25,000 ft, teal below 10,000 ft, grey on the ground. Each plane in the air leaves a short fading trail along its heading (longer for faster planes), so you can see which way the traffic flows; switch trails off under Trails. Click a plane for its seatback-style flight view: a turning 3D model of that exact aircraft type, the flight number and airline, the aircraft model with its seats, range and size, where it is registered, what it is doing (climbing, cruising, descending), its scheduled route from airport to airport with the local time at each end, and its path on the globe: flown in coral, the rest of the route dashed ahead. Search a flight number (BA117) or an airline to find it in the air, and show only one airline’s planes.',
       how: 'Planes work out where they are with satellite navigation and broadcast it about twice a second on 1090 MHz (ADS-B). Thousands of volunteer receivers share what they hear. Flight trackers don’t let web pages read them directly (no CORS headers), so on the website a GitHub Actions job saves a worldwide snapshot every 4 minutes, and your browser moves each plane forward along its heading at its speed until the next one arrives (dead reckoning, as navigators did before satellites). The desktop app, or the optional proxy, reads OpenSky every 90 seconds and airplanes.live / adsb.lol every few seconds for “Near my view”. Heights are exaggerated from far away so you can see them, and true when you are close. The class comes from the ICAO type code when known, else the broadcast size category, else a guess from speed and height. A plane broadcasts only its callsign and address, so the airline, flight number, model and registration country come from Virtual Radar Server’s public-domain tables, kept in the site; the route is the one scheduled for that flight number, not a filed flight plan.',
       try: 'Pick a long-haul flight over an ocean, open its flight view and choose Follow. Then compare the “outside temperature” with the standard-atmosphere formula in the Learn page.',
-      refs: ['opensky', 'airplaneslive', 'adsblol', 'adsbdb', 'vrsstanding', 'livedata'],
+      refs: ['opensky', 'airplaneslive', 'adsblol', 'adsbdb', 'vrsstanding', 'livedata', 'aerodatabox', 'btsontime'],
     },
   };
 }
@@ -579,9 +582,10 @@ function updateDeck(a) {
   const ph = document.getElementById('deck-phase'); if (ph) ph.textContent = phaseOf(a);
   const pos = document.getElementById('deck-pos'); if (pos) pos.textContent = `${fmtLat(a.lat)}, ${fmtLng(a.lng)}`;
   if (document.getElementById('deck-3d')?.isConnected) planeView?.update(); else planeView = null;
+  if (document.getElementById('deck-status')?.isConnected) flightStatus?.update(a); else flightStatus = null;
 }
 // The aircraft and the airline, as rows. Filled from the offline tables at once, then from adsbdb when it answers.
-function aircraftRows(a, info) {
+export function aircraftRows(a, info) {
   const m = model(a.type ?? info?.icao_type); const reg = registeredIn(a.id);
   const rows = [
     ['Model', m?.name ?? info?.type ?? a.desc ?? a.type ?? '—'],
@@ -594,9 +598,19 @@ function aircraftRows(a, info) {
   if (m?.seats) rows.push(['Typical seats', m.seats]);
   if (m?.range) rows.push(['Range', `${m.range.toLocaleString()} km`]);
   if (m?.length) rows.push(['Length · wingspan', `${m.length} m · ${m.span} m`]);
+  { const g = gearOf(a.type ?? info?.icao_type); if (g) rows.push(['Landing gear', gearText(g)]); } // v2.57
   if (m?.first) rows.push(['First flew', String(m.first)]);
   if (m?.wake && !m.seats) rows.push(['Size class', m.wake]);
   return rows;
+}
+/** v2.57 "18 wheels: four main legs with four-wheel bogies" from a planemodels.js GEAR entry. */
+function gearText(g) {
+  const [, , axles, extra = []] = g; const rows = extra.find((e) => e.rows);
+  const per = { 1: 'two wheels', 2: 'four-wheel bogies', 3: 'six-wheel bogies' };
+  if (rows) return `${gearWheels(g)} wheels: ${rows.rows * 2} main legs with two wheels each, two nose legs`;
+  const legs = [`two main legs with ${per[axles]}`];
+  for (const e of extra) legs.push(e.track ? `two body legs with ${per[e.axles]}` : `a centre leg with ${per[e.axles]}`);
+  return `${gearWheels(g)} wheels: ${legs.join(', ')}`;
 }
 function airlineHtml(a, api) {
   const d = decodeCall(a.call); if (!d) return '';
@@ -619,6 +633,7 @@ async function openDeck(a, api) {
       <p class="sub" id="deck-airline">${esc([d?.airline, m?.name ?? a.desc ?? a.type].filter(Boolean).join(' · ') || 'Looking up aircraft…')}</p>
       <p class="fl-phase" id="deck-phase">${esc(phaseOf(a))}</p>
       <div id="deck-route">${progressHtml(a)}</div>
+      <div id="deck-status"></div>
       <div class="stats" id="deck-stats">${statsHtml(a)}</div>
       <div class="row">
         <button class="btn" data-deck="follow">Follow this flight</button>
@@ -638,6 +653,7 @@ async function openDeck(a, api) {
       <p class="muted">Squawk ${esc(a.squawk ?? '—')} · ICAO address ${esc(a.id)} · <a href="https://globe.adsb.lol/?icao=${encodeURIComponent(a.id)}" target="_blank" rel="noopener">Track on adsb.lol</a></p></details>
     </div>`, `flight:${a.id}`);
   planeView?.dispose(); planeView = mountPlaneView(document.getElementById('deck-3d'), a);
+  flightStatus?.dispose(); flightStatus = mountFlightStatus(document.getElementById('deck-status'), a, { getRoute: () => flightState.route[a.call], flight: d?.flight ?? null, wake: m?.wake ?? null });
   fillPhotos(document.getElementById('deck-realphoto'), { layer: 'aircraft', d: a }, { photo: { type: m?.name ?? a.desc ?? null } }, { getFeed, alive: () => api.isOpen(`flight:${a.id}`) });
   api.refreshLayer('aircraft', { soft: true });
   if (!a.type && await fillTypes([a])) { planeView?.update(); if (api.isOpen(`flight:${a.id}`)) { document.getElementById('deck-aircraft').innerHTML = api.factsHtml(aircraftRows(a)); document.getElementById('deck-airline').textContent = [d?.airline, model(a.type)?.name ?? a.type].filter(Boolean).join(' · '); } api.refreshLayer('aircraft', { soft: true }); }

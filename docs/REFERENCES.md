@@ -20,6 +20,8 @@ adsb.lol. (n.d.). *adsb.lol open ADS-B data and API* [Data set]. Retrieved Octob
 
 adsbdb. (n.d.). *adsbdb: Aircraft and flight route API* [Data set]. Retrieved October 14, 2026, from https://www.adsbdb.com
 
+AeroDataBox. (n.d.). *AeroDataBox API: Flight status, schedules and history* [Web API]. RapidAPI. Retrieved December 2, 2026, from https://aerodatabox.com/
+
 africanews. (n.d.). *Africanews live* [Video live stream]. YouTube. https://www.youtube.com/channel/UC1_E8NeF5QHY2dtdLRBCCLA/live
 
 Africanews. (n.d.). *World news feeds* [RSS feed]. Retrieved October 18, 2026, from https://www.africanews.com/feed/rss
@@ -29,6 +31,8 @@ Agrawal, G. P. (2010). *Fiber-optic communication systems* (4th ed.). Wiley. htt
 Ahlenius, H. (2014). *Tectonic plates: PB2002 plate boundaries in GeoJSON* [Data set]. GitHub. https://github.com/fraxen/tectonicplates
 
 Airbus. (n.d.). *A320 family and Airbus helicopters: Aircraft dimensions* [Manufacturer specifications]. https://www.airbus.com
+
+Airbus. (n.d.). *Aircraft characteristics: Airport and maintenance planning* [Technical documents for the A320, A330, A340, A350 and A380 families]. Retrieved December 8, 2026, from https://aircraft.airbus.com/en/customer-care/fleet-wide-care/airport-operations-and-aircraft-characteristics/aircraft-characteristics
 
 airplanes.live. (n.d.). *airplanes.live REST API* [Data set]. Retrieved October 14, 2026, from https://airplanes.live
 
@@ -45,6 +49,8 @@ Alberta Transportation and Economic Corridors. (n.d.). *511 Alberta: Traffic cam
 American Civil Liberties Union. (2013). *You are being tracked: How license plate readers are being used to record Americans’ movements*. https://www.aclu.org/issues/privacy-technology/location-tracking/you-are-being-tracked
 
 American Psychological Association. (2020). *Publication manual of the American Psychological Association* (7th ed.). https://doi.org/10.1037/0000165-000
+
+Anderson, R. M., & May, R. M. (1991). *Infectious diseases of humans: Dynamics and control*. Oxford University Press. https://doi.org/10.1093/oso/9780198545996.001.0001
 
 Animate UI. (n.d.). *Animate UI* [Computer software]. https://animate-ui.com
 
@@ -78,9 +84,15 @@ Autostrade per l'Italia. (n.d.). *Webcam: Viabilità in tempo reale* [Data set].
 
 Baker, N. T., & Stone, W. W. (2015). *Estimated annual agricultural pesticide use for counties of the conterminous United States, 2008–12* (Data Series 907). U.S. Geological Survey. https://doi.org/10.3133/ds907
 
+Balcan, D., Colizza, V., Gonçalves, B., Hu, H., Ramasco, J. J., & Vespignani, A. (2009). Multiscale mobility networks and the spatial spreading of infectious diseases. *Proceedings of the National Academy of Sciences, 106*(51), 21484–21489. https://doi.org/10.1073/pnas.0906910106
+
+Ballesteros, F. J. (2012). New insights into black bodies. *EPL, 97*(3), Article 34008. https://doi.org/10.1209/0295-5075/97/34008
+
 Bayer, B. E. (1973). An optimum method for two-level rendition of continuous-tone pictures. In *Proceedings of the IEEE International Conference on Communications* (Vol. 1, pp. 26-11–26-15). IEEE.
 
 BBC News. (n.d.). *World news feeds* [RSS feed]. Retrieved October 18, 2026, from https://feeds.bbci.co.uk/news/world/rss.xml
+
+Beck, H. E., Zimmermann, N. E., McVicar, T. R., Vergopolan, N., Berg, A., & Wood, E. F. (2018). Present and future Köppen-Geiger climate classification maps at 1-km resolution. *Scientific Data, 5*, Article 180214. https://doi.org/10.1038/sdata.2018.214
 
 Bird, P. (2003). An updated digital model of plate boundaries. *Geochemistry, Geophysics, Geosystems, 4*(3), Article 1027. https://doi.org/10.1029/2001GC000252
 
@@ -94,13 +106,21 @@ Bloomberg Television. (n.d.). *Bloomberg Television live* [Video live stream]. Y
 
 Boeing. (n.d.). *777: Airplane characteristics for airport planning* [Manufacturer specifications]. https://www.boeing.com/commercial/airports/plan_manuals
 
+Boeing. (n.d.). *Airplane characteristics for airport planning* [Technical documents for the 737, 747, 757, 767, 777 and 787]. Retrieved December 8, 2026, from https://www.boeing.com/commercial/airports/plan-manuals
+
 Bombardier. (n.d.). *Challenger 350: Specifications* [Manufacturer specifications]. https://bombardier.com
 
 Bostock, M., Ogievetsky, V., & Heer, J. (2011). D³: Data-driven documents. *IEEE Transactions on Visualization and Computer Graphics, 17*(12), 2301–2309. https://doi.org/10.1109/TVCG.2011.185
 
 British Columbia Ministry of Transportation and Transit. (n.d.). *DriveBC HighwayCams* [Data set]. Government of Canada Open Government Portal. https://open.canada.ca/data/dataset/6b39a910-6c77-476f-ac96-7b4f18849b1c
 
+Brockmann, D., & Helbing, D. (2013). The hidden geometry of complex, network-driven contagion phenomena. *Science, 342*(6164), 1337–1342. https://doi.org/10.1126/science.1245200
+
+Bruneton, E., & Neyret, F. (2008). Precomputed atmospheric scattering. *Computer Graphics Forum, 27*(4), 1079–1086. https://doi.org/10.1111/j.1467-8659.2008.01245.x
+
 Bundesarchiv. (n.d.). *Stasi records archive*. Retrieved October 14, 2026, from https://www.stasi-unterlagen-archiv.de/
+
+Bureau of Transportation Statistics. (n.d.). *Understanding the reporting of causes of flight delays and cancellations*. US Department of Transportation. Retrieved December 2, 2026, from https://www.bts.gov/topics/airlines-and-airports/understanding-reporting-causes-flight-delays-and-cancellations
 
 Båth, M. (1965). Lateral inhomogeneities of the upper mantle. *Tectonophysics, 2*(6), 483–514. https://doi.org/10.1016/0040-1951(65)90003-X
 
@@ -120,7 +140,11 @@ CBS News. (n.d.). *CBS News 24/7 live* [Video live stream]. Retrieved October 18
 
 Center for Near Earth Object Studies. (n.d.). *NEO Earth close approaches*. NASA Jet Propulsion Laboratory. https://cneos.jpl.nasa.gov/ca/
 
+Centers for Disease Control and Prevention. (2012). *Principles of epidemiology in public health practice: An introduction to applied epidemiology and biostatistics* (3rd ed.). U.S. Department of Health and Human Services. https://archive.cdc.gov/www_cdc_gov/csels/dsepd/ss1978/index.html
+
 Central Intelligence Agency. (n.d.). *CIA FOIA electronic reading room* [Data set]. Retrieved October 14, 2026, from https://www.cia.gov/readingroom/
+
+Cesium GS. (n.d.). *Cesium ion* [Online platform]. https://cesium.com/platform/cesium-ion/
 
 Cesium GS. (n.d.). *CesiumJS* [Computer software]. GitHub. https://github.com/CesiumGS/cesium
 
@@ -144,6 +168,8 @@ City of Ottawa. (n.d.). *Ottawa traffic cameras* [Data set]. Retrieved October 1
 
 City of Toronto. (n.d.). *Traffic cameras* [Data set]. City of Toronto Open Data. https://open.toronto.ca/dataset/traffic-cameras/
 
+Clark, C. (1951). Urban population densities. *Journal of the Royal Statistical Society: Series A, 114*(4), 490–496. https://doi.org/10.2307/2981088
+
 Climate TRACE. (n.d.). *Climate TRACE emissions inventory: Asset-level data* [Data set]. Retrieved October 14, 2026, from https://climatetrace.org/data
 
 Clohessy, W. H., & Wiltshire, R. S. (1960). Terminal guidance system for satellite rendezvous. *Journal of the Aerospace Sciences, 27*(9), 653–658. https://doi.org/10.2514/8.8704
@@ -154,7 +180,17 @@ CNA. (n.d.-b). *CNA (Channel NewsAsia) live* [Video live stream]. YouTube. https
 
 codeptor. (n.d.). *ascii-dither-shader* [Computer software]. GitHub. https://github.com/codeptor/ascii-dither-shader
 
+Colizza, V., Barrat, A., Barthélemy, M., & Vespignani, A. (2006). The role of the airline transportation network in the prediction and predictability of global epidemics. *Proceedings of the National Academy of Sciences, 103*(7), 2015–2020. https://doi.org/10.1073/pnas.0510525103
+
+Collins, G. S., Melosh, H. J., & Marcus, R. A. (2005). Earth Impact Effects Program: A web-based computer program for calculating the regional environmental consequences of a meteoroid impact on Earth. *Meteoritics & Planetary Science, 40*(6), 817–840. https://doi.org/10.1111/j.1945-5100.2005.tb00157.x
+
+Collins, G. S., Melosh, H. J., & Marcus, R. A. (n.d.). *Impact: Earth!* [Web application]. Purdue University and Imperial College London. https://impact.ese.ic.ac.uk/ImpactEarth/
+
 Copernicus Atmosphere Monitoring Service. (n.d.). *CAMS global and European air quality forecasts* [Data set]. European Centre for Medium-Range Weather Forecasts. Retrieved November 9, 2026, from https://atmosphere.copernicus.eu
+
+Cornette, W. M., & Shanks, J. G. (1992). Physically reasonable analytic expression for the single-scattering phase function. *Applied Optics, 31*(16), 3152–3160. https://doi.org/10.1364/AO.31.003152
+
+Cox, C., & Munk, W. (1954). Measurement of the roughness of the sea surface from photographs of the sun’s glitter. *Journal of the Optical Society of America, 44*(11), 838–850. https://doi.org/10.1364/JOSA.44.000838
 
 Croft, B. (2023). *LLM visualization* [Computer software]. GitHub. https://github.com/bbycroft/llm-viz
 
@@ -182,6 +218,8 @@ Dobryakov, P. (2017). *WebGL fluid simulation* [Computer software]. GitHub. http
 
 DW News. (n.d.). *DW News live* [Video live stream]. YouTube. https://www.youtube.com/channel/UCknLrEdhRCp1aegoMqRaCZg/live
 
+Eason, M. (n.d.). *Live cloud maps* [Data set; contains modified EUMETSAT data]. GitHub. https://github.com/matteason/live-cloud-maps
+
 El Hattab, H. (n.d.). *reveal.js* [Computer software]. GitHub. https://github.com/hakimel/reveal.js
 
 Electronic Frontier Foundation. (n.d.). *Automated license plate readers (ALPRs)*. Street-Level Surveillance. https://sls.eff.org/technologies/automated-license-plate-readers-alprs
@@ -208,13 +246,19 @@ Exec. Order No. 13526, 75 Fed. Reg. 707 (2010). https://www.federalregister.gov/
 
 Faure, A. (n.d.). *free-sfx* [Sound recording collection]. GitHub. https://github.com/arnofaure/free-sfx
 
+Federal Aviation Administration. (n.d.). *Airworthiness standards: Transport category airplanes*, 14 C.F.R. §§ 25.1385–25.1401 (position and anti-collision lights). Retrieved December 9, 2026, from https://www.ecfr.gov/current/title-14/chapter-I/subchapter-C/part-25
+
 Federal Aviation Administration. (n.d.). *Special use airspace* [Data set]. FAA Aeronautical Data Delivery Service. https://adds-faa.opendata.arcgis.com/datasets/faa::special-use-airspace/about
 
 Federal Bureau of Investigation. (n.d.). *FBI records: The Vault* [Data set]. Retrieved October 14, 2026, from https://vault.fbi.gov/
 
 Fedkiw, R., Stam, J., & Jensen, H. W. (2001). Visual simulation of smoke. In *Proceedings of the 28th Annual Conference on Computer Graphics and Interactive Techniques* (pp. 15–22). ACM. https://doi.org/10.1145/383259.383260
 
+FGMEMBERS. (n.d.). *FlightGear aircraft* [3D models]. GitHub. Retrieved December 2, 2026, from https://github.com/FGMEMBERS
+
 Fintraffic. (n.d.). *Digitraffic: Marine AIS and road weather camera APIs* [Data set]. https://www.digitraffic.fi/en/
+
+Flightradar24. (n.d.). *fr24-3d-models* [3D models]. GitHub. Retrieved December 2, 2026, from https://github.com/Flightradar24/fr24-3d-models
 
 Florida Department of Transportation. (n.d.). *FL511: Traffic cameras* [Data set]. Retrieved October 14, 2026, from https://fl511.com/
 
@@ -230,6 +274,8 @@ Freeway Bureau, Ministry of Transportation and Communications. (n.d.). *Road sur
 
 Freire, S., Florczyk, A. J., Pesaresi, M., & Sliuzas, R. (2019). An improved global analysis of population distribution in proximity to active volcanoes, 1975–2015. *ISPRS International Journal of Geo-Information, 8*(8), 341. https://doi.org/10.3390/ijgi8080341
 
+Frohn, O. (n.d.). *d3-celestial* (Version 0.7.35) [Computer software]. GitHub. https://github.com/ofrohn/d3-celestial
+
 Gajdosik, J. (2005). *TASS 1.7 and GUST86 in C* [Computer software]. Stellarium. https://github.com/Stellarium/stellarium/tree/master/src/core/planetsephems
 
 Gajdosik, J. (2006). *The ephemerides of the Martian satellites in C* [Computer software]. Stellarium. https://github.com/Stellarium/stellarium/blob/master/src/core/planetsephems/marssat.c
@@ -244,9 +290,19 @@ The GDELT Project. (n.d.). *GDELT GEO 2.0 API and GDELT 2.0 event database* [Dat
 
 Georgia Department of Transportation. (n.d.). *511GA: Traffic cameras* [Data set]. Retrieved October 14, 2026, from https://511ga.org/
 
+Glasstone, S., & Dolan, P. J. (1977). *The effects of nuclear weapons* (3rd ed.). US Department of Defense and Energy Research and Development Administration. https://www.osti.gov/biblio/6852629
+
 Global Disaster Alert and Coordination System. (n.d.). *GDACS disaster alerts* [Data set]. United Nations Office for the Coordination of Humanitarian Affairs and European Commission Joint Research Centre. Retrieved October 14, 2026, from https://www.gdacs.org
 
+Goertzel, G. (1958). An algorithm for the evaluation of finite trigonometric series. *The American Mathematical Monthly, 65*(1), 34–35. https://doi.org/10.2307/2310304
+
 Google. (n.d.). *Google Public DNS: JSON API for DNS over HTTPS* [Web service]. Retrieved October 14, 2026, from https://developers.google.com/speed/public-dns/docs/doh/json
+
+Google. (n.d.-a). *Photorealistic 3D Tiles* [Map Tiles API documentation]. Google Maps Platform. https://developers.google.com/maps/documentation/tile/3d-tiles
+
+Google. (n.d.-b). *Map Tiles API policies*. Google Maps Platform. https://developers.google.com/maps/documentation/tile/policies
+
+Google. (n.d.-c). *Draco 3D data compression* [Computer software]. GitHub. https://github.com/google/draco
 
 Graser, A. (2019). MovingPandas: Efficient structures for movement data in Python. *GI_Forum, 7*(1), 54–68. https://doi.org/10.1553/giscience2019_01_s54
 
@@ -256,11 +312,17 @@ The Guardian. (n.d.). *World news feeds* [RSS feed]. Retrieved October 18, 2026,
 
 Gutenberg, B., & Richter, C. F. (1956). Magnitude and energy of earthquakes. *Annali di Geofisica, 9*(1), 1–15. https://doi.org/10.4401/ag-5590
 
+Haas, L., Alberti, S., & Skreta, M. (2023). *Learning generalized zero-shot learners for open-domain image geolocalization* (arXiv:2302.00275). arXiv. https://doi.org/10.48550/arXiv.2302.00275
+
 Habib, E. (2026). *World Monitor* [Computer software]. GitHub. https://github.com/koala73/worldmonitor
 
 Hagberg, A. A., Schult, D. A., & Swart, P. J. (2008). Exploring network structure, dynamics, and function using NetworkX. In G. Varoquaux, T. Vaught, & J. Millman (Eds.), *Proceedings of the 7th Python in Science Conference* (pp. 11–15). https://doi.org/10.25080/TCWV9851
 
+Hapke, B. (2012). *Theory of reflectance and emittance spectroscopy* (2nd ed.). Cambridge University Press. https://doi.org/10.1017/CBO9781139025683
+
 Harris, M. J. (2004). Fast fluid dynamics simulation on the GPU. In R. Fernando (Ed.), *GPU gems: Programming techniques, tips, and tricks for real-time graphics* (pp. 637–665). Addison-Wesley.
+
+Helland, T. (2012, September 18). *How to convert temperature (K) to RGB: Algorithm and sample code*. https://tannerhelland.com/2012/09/18/convert-temperature-rgb-algorithm-code.html
 
 The Hindu. (n.d.). *World news feeds* [RSS feed]. Retrieved October 18, 2026, from https://www.thehindu.com/news/international/feeder/default.rss
 
@@ -274,6 +336,8 @@ Home Office. (n.d.). *data.police.uk API: Street-level crimes* [Data set]. https
 
 Houston TranStar. (n.d.). *Traffic cameras* [Data set]. Retrieved October 14, 2026, from https://traffic.houstontranstar.org/
 
+Hugging Face. (2026). *Transformers.js* (Version 4.3.2) [Computer software]. https://github.com/huggingface/transformers.js
+
 ibelick. (n.d.). *Motion Primitives* [Computer software]. GitHub. https://github.com/ibelick/motion-primitives
 
 iNaturalist. (n.d.). *iNaturalist API* (Version 1) [Data set]. California Academy of Sciences and National Geographic Society. Retrieved October 14, 2026, from https://api.inaturalist.org/v1/docs/
@@ -282,19 +346,29 @@ Indian Space Research Organisation. (n.d.). *Aditya-L1*. https://www.isro.gov.in
 
 Indiana Department of Transportation. (n.d.). *511 Indiana (TrafficWise): Traffic cameras* [Data set]. Retrieved October 14, 2026, from https://511in.org/
 
+International Air Transport Association. (2024, January 31). *Air travel demand reaches record high in 2023* [Press release]. https://www.iata.org/en/pressroom/2024-releases/2024-01-31-02/
+
 International Atomic Energy Agency. (n.d.). *Power Reactor Information System (PRIS)* [Data set]. https://pris.iaea.org
 
 International Civil Aviation Organization. (n.d.). *Aircraft type designators* (Doc 8643). https://www.icao.int/publications/DOC8643/Pages/Search.aspx
 
+International Electrotechnical Commission. (n.d.). *World plugs*. https://www.iec.ch/world-plugs
+
 International Energy Agency. (2024a). *Oil 2024*. https://www.iea.org/reports/oil-2024
 
 International Energy Agency. (2024b). *Gas market report, Q1-2024*. https://www.iea.org/reports/gas-market-report-q1-2024
+
+International Maritime Organization. (1972). *Convention on the International Regulations for Preventing Collisions at Sea, 1972 (COLREGs)*, Annex I: Positioning and technical details of lights and shapes. https://www.imo.org/en/About/Conventions/Pages/COLREG.aspx
+
+International Maritime Organization. (2008). *International Code on Intact Stability, 2008 (2008 IS Code)* (Resolution MSC.267(85)). https://www.imo.org/en/OurWork/Safety/Pages/Stability.aspx
 
 International Meteor Organization. (n.d.). *Meteor shower calendar*. https://www.imo.net/resources/calendar/
 
 International Organization for Standardization. (1975). *Standard atmosphere* (ISO Standard No. 2533:1975).
 
 International Organization for Standardization. (2020). *Document management — Portable document format — Part 2: PDF 2.0* (ISO Standard No. 32000-2:2020). https://www.iso.org/standard/75839.html
+
+International Organization for Standardization. (2022). *Standard representation of geographic point location by coordinates* (ISO Standard No. 6709:2022). https://www.iso.org/standard/75147.html
 
 International Space Station Multilateral Coordination Board. (2016). *International Docking System Standard (IDSS) interface definition document (IDD)* (Revision E). https://www.internationaldockingstandard.com/
 
@@ -307,6 +381,10 @@ Internet Archive. (n.d.-a). *Advanced search* [Application programming interface
 Internet Archive. (n.d.-b). *Wayback Machine* [Data set]. Retrieved October 14, 2026, from https://web.archive.org/
 
 Internet Assigned Numbers Authority. (n.d.). *Time zone database* [Data set]. https://www.iana.org/time-zones
+
+IUCN. (2024). *The IUCN Red List of Threatened Species* (Version 2024-2). Retrieved December 9, 2026, from https://www.iucnredlist.org
+
+Jacobs, E. N., Ward, K. E., & Pinkerton, R. M. (1933). *The characteristics of 78 related airfoil sections from tests in the variable-density wind tunnel* (NACA Report No. 460). National Advisory Committee for Aeronautics. https://ntrs.nasa.gov/citations/19930091108
 
 Japan Aerospace Exploration Agency. (n.d.). *Hayabusa2 project*. https://www.hayabusa2.jaxa.jp/en/
 
@@ -324,6 +402,8 @@ Kalman, R. E. (1960). A new approach to linear filtering and prediction problems
 
 Kandadai, S. (n.d.). *satellite.js* [Computer software]. GitHub. https://github.com/shashwatak/satellite-js
 
+Kasten, F., & Young, A. T. (1989). Revised optical air mass tables and approximation formula. *Applied Optics, 28*(22), 4735–4738. https://doi.org/10.1364/AO.28.004735
+
 Kelso, T. S. (n.d.-a). *CelesTrak: Current GP element sets* [Data set]. CelesTrak. Retrieved October 14, 2026, from https://celestrak.org/NORAD/elements/
 
 Kelso, T. S. (n.d.-b). *CelesTrak: Satellite catalog (SATCAT)* [Data set]. CelesTrak. Retrieved October 14, 2026, from https://celestrak.org/satcat/
@@ -331,6 +411,8 @@ Kelso, T. S. (n.d.-b). *CelesTrak: Satellite catalog (SATCAT)* [Data set]. Celes
 Kennett, B. L. N., & Engdahl, E. R. (1991). Traveltimes for global earthquake location and phase identification. *Geophysical Journal International, 105*(2), 429–465. https://doi.org/10.1111/j.1365-246X.1991.tb06724.x
 
 kepler.gl contributors. (n.d.). *kepler.gl* [Computer software]. GitHub. https://github.com/keplergl/kepler.gl
+
+Kermack, W. O., & McKendrick, A. G. (1927). A contribution to the mathematical theory of epidemics. *Proceedings of the Royal Society of London. Series A, 115*(772), 700–721. https://doi.org/10.1098/rspa.1927.0118
 
 Kious, W. J., & Tilling, R. I. (1996). *This dynamic Earth: The story of plate tectonics*. U.S. Geological Survey. https://pubs.usgs.gov/gip/dynamic/dynamic.html
 
@@ -386,6 +468,8 @@ Ministry of Land, Infrastructure, Transport and Tourism. (n.d.). *River disaster
 
 Ministère des Transports et de la Mobilité durable du Québec. (n.d.). *Québec 511: Road cameras* [Data set]. Données Québec. https://www.donneesquebec.ca/
 
+Minnaert, M. (1941). The reciprocity principle in lunar photometry. *The Astrophysical Journal, 93*, 403–410. https://doi.org/10.1086/144279
+
 Minor Planet Center. (n.d.). *MPC orbit (MPCORB) database*. International Astronomical Union. https://minorplanetcenter.net/iau/MPCORB.html
 
 MITRE Corporation. (n.d.). *CVE Program: CVE Services API* [Data set]. Retrieved October 14, 2026, from https://www.cve.org
@@ -413,6 +497,8 @@ NASA Jet Propulsion Laboratory. (n.d.-b). *Planetary satellite mean elements*. S
 NASA Space Science Data Coordinated Archive. (n.d.). *NSSDCA master catalog* [Data set]. National Aeronautics and Space Administration. https://nssdc.gsfc.nasa.gov/nmc/
 
 NASA-AMMOS. (n.d.). *3DTilesRendererJS* [Computer software]. GitHub. https://github.com/NASA-AMMOS/3DTilesRendererJS
+
+Nash, D. (n.d.). *The HYG database* (Version 3.8) [Data set]. GitHub. https://github.com/astronexus/HYG-Database
 
 National Aeronautics and Space Administration. (n.d.-a). *Earth Observatory Natural Event Tracker (EONET), version 3* [Data set]. Retrieved October 14, 2026, from https://eonet.gsfc.nasa.gov/docs/v3
 
@@ -454,6 +540,8 @@ National Hurricane Center. (n.d.-a). *GIS data and products: Active storms and f
 
 National Hurricane Center. (n.d.-b). *Saffir-Simpson hurricane wind scale*. NOAA National Weather Service. https://www.nhc.noaa.gov/aboutsshws.php
 
+National Imagery and Mapping Agency. (2000). *Department of Defense World Geodetic System 1984: Its definition and relationships with local geodetic systems* (Technical Report 8350.2, 3rd ed.). https://earth-info.nga.mil/php/download.php?file=coord-wgs84
+
 National Interagency Fire Center. (n.d.). *WFIGS current interagency fire perimeters* [Data set]. NIFC Open Data. https://data-nifc.opendata.arcgis.com/datasets/nifc::wfigs-current-interagency-fire-perimeters/about
 
 National Oceanic and Atmospheric Administration. (n.d.). *nowCOAST: Lightning strike density* [Web map service]. National Weather Service. https://nowcoast.noaa.gov/
@@ -481,6 +569,8 @@ New York City Department of Transportation. (n.d.). *NYC real-time traffic camer
 New York City Police Department. (n.d.). *NYPD complaint data current (year to date)* [Data set]. NYC Open Data. https://data.cityofnewyork.us/d/5uac-w243
 
 NHK World-Japan. (n.d.). *NHK World-Japan live* [Video live stream]. YouTube. https://www.youtube.com/channel/UCSPEjw8F2nQDtmUKPFNF7_A/live
+
+Nishita, T., Sirai, T., Tadamura, K., & Nakamae, E. (1993). Display of the Earth taking into account atmospheric scattering. In *Proceedings of the 20th Annual Conference on Computer Graphics and Interactive Techniques (SIGGRAPH ’93)* (pp. 175–182). ACM. https://doi.org/10.1145/166117.166140
 
 NOAA Ocean Prediction Center. (n.d.). *Lightning strike density product description document*. National Weather Service. https://ocean.weather.gov/lightning/lightning_pdd.php
 
@@ -522,11 +612,15 @@ Observable. (n.d.). *Observable Plot* [Computer software]. GitHub. https://githu
 
 Office of Foreign Assets Control, U.S. Department of the Treasury. (n.d.). *Specially Designated Nationals and Blocked Persons list (SDN)* [Data set]. Retrieved October 14, 2026, from https://sanctionslist.ofac.treas.gov/
 
+Office of Technology Assessment. (1979). *The effects of nuclear war*. US Congress. https://ota.fas.org/reports/7906.pdf
+
 Olbricht, R. (n.d.). *Overpass API* [Computer software]. https://overpass-api.de
 
 Olive, X. (2019). traffic, a toolbox for processing and analysing air traffic data. *Journal of Open Source Software, 4*(39), Article 1518. https://doi.org/10.21105/joss.01518
 
 Ontario Ministry of Transportation. (n.d.). *511 Ontario: Traffic cameras* [Data set]. Retrieved October 14, 2026, from https://511on.ca/
+
+Open Geospatial Consortium. (2023). *3D Tiles specification* (Version 1.1, OGC 22-025r4). https://docs.ogc.org/cs/22-025r4/22-025r4.html
 
 Open-Meteo. (n.d.-a). *Marine weather API* [Computer software]. Retrieved November 4, 2026, from https://open-meteo.com/en/docs/marine-weather-api
 
@@ -542,6 +636,10 @@ OpenSky Network. (n.d.-c). *Aircraft database* [Data set]. Retrieved October 14,
 
 OpenStreetMap contributors. (n.d.). *OpenStreetMap* [Data set]. OpenStreetMap Foundation. https://www.openstreetmap.org
 
+OpenStreetMap Wiki contributors. (n.d.). *Key:building:colour*. OpenStreetMap Wiki. Retrieved December 9, 2026, from https://wiki.openstreetmap.org/wiki/Key:building:colour
+
+OpenStreetMap Wiki contributors. (n.d.). *Key:roof:shape*. OpenStreetMap Wiki. Retrieved December 8, 2026, from https://wiki.openstreetmap.org/wiki/Key:roof:shape
+
 Ordnance Survey. (n.d.). *Code-Point Open* [Data set]. Retrieved October 14, 2026, from https://www.ordnancesurvey.co.uk/products/code-point-open
 
 Oregon Department of Transportation. (n.d.). *TripCheck: Road cameras inventory* [Data set]. Retrieved October 14, 2026, from https://www.tripcheck.com/
@@ -549,6 +647,8 @@ Oregon Department of Transportation. (n.d.). *TripCheck: Road cameras inventory*
 Organisation for Economic Co-operation and Development. (n.d.). *Analytical house price indicators* [Data set]. Retrieved October 14, 2026, from https://www.oecd.org/en/data/indicators/housing-prices.html
 
 OurAirports. (n.d.). *OurAirports open data* [Data set]. https://ourairports.com/data/
+
+OWASP Foundation. (n.d.). *File upload cheat sheet*. OWASP Cheat Sheet Series. https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html
 
 Panama Canal Authority. (n.d.). *Vessel requirements: Maximum dimensions for the Panamax and Neopanamax locks*. Retrieved October 14, 2026, from https://pancanal.com/en/maritime-services/
 
@@ -560,9 +660,17 @@ Petit, G., & Luzum, B. (Eds.). (2010). *IERS conventions (2010)* (IERS Technical
 
 Petrov, D. (n.d.). *ISS sim automatic docking system* [Computer software]. GitHub. https://github.com/DaniruKun/spacex-iss-docking-sim-autopilot
 
+Pew Research Center. (2011). *The future of the global Muslim population: Projections for 2010–2030*. https://www.pewresearch.org/religion/2011/01/27/the-future-of-the-global-muslim-population/
+
 Planespotters.net. (n.d.). *Public photo API* [Application programming interface]. https://www.planespotters.net/photo/api
 
+Popova, O. P., Jenniskens, P., Emel’yanenko, V., Kartashova, A., Biryukov, E., Khaibrakhmanov, S., Shuvalov, V., Rybnov, Y., Dudorov, A., Grokhovsky, V. I., Badyukov, D. D., Yin, Q.-Z., Gural, P. S., Albers, J., Granvik, M., Evers, L. G., Kuiper, J., Kharlamov, V., Solovyov, A., … Mikouchi, T. (2013). Chelyabinsk airburst, damage assessment, meteorite recovery, and characterization. *Science, 342*(6162), 1069–1073. https://doi.org/10.1126/science.1242642
+
 PROJ contributors. (2026). *PROJ coordinate transformation software library* [Computer software]. Open Source Geospatial Foundation. https://doi.org/10.5281/zenodo.5884394
+
+Radford, A., Kim, J. W., Hallacy, C., Ramesh, A., Goh, G., Agarwal, S., Sastry, G., Askell, A., Mishkin, P., Clark, J., Krueger, G., & Sutskever, I. (2021). Learning transferable visual models from natural language supervision. In *Proceedings of the 38th International Conference on Machine Learning* (Vol. 139, pp. 8748–8763). PMLR. https://proceedings.mlr.press/v139/radford21a.html
+
+Radford, A., Kim, J. W., Xu, T., Brockman, G., McLeavey, C., & Sutskever, I. (2023). Robust speech recognition via large-scale weak supervision. In *Proceedings of the 40th International Conference on Machine Learning* (Vol. 202, pp. 28492–28518). PMLR. https://proceedings.mlr.press/v202/radford23a.html
 
 Radio Browser. (n.d.). *Radio Browser: Community driven database of internet radio stations* [Data set]. https://www.radio-browser.info/
 
@@ -584,13 +692,19 @@ RNZ. (n.d.). *World news feeds* [RSS feed]. Retrieved October 18, 2026, from htt
 
 RTVE. (n.d.). *Canal 24 Horas (RTVE) live* [Video live stream]. Retrieved October 18, 2026, from https://rtvelivestream.rtve.es/rtvesec/24h/24h_main_dvr.m3u8
 
+Rust Secure Code Working Group. (2024, March 30). *RUSTSEC-2024-0429: Unsoundness in Iterator and DoubleEndedIterator impls for glib::VariantStrIter* (GHSA-wrw7-89jp-8q8g) [Security advisory]. RustSec Advisory Database. https://rustsec.org/advisories/RUSTSEC-2024-0429.html
+
 Rust Secure Code Working Group. (n.d.). *RustSec advisory database* [Data set]. https://rustsec.org
+
+Schlick, C. (1994). An inexpensive BRDF model for physically-based rendering. *Computer Graphics Forum, 13*(3), 233–246. https://doi.org/10.1111/1467-8659.1330233
 
 Schlömer, S., Bruckner, T., Fulton, L., Hertwich, E., McKinnon, A., Perczyk, D., Roy, J., Schaeffer, R., Sims, R., Smith, P., & Wiser, R. (2014). Annex III: Technology-specific cost and performance parameters. In O. Edenhofer et al. (Eds.), *Climate change 2014: Mitigation of climate change. Contribution of Working Group III to the Fifth Assessment Report of the Intergovernmental Panel on Climate Change* (pp. 1329–1356). Cambridge University Press. https://www.ipcc.ch/report/ar5/wg3/
 
 Schott, T., Landsea, C., Hafele, G., Lorens, J., Taylor, A., Thurm, H., Ward, B., Willis, M., & Zaleski, W. (2019). *The Saffir-Simpson Hurricane Wind Scale*. National Hurricane Center, National Oceanic and Atmospheric Administration. https://www.nhc.noaa.gov/pdf/sshws.pdf
 
 Schrodt, P. A. (2012). *CAMEO: Conflict and Mediation Event Observations event and actor codebook* (Version 1.1b3). Pennsylvania State University.
+
+Schroeder, M. R. (1965). New method of measuring reverberation time. *The Journal of the Acoustical Society of America, 37*(3), 409–412. https://doi.org/10.1121/1.1909343
 
 Schroeder, W., Oliva, P., Giglio, L., & Csiszar, I. A. (2014). The new VIIRS 375 m active fire detection data product: Algorithm description and initial assessment. *Remote Sensing of Environment, 143*, 85–96. https://doi.org/10.1016/j.rse.2013.12.008
 
@@ -696,6 +810,8 @@ Umo IQ. (n.d.). *Public JSON feed: Vehicle locations, Toronto Transit Commission
 
 United Nations Conference on Trade and Development. (n.d.). *Review of maritime transport*. https://unctad.org/topic/transport-and-trade-logistics/review-of-maritime-transport
 
+United Nations Statistics Division. (n.d.). *Standard country or area codes for statistical use (M49)*. Retrieved December 9, 2026, from https://unstats.un.org/unsd/methodology/m49/
+
 United Nations. (n.d.). *World news feeds* [RSS feed]. Retrieved October 18, 2026, from https://news.un.org/feed/subscribe/en/news/all/rss.xml
 
 Uptime Institute. (2024). *Uptime Institute global data center survey 2024*. https://uptimeinstitute.com/resources/research-and-reports/uptime-institute-global-data-center-survey-results-2024
@@ -707,6 +823,8 @@ Vallado, D. A., Crawford, P., Hujsak, R., & Kelso, T. S. (2006). Revisiting Spac
 Van Flandern, T. C., & Pulkkinen, K. F. (1979). Low-precision formulae for planetary positions. *The Astrophysical Journal Supplement Series, 41*, 391–411. https://doi.org/10.1086/190623
 
 Vegagerðin. (n.d.). *Road cameras* [Data set]. Icelandic Road and Coastal Administration. https://www.vegagerdin.is/
+
+Viboud, C., Bjørnstad, O. N., Smith, D. L., Simonsen, L., Miller, M. A., & Grenfell, B. T. (2006). Synchrony, waves, and spatial hierarchies in the spread of influenza. *Science, 312*(5772), 447–451. https://doi.org/10.1126/science.1125237
 
 video-dev. (n.d.). *hls.js* [Computer software]. GitHub. https://github.com/video-dev/hls.js
 
@@ -720,11 +838,21 @@ Wald, D. J., Jaiswal, K. S., Marano, K. D., Bausch, D. B., & Hearne, M. G. (2010
 
 Wallace, E. (n.d.). *esbuild* [Computer software]. GitHub. https://github.com/evanw/esbuild
 
+Ward, S. N., & Asphaug, E. (2000). Asteroid impact tsunami: A probabilistic hazard assessment. *Icarus, 145*(1), 64–78. https://doi.org/10.1006/icar.1999.6336
+
 Washington State Department of Transportation. (n.d.). *Traffic cameras* [Data set]. Retrieved October 14, 2026, from https://wsdot.com/travel/real-time/map/
 
 websockets. (n.d.). *ws: A Node.js WebSocket library* (Version 8) [Computer software]. GitHub. https://github.com/websockets/ws
 
+Welch, A. (n.d.). *OpenTrafficCamMap* [Data set]. GitHub. https://github.com/AidanWelch/OpenTrafficCamMap
+
+Wellerstein, A. (n.d.). *NUKEMAP* [Web application]. https://nuclearsecrecy.com/nukemap/
+
+WHATWG. (n.d.). *MIME sniffing* (Living standard). https://mimesniff.spec.whatwg.org/
+
 White, C. A. (1983). *A history of the rectangular survey system*. U.S. Department of the Interior, Bureau of Land Management.
+
+Wikimedia Commons. (n.d.). *Example photographs and recordings for Where was this?* [Media files; CC BY 2.0, CC BY 4.0, CC BY-SA 3.0, CC BY-SA 4.0, CC0 and public domain, authors in site/app/examples/where/CREDITS.md]. https://commons.wikimedia.org
 
 Wikimedia Foundation. (n.d.-a). *MediaWiki Action API: English Wikipedia* [Data set]. Wikipedia. Retrieved October 14, 2026, from https://en.wikipedia.org/w/api.php
 
@@ -763,6 +891,8 @@ World Nuclear Association. (2024). *World uranium mining production*. https://wo
 World Resources Institute. (2021). *Global power plant database* (Version 1.3.0) [Data set]. https://datasets.wri.org/dataset/globalpowerplantdatabase
 
 World Wide Web Consortium. (2023). *Web Content Accessibility Guidelines (WCAG) 2.2* (W3C Recommendation). https://www.w3.org/TR/WCAG22/
+
+Wu, Y., Chen, K., Zhang, T., Hui, Y., Berg-Kirkpatrick, T., & Dubnov, S. (2023). Large-scale contrastive language-audio pretraining with feature fusion and keyword-to-caption augmentation. In *ICASSP 2023: 2023 IEEE International Conference on Acoustics, Speech and Signal Processing* (pp. 1–5). IEEE. https://doi.org/10.1109/ICASSP49357.2023.10095969
 
 YouTube. (n.d.). *YouTube Live* [Video streaming service]. Retrieved October 14, 2026, from https://www.youtube.com
 
@@ -987,6 +1117,72 @@ Zippenfenig, P. (2023). *Open-Meteo.com weather API* [Computer software]. Zenodo
 | (Deque Systems, n.d.) | Automatic WCAG 2.2 AA checks of the app, the website pages and the hilltop view in tests/e2e/test_v240.py (v2.40). | MPL-2.0 (test tool, downloaded by CI; not shipped) |
 | (Foudil & Shafranovich, 2022) | The format of site/.well-known/security.txt (v2.40). | IETF Trust (standard; nothing copied) |
 | (Rust Secure Code Working Group, n.d.) | Known security problems in the desktop app’s Rust crates, checked by cargo audit on every push (v2.14) and used to choose the v2.40 updates. | CC0-1.0 |
+| (Rust Secure Code Working Group, 2024) | v2.45: the moderate Dependabot alert on the desktop app, fixed by moving to Tauri 2.13, whose GTK stack uses glib 0.22. | CC0-1.0 |
+| (Cox & Munk, 1954) | v2.45: why the Sun’s glint on the sea is a broad patch of many sparkles (tilted wave facets), widening with rougher water. | Journal article |
+| (Schlick, 1994) | v2.45: the Fresnel approximation for how much sky the sea reflects at a glancing angle. | Journal article |
+| (Radford et al., 2021) | v2.46 (desktop app only): the picture model that compares a photo with “a photo taken in <country>” for every country. | Paper; model weights MIT (OpenAI), ONNX conversion Xenova/clip-vit-base-patch32 on Hugging Face |
+| (Radford et al., 2023) | v2.46 (desktop app only): the speech model that writes down what is said in a recording, so the words become a language clue. | Paper; model weights MIT (OpenAI), ONNX conversion onnx-community/whisper-tiny on Hugging Face |
+| (Hugging Face, 2026) | v2.46 (desktop app only): runs the CLIP and Whisper models on the computer, with no server. | Apache-2.0 (site/app/vendor/transformers/LICENSE); ONNX Runtime MIT |
+| (Haas et al., 2023) | v2.54: the photo model for "Where was this?" on computers whose graphics card can run it: country, then city. | Paper; model weights CC BY-NC 4.0 (geolocal/StreetCLIP), ONNX conversion onnx-community/StreetCLIP-ONNX, downloaded by the viewer, not redistributed |
+| (Wu et al., 2023) | v2.54: names the sounds in a recording (a call to prayer, rainforest, traffic…) for "Where was this?". | Paper; model weights Apache-2.0 (LAION), ONNX conversion Xenova/clap-htsat-unfused |
+| (Pew Research Center, 2011) | v2.54: the countries where most people are Muslim, for the soft "call to prayer" sound clue. | Facts; list of countries only |
+| (OWASP Foundation, n.d.) | v2.54: the checks every file passes before "Where was this?" opens it (allow-list by content, size limits, rebuild, refuse SVG and HTML). | CC BY-SA 4.0 (guidance followed, nothing copied) |
+| (WHATWG, n.d.) | v2.54: the byte signatures used to tell photos and recordings from pages and programs. | CC BY 4.0 (facts: file signatures) |
+| (Wikimedia Commons, n.d.) | v2.54: seven examples to try, downloaded and checked by tools/fetch-where-examples.py. | CC BY 2.0, CC BY 4.0, CC BY-SA 3.0, CC BY-SA 4.0, CC0, public domain (each in site/app/examples/where/CREDITS.md) |
+| (Google, n.d.-a) | Photographed 3D cities and terrain for the city view (v2.53), when you give your own Map Tiles key under Map → 3D cities, or the site owner sets one. | Google Maps Platform Terms of Service; your own API key; no caching or offline use; Google Maps attribution and the data credits of the tiles in view shown on the map |
+| (Google, n.d.-b) | How the Google Maps brand and the data credits (glTF asset.copyright, most common first, one line) must be shown with Photorealistic 3D Tiles. | Documentation |
+| (Cesium GS, n.d.) | Optional source for the photoreal 3D cities (v2.53): any 3D Tiles asset on your ion account, by default Google Photorealistic 3D Tiles (asset 2275207). | Cesium ion terms; your own access token |
+| (Open Geospatial Consortium, 2023) | The format of the photoreal 3D cities: tilesets in Earth-centred metres on the WGS 84 ellipsoid, glTF content, Y-up to Z-up. | OGC document licence |
+| (Google, n.d.-c) | Decodes the compressed meshes of the photoreal 3D tiles (site/app/vendor/draco/, the JavaScript build: the page allows no WebAssembly). | Apache-2.0 |
+| (Welch, n.d.) | About 2,500 more US traffic cameras (Ohio, Colorado, Alabama, Alaska, Delaware, Kentucky and others), 700 of them live video, added to the traffic camera layer from v2.53; ones the agencies already give are skipped. | MIT (list); images and streams © each road agency |
+| (National Imagery and Mapping Agency, 2000) | WGS 84 ellipsoid (a = 6,378,137 m, e² = 0.00669437999014) used to place the photoreal 3D cities on the globe. | Public domain (US Government) |
+| (Eason, n.d.) | v2.52: the real cloud cover of the last three hours over the Day/night and Vivid Earth, with its shadows. | CC0 1.0; contains modified EUMETSAT data |
+| (Nishita et al., 1993) | v2.52: the single-scattering march through the air for the haze, the limb and the sunset colours. | Method only |
+| (Bruneton & Neyret, 2008) | v2.52: Rayleigh and Mie scattering coefficients and scale heights of the model atmosphere. | Coefficients only |
+| (Cornette & Shanks, 1992) | v2.52: the Mie phase function (forward-scattering haze round the Sun). | Formula only |
+| (Glasstone & Dolan, 1977) | v2.51: the impact simulator’s fireball size, blast scaling, burn thresholds, radiation range, cloud height and the fallout idea. | US government work (figures and formulas only) |
+| (Collins et al., 2005) | v2.51: the asteroid’s entry, break-up, airburst, crater, fireball, heat, air blast, ground shaking and how often such impacts happen. | Formula only |
+| (Office of Technology Assessment, 1979) | v2.51: the share of people killed and hurt at each blast pressure in the casualty estimate. | US government work (figures only) |
+| (Clark, 1951) | v2.51: how a city’s people are spread around its centre in the casualty estimate. | Formula only |
+| (Ward & Asphaug, 2000) | v2.51: the ocean wave from an asteroid falling off with distance. | Formula only |
+| (Popova et al., 2013) | v2.51: the Chelyabinsk preset (size, speed, angle, burst height) and the check of the glass-breakage band. | Figures only |
+| (Wellerstein, n.d.) | v2.51: the idea of drawing nuclear effects as rings on a map; our numbers come from the papers above. | Not used: inspiration and a sanity check only; no code or data taken |
+| (Collins et al., n.d.) | v2.51: the online calculator built on Collins et al. (2005), used to sense-check the asteroid results. | Not used: the published equations only; no code taken |
+| (Flightradar24, n.d.) | v2.50: the detailed 3D models of 39 aircraft, used for 68 type designators, in the plane close-up, converted and compressed (tools/build-aircraft-models.mjs). | GPL-2.0 (the models; LICENSES/fr24-3d-models-GPL-2.0.txt) |
+| (FGMEMBERS, n.d.) | v2.50: the FlightGear aircraft the Flightradar24 models were made from (credited per model in site/app/models/aircraft/CREDITS.md). | GPL-2.0 |
+| (Kermack & McKendrick, 1927) | v2.56: the compartment model (SEIR) and its final-size equation, used to test the simulator. | Formula only |
+| (Anderson & May, 1991) | v2.56: the basic reproduction number, the latent and infectious periods and the herd-immunity threshold. | Formulas only |
+| (Balcan et al., 2009) | v2.56: the GLEAM idea of cities as populations joined by flights and short-range commuting. | Method only; no code or data taken |
+| (Colizza et al., 2006) | v2.56: infected travellers moved on the airline network, and the chance of the first arrival in a city. | Method only |
+| (Brockmann & Helbing, 2013) | v2.56: why outbreaks reach far, busy cities before nearby quiet ones. | Idea only |
+| (Viboud et al., 2006) | v2.56: the gravity-style road and rail link between neighbouring cities. | Idea only |
+| (Centers for Disease Control and Prevention, 2012) | v2.56: the public-health words used in the panel (outbreak detection, isolation, attack rate, case fatality). | Public domain (U.S. Government); terms only |
+| (International Air Transport Association, 2024) | v2.56: the world's 2023 air travel (about 4.35 billion passengers) shared out over the scheduled routes as passengers a day. | Facts only |
+| (Airbus, n.d.) | v2.57: main gear track, wheelbase and gear layout of the Airbus types, for the landing gear under the real 3D aircraft. | Published reference documents (facts used: dimensions) |
+| (Boeing, n.d.) | v2.57: main gear track, wheelbase and gear layout of the Boeing types, for the landing gear under the real 3D aircraft. | Published reference documents (facts used: dimensions) |
+| (United Nations Statistics Division, n.d.) | v2.59: the continent of each country in the where-am-I trail (with the Americas split at Panama). | United Nations publication (facts used: the region of each country) |
+| (Federal Aviation Administration, n.d.) | v2.59: where an airliner’s lights are and their colours (red to the left, green to the right, white at the tail; flashing white and red anti-collision lights), for the In flight view. | US government work |
+| (Thomson, 1887) | The 19.47° half-angle of the V-shaped wake drawn behind moving ships. | Public domain (1887) |
+| (International Maritime Organization, 2008) | v2.60: how slowly a ship under way rolls for its beam. | IMO publication (facts used: the weather criterion’s roll period T = 2CB/√GM) |
+| (Beck et al., 2018) | v2.60: the countries a desert seen in a photo points to in Where was this? | CC BY 4.0 (facts used: which countries are mostly desert or steppe) |
+| (OpenStreetMap Wiki contributors, n.d.) | v2.60: real wall and roof colours on the drawn buildings in city close-ups. | CC BY-SA 2.0 (how the tags are written); the data itself ODbL |
+| (Schroeder, 1965) | v2.61: how long the echo in an uploaded sound takes to fade (reverberation time), which tells an open place from a room or a hall. | Cited for method only |
+| (IUCN, 2024) | v2.61: where the kookaburra, howler monkeys and cicadas that the sound locator listens for live. | Cited for ranges only |
+| (Kasten & Young, 1989) | v2.62: how much more air the light of a low Sun crosses (about 10 times at 5 degrees up, 38 at the horizon), which is why it turns golden; the city close-up warms the sunlight below about 20 degrees. | Cited for method only |
+| (OpenStreetMap Wiki contributors, n.d.) | v2.58: what each roof:shape value means (gabled, hipped, pyramidal, skillion and the others), and how roof:height is measured, for the roofs in the drawn city close-ups. | CC BY-SA 2.0 (wiki text); the tags themselves are ODbL map data |
+| (International Maritime Organization, 1972) | v2.58: the sidelights on the 3D ships: green on the starboard (right) side, red on the port (left) side, with a masthead light. | International convention (facts used: light colours and places) |
+| (AeroDataBox, n.d.) | v2.55: flight status: the timetable, revised and runway times, terminal, gate, check-in desk and baggage belt, the aircraft’s flights of the day and the flight number’s past week. | Commercial API with a free plan; used only with the viewer’s own key, kept in their browser |
+| (Bureau of Transportation Statistics, n.d.) | v2.55: the definition of on time used by the on-time record (within 15 minutes of the schedule). | US government work |
+| (Minnaert, 1941) | v2.49: how the giant planets and Venus darken towards their edges. | Formula only |
+| (Hapke, 2012) | v2.49: the opposition surge, airless worlds brightening when the Sun is behind the viewer. | Formula only |
+| (Jacobs et al., 1933) | v2.48: the thickness of the aircraft models’ wings, tailplanes and fins (the NACA four-digit aerofoil). | US government work (formula only) |
+| (Nash, n.d.) | v2.47: the 8,920 stars of the space-view sky, brighter than magnitude 6.5, with their positions, brightness and colour index. | CC BY-SA 4.0 (site/app/data/stars.json is shared under the same licence) |
+| (Frohn, n.d.) | v2.47: the lines and label positions of all 88 constellations. | BSD-3-Clause (LICENSES/d3-celestial-BSD-3-Clause.txt) |
+| (Ballesteros, 2012) | v2.47: a star’s surface temperature from its B−V colour index. | Journal article (formula only) |
+| (Helland, 2012) | v2.47: the colour on screen of a star at that temperature. | Web article (curve fit only) |
+| (Goertzel, 1958) | v2.46: measuring the strength of the 50 and 60 Hz mains hum (and its multiples) in a recording. | Journal article |
+| (International Electrotechnical Commission, n.d.) | v2.46: which countries run their grid at 50 Hz and which at 60 Hz, for the mains hum clue. | Reference (facts only) |
+| (International Organization for Standardization, 2022) | v2.46: reading the place a phone writes into a video or voice memo (“+48.8584+002.2945/”). | Standard (nothing copied) |
 | (Singla et al., 2014) | Light in fibre at about two-thirds of its speed in a vacuum and routes longer than the straight line, behind the cloud round-trip estimates (v2.29). | Reference |
 | (World Aquatics, n.d.) | An Olympic pool: 50 × 25 m and at least 2 m deep, so at least 2,500 m³ (v2.26). | Reference |
 | (National Interagency Fire Center, n.d.) | The Wildfire outlines layer: the mapped edge of each current US fire with its size, containment, cause and crews (v2.25). | US government work (public domain) |
@@ -998,7 +1194,6 @@ Zippenfenig, P. (2023). *Open-Meteo.com weather API* [Computer software]. Zenodo
 | (NASA Jet Propulsion Laboratory, n.d.-a) | Distances and speeds of Voyager 1 and 2, shown out beyond the planets in the solar system view. | Public domain (NASA) |
 | (Johns Hopkins University Applied Physics Laboratory, n.d.) | Distance and speed of New Horizons, shown out beyond Pluto in the solar system view. | Reference (mission facts) |
 | (Espenak, n.d.) | The eclipse predictions the atlas’s own eclipse times were checked against. | Public domain (NASA) |
-| (Thomson, 1887) | The 19.47° half-angle of the V-shaped wake drawn behind moving ships. | Public domain (1887) |
 | (International Telecommunication Union, 2014) | AIS message fields, ship-type codes and navigational status codes used to read ship reports. | ITU Recommendation (free to read) |
 | (International Telecommunication Union, 2019) | How a ship’s Maritime Mobile Service Identity (MMSI) is built, and its first digits naming the flag state. | ITU Recommendation (free to read) |
 | (Richter, 2025) | The Maritime Identification Digits to country table used for ship flags. | MIT |
@@ -1049,7 +1244,7 @@ Zippenfenig, P. (2023). *Open-Meteo.com weather API* [Computer software]. Zenodo
 | (vis.gl contributors, n.d.) | Reference for batching very large point and trip layers on the graphics card in a few draw calls, as Atlas does for aircraft and ships. | MIT |
 | (kepler.gl contributors, n.d.) | Reference for time-filtered playback of geospatial data with a play button and a time slider (the Replay layer). | MIT |
 | (MapLibre contributors, n.d.) | Reference for vector tiles, label placement and globe projection in an open map renderer. | BSD-3-Clause |
-| (NASA-AMMOS, n.d.) | Reference for streaming 3D terrain and buildings into three.js by level of detail, for the street-level and 3D surroundings views. | Apache-2.0 |
+| (NASA-AMMOS, n.d.) | Streams the photoreal 3D cities (v2.53, site/app/vendor/tiles.min.mjs): loads 3D Tiles by level of detail into the globe’s own three.js scene, with the Google Map Tiles and Cesium ion sign-in plugins. Earlier the reference for the street-level and 3D surroundings views. | Apache-2.0 |
 | (Apache Software Foundation, n.d.) | Reference for clear, animated dashboard charts (feed health and counts). | Apache-2.0 |
 | (Bostock et al., 2011) | Reference for map projections, scales and colour ramps (Bostock et al., 2011). | ISC |
 | (Observable, n.d.) | Reference for the grammar of graphics: small, honest charts with labelled axes for Learn cards. | ISC |

@@ -29,6 +29,10 @@ jobs:
           node-version: 22
       - name: Current wind and temperature grid (Open-Meteo)
         run: node tools/fetch-weather.mjs || true
+      - name: Live cloud map, saved with the site in case the live copy cannot load (Live Cloud Maps, CC0, contains modified EUMETSAT data)
+        run: mkdir -p site/app/data/clouds && curl -fsSL --max-time 60 -o site/app/data/clouds/clouds.jpg https://clouds.matteason.co.uk/images/2048x1024/clouds.jpg || true
+      - name: Example photos and recordings for Where was this? (Wikimedia Commons, each checked against its SHA-256; only if missing)
+        run: python3 tools/fetch-where-examples.py || true
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:

@@ -155,7 +155,7 @@ export async function flattenedPdf(pages) {
 // ---------------------------------------------------------------- the panel
 let last = null;
 const intro = `<p>Open a PDF to check whether its black boxes really remove the words underneath. Many “redacted” documents only have boxes drawn on top, and the text is still in the file.</p>
-  <label class="intel-drop" id="redact-drop"><input type="file" id="redact-file" accept="application/pdf,.pdf" hidden /><b>Choose a PDF</b><span>or drop it here. It is read on this computer and never uploaded.</span></label>
+  <label class="intel-drop" id="redact-drop"><input type="file" id="redact-file" accept="application/pdf,.pdf" class="sr-file" /><b>Choose a PDF</b><span>or drop it here. It is read on this computer and never uploaded.</span></label>
   <div class="row"><button class="btn ghost" data-redact-sample="1">Try the training sample</button></div>
   <div id="redact-out"></div>
   <h4>How it works</h4>

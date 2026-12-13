@@ -73,18 +73,25 @@ export const ECLIPSE_GLSL = `
   float angleBetween(vec3 u, vec3 v) { return atan(length(cross(u, v)), dot(u, v)); }`;
 // Bodies are lit in view space (camera-relative), so lighting stays crisp even 4.5 billion km from the origin.
 const BODY_VS = `
-  varying vec2 vUv; varying vec3 vN; varying vec3 vV; varying vec3 vObj;
+  varying vec2 vUv; varying vec3 vN; varying vec3 vV; varying vec3 vObj; varying vec3 vE; varying vec3 vNo;
   void main() {
     vUv = uv; vObj = position; vec4 mv = modelViewMatrix * vec4(position, 1.0);
     vN = normalize(normalMatrix * normal); vV = -mv.xyz;
+    vec3 po = normalize(position); vec3 eo = cross(vec3(0.0, 1.0, 0.0), po); eo = length(eo) > 1e-5 ? normalize(eo) : vec3(1.0, 0.0, 0.0);
+    vE = normalMatrix * eo; vNo = normalMatrix * cross(po, eo); // east and north on the map, in view space
     gl_Position = projectionMatrix * mv;
   }`;
 const BODY_FS = `
   uniform sampler2D map; uniform sampler2D map2; uniform float mix2; uniform vec3 sunV; uniform vec4 atm;
   uniform float airless; uniform float ambient; uniform float sun; uniform float uT;
   uniform vec3 occV; uniform float occR; uniform float sunAng; uniform vec3 occRed; uniform float texW; uniform float grainF;
-  varying vec2 vUv; varying vec3 vN; varying vec3 vV; varying vec3 vObj;
+  uniform float bump; uniform float giant; uniform float dust; uniform sampler2D ringMap; uniform vec4 ringS; uniform vec3 sunO;
+  varying vec2 vUv; varying vec3 vN; varying vec3 vV; varying vec3 vObj; varying vec3 vE; varying vec3 vNo;
   ${ECLIPSE_GLSL}
+  // v2.45 relief from the photo itself: on rocky worlds brighter ground is mostly higher (lunar highlands over the dark
+  // maria, crater rims), so the map's brightness is read as a height and its slope, from the texels either side, tilts
+  // the normal. An approximation: true heights would need an elevation map for every body.
+  float lum(vec2 p) { vec3 c = mix(texture2D(map, p).rgb, texture2D(map2, p).rgb, mix2); return dot(c, vec3(0.3, 0.59, 0.11)); }
   // v2.20 fine grain: closer than the map's own pixels, a faint grain (value noise in the body's own coordinates)
   // keeps the surface from turning to blur. It fades in only where one map pixel covers more than two screen pixels.
   float h3(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
@@ -96,10 +103,24 @@ const BODY_FS = `
     vec3 n = normalize(vN); vec3 v = normalize(vV); vec3 l = normalize(sunV);
     vec2 uv = vUv;
     if (sun > 0.5) uv += 0.0025 * vec2(sin(vUv.y * 90.0 + uT * 0.35) + sin(vUv.x * 140.0 - uT * 0.2), cos(vUv.x * 120.0 + uT * 0.3));
+    // v2.49 a giant's clouds are never still: each band slides a little east or west of its neighbours (the jet streams
+    // alternate with latitude) and the edges between them curl. A small, slow drift of the map, not a fluid simulation.
+    if (giant > 0.0) { float lat = vUv.y * 3.1416; float jet = sin(lat * 14.0) * 0.6 + sin(lat * 23.0 + 1.3) * 0.4;
+      float curl = vnoise(vec3(vUv * vec2(90.0, 40.0), uT * 0.03)) - 0.5;
+      uv += giant * vec2(0.0016 * jet * sin(uT * 0.021) + 0.0011 * curl, 0.00045 * curl); }
     vec3 c = mix(texture2D(map, uv).rgb, texture2D(map2, uv).rgb, mix2);
+    // v2.49 Mars: its dark ground is grey-brown basalt under red dust, not blue; the global map's blue-grey areas are
+    // pulled toward the dusky colour the rovers and Hubble show. An adjustment of the colour, not new data.
+    if (dust > 0.0) { float y = dot(c, vec3(0.3, 0.59, 0.11)); vec3 ochre = y * vec3(1.32, 0.9, 0.64);
+      c = mix(c, ochre, dust * (0.3 + 0.55 * smoothstep(-0.04, 0.08, c.b - c.r * 0.78))); }
     float mag = fwidth(uv.x) * texW; // map pixels per screen pixel: below 0.5 we are looking closer than the map
     if (sun < 0.5 && texW > 0.0) { float k = smoothstep(0.5, 0.12, mag) * (airless > 0.5 ? 1.0 : 0.6);
       if (k > 0.0) c *= 1.0 + (grain(vObj * grainF * 0.32) - 0.5) * 0.22 * k + (grain(vObj * grainF * 1.7) - 0.5) * 0.12 * k; }
+    if (bump > 0.0 && sun < 0.5 && texW > 0.0) { // a step of about one screen pixel, never less than one map pixel
+      float t = max(1.0, mag) / texW; float cl = max(length(vObj.xz) / max(length(vObj), 1e-4), 0.05); // cos(latitude)
+      float gu = (lum(uv + vec2(t, 0.0)) - lum(uv - vec2(t, 0.0))) / (2.0 * t); float gv = (lum(uv + vec2(0.0, t)) - lum(uv - vec2(0.0, t))) / (2.0 * t);
+      n = normalize(n - bump * (gu / (6.2832 * cl) * normalize(vE) + gv / 3.1416 * normalize(vNo)));
+    }
     float nv = max(dot(n, v), 0.0);
     if (sun > 0.5) { // the Sun: its own light, darker toward the edge (limb darkening), slowly churning
       vec3 hot = c * 1.35 + vec3(0.25, 0.16, 0.02) * pow(nv, 3.0);
@@ -109,6 +130,12 @@ const BODY_FS = `
     float lam = max(nl, 0.0);
     float ls = nl > 0.0 ? 2.0 * nl / (nl + nv + 1e-3) : 0.0; // Lommel-Seeliger: bare rock stays bright to the edge
     float lit = mix(lam, min(ls, 1.25), airless);
+    // v2.49 giants and cloud-covered Venus darken toward the edge (sunlight there crosses more haze before it is
+    // scattered back): the Minnaert law I = cos(i)^k cos(e)^(k-1) with k a little over 1 (giant holds k - 1).
+    if (giant > 0.0) lit = pow(max(nl, 0.0), 1.0 + giant) * pow(max(nv, 0.02), giant) * (1.0 + giant * 0.6);
+    // v2.49 bare rock and dust brighten sharply when the Sun is right behind the viewer (the opposition surge: shadows
+    // between grains hide), which is why the full Moon is far more than twice as bright as the half Moon.
+    if (airless > 0.5) lit *= 1.0 + 0.35 * exp(-acos(clamp(dot(l, v), -1.0, 1.0)) / 0.06);
     vec3 col = c * (lit * 1.08 + ambient);
     float fr = pow(1.0 - nv, 2.4);
     col += atm.rgb * atm.a * fr * smoothstep(-0.3, 0.45, nl); // thin bright rim where there is air
@@ -117,6 +144,11 @@ const BODY_FS = `
       vec3 e = occV + vV; float d = length(e); // from this point to the shadow-casting body, in view space
       float h = discHidden(sunAng, asin(min(occR / d, 1.0)), angleBetween(e / d, l));
       col = col * (1.0 - h) + c * lit * h * occRed; // the Earth's air bends red sunset light into its shadow
+    }
+    if (ringS.w > 0.0) { // v2.49 Saturn: the rings' shadow on the clouds, from where the ray to the Sun crosses the ring plane
+      vec3 P = vec3(vObj.x, vObj.y * ringS.z, vObj.z); vec3 L = normalize(sunO);
+      if (abs(L.y) > 1e-3) { float t = -P.y / L.y; float r = length((P + t * L).xz);
+        if (t > 0.0 && r > ringS.x && r < ringS.y) { float a = texture2D(ringMap, vec2((r - ringS.x) / (ringS.y - ringS.x), 0.5)).a; col *= 1.0 - 0.88 * a * ringS.w; } }
     }
     gl_FragColor = vec4(col, 1.0);
   }`;
@@ -143,6 +175,38 @@ const SKY_VS = `
 const SKY_FS = `
   uniform sampler2D map; uniform float gain; varying vec2 vUv;
   void main() { vec3 c = texture2D(map, vUv).rgb; gl_FragColor = vec4(pow(c, vec3(1.45)) * gain, 1.0); }`;
+// v2.47 the naked-eye stars as sharp points (HYG database, data/stars.json), each at its true place, brightness and colour,
+// drawn at infinity like the star map behind them. Size and brightness both grow with the star's flux, so Sirius and
+// Vega read at once while the faintest stars are a single soft pixel.
+const STAR_VS = `
+  attribute float aMag; attribute vec3 aColor; uniform float uPx; uniform float uGain; varying vec3 vC; varying float vI;
+  void main() {
+    float f = pow(10.0, -0.4 * (aMag - 1.0));
+    vI = clamp(f, 0.06, 2.2) * uGain; vC = aColor;
+    vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * mat3(modelMatrix) * position, 1.0); gl_Position = vec4(p.xy, p.w * 0.99998, p.w);
+    gl_PointSize = (1.6 + 3.2 * sqrt(clamp(f, 0.0, 4.0))) * uPx;
+  }`;
+const STAR_FS = `
+  varying vec3 vC; varying float vI;
+  void main() {
+    vec2 q = gl_PointCoord - 0.5; float d = length(q) * 2.0; if (d > 1.0) discard;
+    float core = exp(-d * d * 9.0); float halo = exp(-d * 4.0) * 0.28;
+    float spike = vI > 0.9 ? (exp(-abs(q.x) * 60.0) + exp(-abs(q.y) * 60.0)) * (1.0 - d) * 0.22 : 0.0; // faint diffraction cross on the brightest, as in photographs
+    float a = (core + halo + spike) * vI;
+    gl_FragColor = vec4(mix(vec3(1.0), vC, 0.85) * a, a);
+  }`;
+// v2.47 constellation figures, drawn at infinity like the stars
+const CON_VS = `void main() { vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * mat3(modelMatrix) * position, 1.0); gl_Position = vec4(p.xy, p.w * 0.99997, p.w); }`;
+const CON_FS = `uniform float uA; void main() { gl_FragColor = vec4(vec3(0.42, 0.62, 0.95) * uA, uA); }`;
+/** B-V colour index to an RGB colour: temperature by Ballesteros (2012), then a blackbody fit to sRGB. */
+export function starRgb(bv) {
+  const T = 4600 * (1 / (0.92 * bv + 1.7) + 1 / (0.92 * bv + 0.62)); const t = T / 100;
+  const r = t <= 66 ? 255 : 329.698727446 * Math.pow(t - 60, -0.1332047592);
+  const g = t <= 66 ? 99.4708025861 * Math.log(t) - 161.1195681661 : 288.1221695283 * Math.pow(t - 60, -0.0755148492);
+  const b = t >= 66 ? 255 : t <= 19 ? 0 : 138.5177312231 * Math.log(t - 10) - 305.0447927307;
+  const c = (v) => Math.max(0, Math.min(255, v)) / 255;
+  return [c(r), c(g), c(b)];
+}
 const DOT_VS = `
   attribute float aSize; attribute float aAlpha; attribute vec3 aColor; uniform float uPx;
   varying vec3 vC; varying float vA;
@@ -152,6 +216,18 @@ const DOT_FS = `
   void main() { float d = length(gl_PointCoord - 0.5) * 2.0; if (d > 1.0) discard;
     float core = smoothstep(0.45, 0.0, d); float halo = pow(1.0 - d, 2.0) * 0.55;
     gl_FragColor = vec4(vC * (core * 1.4 + halo) + core * 0.35, (core + halo) * vA); }`;
+// v2.45 the air seen edge-on: a slightly larger shell drawn from behind, brightest where it meets the planet's edge and
+// fading out with height (roughly an exponential, as air thins), lit on the day side and glowing brighter when the Sun
+// is behind the planet (forward scattering). Its thickness is exaggerated so a few pixels of it can be seen.
+const HALO_VS = `varying vec3 vN; varying vec3 vV; void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = -mv.xyz; gl_Position = projectionMatrix * mv; }`;
+const HALO_FS = `
+  uniform vec3 sunV; uniform vec4 atm; uniform float edge; varying vec3 vN; varying vec3 vV;
+  void main() {
+    vec3 n = normalize(vN); vec3 v = normalize(vV); vec3 l = normalize(sunV);
+    float t = clamp(-dot(n, v) / edge, 0.0, 1.0); float dens = exp(-(1.0 - t) * 4.0) * smoothstep(0.0, 0.15, t);
+    float day = smoothstep(-0.35, 0.3, dot(n, l)); float fwd = pow(max(dot(-v, l), 0.0), 6.0);
+    gl_FragColor = vec4(atm.rgb * atm.a * dens * (day * 1.3 + fwd * 2.5), 1.0);
+  }`;
 const GLOW_FS = `
   uniform vec3 color; varying vec2 vUv;
   void main() { float d = length(vUv - 0.5) * 2.0; float a = pow(max(0.0, 1.0 - d), 3.2) * 0.9 + pow(max(0.0, 1.0 - d), 9.0) * 1.6;
@@ -193,15 +269,41 @@ export function installCosmos({ globe, now, earthMaterial, eclipse, watchEclipse
   const cam = new THREE.PerspectiveCamera(mainCam.fov, mainCam.aspect, 10, 1e10);
   const eqj = new THREE.Group(); eqj.matrixAutoUpdate = false; scene.add(eqj); // the J2000 equator, turned into the globe frame
   const loader = new THREE.TextureLoader(); const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy?.() ?? 1);
-  const st = { sky: true, dark: true, bodies: true, orbits: false, sites: true, focus: null, fly: null, ctl: null, lastCalc: 0, ready: false, venusSurface: false, hires: {}, fast: false };
+  const st = { sky: true, dark: true, bodies: true, orbits: false, sites: true, starNames: true, focus: null, fly: null, ctl: null, lastCalc: 0, ready: false, venusSurface: false, hires: {}, fast: false };
   const tmp = new THREE.Vector3(); const tmp2 = new THREE.Vector3(); const tmp3 = new THREE.Vector3(); const mat3 = new THREE.Matrix3();
 
   // ---------------------------------------------------------------- the star sky (NASA Tycho star map, J2000 RA/Dec)
-  const skyMat = new THREE.ShaderMaterial({ uniforms: { map: { value: null }, gain: { value: 2.6 } }, vertexShader: SKY_VS, fragmentShader: SKY_FS, depthTest: false, depthWrite: false, side: THREE.BackSide });
+  const skyMat = new THREE.ShaderMaterial({ uniforms: { map: { value: null }, gain: { value: 2.0 } }, vertexShader: SKY_VS, fragmentShader: SKY_FS, depthTest: false, depthWrite: false, side: THREE.BackSide });
   const sky = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 32), skyMat);
   // The map has right ascension 0 h in the middle growing to the right and declination +90° at the top; three.js
   // spheres put u = 0.5 on +x and the north pole on +y, so a 90° turn about x brings +y onto the J2000 pole.
   sky.rotation.x = Math.PI / 2; sky.frustumCulled = false; sky.renderOrder = -10; sky.visible = false; eqj.add(sky);
+  // v2.47 the naked-eye stars as sharp points over the map (which keeps the Milky Way's glow)
+  const starMat = new THREE.ShaderMaterial({ uniforms: { uPx: { value: Math.min(devicePixelRatio, 2) }, uGain: { value: 1 } }, vertexShader: STAR_VS, fragmentShader: STAR_FS, transparent: true, depthTest: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  const starPts = new THREE.Points(new THREE.BufferGeometry(), starMat); starPts.frustumCulled = false; starPts.renderOrder = -9; starPts.visible = false; eqj.add(starPts);
+  const starInfo = { count: 0, names: [] };
+  (window.requestIdleCallback ?? setTimeout)(() => fetch('data/stars.json').then((r) => r.json()).then((j) => {
+    const n = j.stars.length; const pos = new Float32Array(n * 3); const mag = new Float32Array(n); const col = new Float32Array(n * 3); const D = Math.PI / 180;
+    j.stars.forEach(([ra, dec, m, bv], i) => { const cd = Math.cos(dec * D); pos.set([cd * Math.cos(ra * D), cd * Math.sin(ra * D), Math.sin(dec * D)], i * 3); mag[i] = m; col.set(starRgb(bv), i * 3); });
+    const g = starPts.geometry; g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aMag', new THREE.BufferAttribute(mag, 1)); g.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
+    starInfo.count = n; starInfo.names = j.names.map(([i, name]) => ({ name, ra: j.stars[i][0], dec: j.stars[i][1], mag: j.stars[i][2] })); starInfo.ready = true; buildSkyLabels(); wake?.();
+  }).catch(() => { /* the star map alone still shows the sky */ }), { timeout: 3000 });
+  // v2.47 the constellations' stick figures (d3-celestial, data/constellations.json), shown with the star names
+  const conMat = new THREE.ShaderMaterial({ uniforms: { uA: { value: 0.22 } }, vertexShader: CON_VS, fragmentShader: CON_FS, transparent: true, depthTest: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  const conLines = new THREE.LineSegments(new THREE.BufferGeometry(), conMat); conLines.frustumCulled = false; conLines.renderOrder = -8; conLines.visible = false; eqj.add(conLines);
+  const conInfo = { list: [], ready: false };
+  const dirOf = (ra, dec, out = new THREE.Vector3()) => { const a = ra * D2R; const d = dec * D2R; return out.set(Math.cos(d) * Math.cos(a), Math.cos(d) * Math.sin(a), Math.sin(d)); };
+  function loadConstellations() {
+    if (conInfo.loading) return; conInfo.loading = true;
+    fetch('data/constellations.json').then((r) => r.json()).then((j) => {
+      const seg = [];
+      for (const [id, c] of Object.entries(j.constellations)) {
+        for (const strip of c.l) for (let i = 1; i < strip.length; i++) { const a = dirOf(strip[i - 1][0], strip[i - 1][1]); const b = dirOf(strip[i][0], strip[i][1]); seg.push(a.x, a.y, a.z, b.x, b.y, b.z); }
+        conInfo.list.push({ id, name: c.n, dir: dirOf(c.at[0], c.at[1]) });
+      }
+      conLines.geometry.setAttribute('position', new THREE.Float32BufferAttribute(seg, 3)); conInfo.ready = true; buildSkyLabels(); wake?.();
+    }).catch(() => { conInfo.loading = false; });
+  }
   (window.requestIdleCallback ?? setTimeout)(() => loader.load('textures/space/stars-tycho.jpg', (t) => { t.anisotropy = aniso; skyMat.uniforms.map.value = t; sky.visible = true; wake?.(); }), { timeout: 2500 }); // v2.16: the 900 kB star map after the Earth
 
   // ---------------------------------------------------------------- bodies
@@ -215,12 +317,19 @@ export function installCosmos({ globe, now, earthMaterial, eclipse, watchEclipse
         uniforms: {
           map: { value: blank(def.dot) }, map2: { value: blank(def.dot) }, mix2: { value: 0 }, sunV: { value: new THREE.Vector3(1, 0, 0) },
           atm: { value: new THREE.Vector4(...(def.atm ?? [0, 0, 0, 0])) }, airless: { value: def.airless ? 1 : 0 }, ambient: { value: def.id === 'moon' ? 0.018 : 0.006 },
-          sun: { value: def.id === 'sun' ? 1 : 0 }, uT: { value: 0 }, texW: { value: 2048 }, grainF: { value: 2048 },
+          sun: { value: def.id === 'sun' ? 1 : 0 }, uT: { value: 0 }, texW: { value: 2048 }, grainF: { value: 2048 }, bump: { value: (def.airless ? 1 : def.id === 'mars' ? 0.6 : 0) * 0.006 }, // height of white over black: 0.6% of the radius
+          giant: { value: { jupiter: 0.15, saturn: 0.2, uranus: 0.3, neptune: 0.3, venus: 0.12 }[def.id] ?? 0 }, dust: { value: def.id === 'mars' ? 1 : 0 }, // v2.49
+          ringMap: { value: blank('#000000') }, ringS: { value: new THREE.Vector4(...(def.ring ?? [0, 0]), def.flat ?? 1, 0) }, sunO: { value: new THREE.Vector3(0, 1, 0) },
           occV: { value: new THREE.Vector3() }, occR: { value: 0 }, sunAng: { value: 0.00465 }, occRed: { value: new THREE.Vector3(...(def.id === 'moon' ? [0.36, 0.11, 0.035] : [0, 0, 0])) },
         },
         vertexShader: BODY_VS, fragmentShader: BODY_FS,
       });
       b.mesh = new THREE.Mesh(sphere, m); b.mesh.matrixAutoUpdate = false; b.mesh.visible = false; b.mesh.userData.body = def.id;
+      if (def.atm && def.atm[3] > 0) { // the halo of air above the edge (see HALO_FS)
+        const sc = def.id === 'mars' ? 1.012 : def.id === 'titan' ? 1.08 : 1.025;
+        const halo = new THREE.Mesh(sphere, new THREE.ShaderMaterial({ uniforms: { sunV: m.uniforms.sunV, atm: m.uniforms.atm, edge: { value: Math.sqrt(1 - 1 / (sc * sc)) } }, vertexShader: HALO_VS, fragmentShader: HALO_FS, side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+        halo.scale.setScalar(sc); halo.userData.halo = true; b.mesh.add(halo); b.halo = halo;
+      }
       eqj.add(b.mesh);
     }
     B[def.id] = b;
@@ -401,7 +510,7 @@ export function installCosmos({ globe, now, earthMaterial, eclipse, watchEclipse
     const P = new THREE.Vector3().setFromMatrixColumn(B.pluto.basis, 0); const Z = new THREE.Vector3().setFromMatrixColumn(B.pluto.basis, 2); const a = CHARON_KM * KM;
     moonOrbits.pluto.add(make(['charon'], (_id, f) => { const w = f * Math.PI * 2; return [0, 1, 2].map((k) => (P.getComponent(k) * Math.cos(w) + Z.getComponent(k) * Math.sin(w)) * a); }));
   }
-  const orbitLines = () => [...helio.children.filter((o) => !o.isPoints), ...jovian.children, ...Object.values(moonOrbits).flatMap((g) => g.children), ...eqj.children.filter((o) => o.isLineSegments)];
+  const orbitLines = () => [...helio.children.filter((o) => !o.isPoints), ...jovian.children, ...Object.values(moonOrbits).flatMap((g) => g.children), ...eqj.children.filter((o) => o.isLineSegments && o !== conLines)];
 
   // ---------------------------------------------------------------- where everything is
   const F = new THREE.Matrix4(); const Finv = new THREE.Matrix4();
@@ -560,9 +669,10 @@ export function installCosmos({ globe, now, earthMaterial, eclipse, watchEclipse
     // rings
     const sat = B.saturn; rings.visible = !!showBodies && sat.px > 1.5;
     if (rings.visible) {
-      if (!ringsLoaded) { ringsLoaded = true; loader.load('textures/space/saturn-rings.png', (tx) => { rings.material.uniforms.map.value = tx; wake?.(); }); }
+      if (!ringsLoaded) { ringsLoaded = true; loader.load('textures/space/saturn-rings.png', (tx) => { rings.material.uniforms.map.value = tx; const u = sat.mesh.material.uniforms; u.ringMap.value = tx; u.ringS.value.w = 1; wake?.(); }); }
       const inv = new THREE.Matrix4().copy(sat.basis).invert();
       rings.material.uniforms.sunL.value.copy(B.sun.pos).sub(sat.pos).applyMatrix4(inv).normalize();
+      sat.mesh.material.uniforms.sunO.value.copy(rings.material.uniforms.sunL.value); // v2.49 for the rings' shadow on the planet
     }
     // the Sun's glow faces the camera
     const sun = B.sun; glow.visible = !!showBodies;
@@ -571,6 +681,9 @@ export function installCosmos({ globe, now, earthMaterial, eclipse, watchEclipse
     const belts = st.focus === 'system' || (!!st.focus && !!st.ctl && cam.position.distanceTo(st.ctl.target) > AU * 0.3); // close to a planet the rocks would only look like stars
     for (const m of [asteroids, kuiper]) { m.visible = belts; if (belts && st.t) m.material.uniforms.uDays.value = st.t.ut; }
     sky.visible = !!skyMat.uniforms.map.value && (st.sky || !!st.focus);
+    starPts.visible = !!starInfo.ready && (st.sky || !!st.focus);
+    const names = !!st.focus && st.starNames; if (names && !conInfo.ready) loadConstellations();
+    conLines.visible = names && conInfo.ready;
     for (const l of orbitLines()) l.visible = st.orbits || !!st.focus;
     if (earthMesh) earthMesh.visible = !!st.focus;
   }
@@ -854,10 +967,32 @@ export function installCosmos({ globe, now, earthMaterial, eclipse, watchEclipse
       }
       if (el.hidden === vis) el.hidden = !vis;
     }
-    probeLabels(rect, host0); cometLabels(rect, host0); asteroidLabels(rect, host0); visitorLabels(rect, host0);
+    probeLabels(rect, host0); cometLabels(rect, host0); asteroidLabels(rect, host0); visitorLabels(rect, host0); skyLabels(rect, host0);
     sites();
   }
-  function hideLabels() { for (const id of ORDER) if (!L[id].hidden) L[id].hidden = true; for (const el of [...Object.values(PL), ...Object.values(CL)]) el.hidden = true; siteLayer.hidden = true; }
+  // v2.47 names of the brightest stars and of the constellations, fixed on the sky (not buttons: they only name)
+  const skyLayer = document.createElement('div'); skyLayer.className = 'sky-labels'; skyLayer.setAttribute('aria-hidden', 'true'); skyLayer.hidden = true; host.appendChild(skyLayer);
+  let skyEls = [];
+  function buildSkyLabels() {
+    if (!starInfo.ready || !conInfo.ready || skyEls.length) return;
+    const mk = (cls, text, dir) => { const el = document.createElement('span'); el.className = cls; el.textContent = text; el.hidden = true; skyLayer.appendChild(el); return { el, dir }; };
+    const keep = []; for (const n of starInfo.names.filter((x) => x.mag < 1.6)) { const d = dirOf(n.ra, n.dec); if (!keep.some((k) => k.d.dot(d) > Math.cos(1.5 * D2R))) keep.push({ ...n, d }); } // one name where two stars look like one (Rigil Kentaurus and Toliman)
+    skyEls = [...keep.map((n) => mk('sky-star', n.name, dirOf(n.ra, n.dec))), ...conInfo.list.map((c) => mk('sky-con', c.name, c.dir))];
+  }
+  const skyW = new THREE.Vector3();
+  function skyLabels(rect, host0) {
+    const on = !!st.focus && st.starNames && skyEls.length && !st.fly; skyLayer.hidden = !on; if (!on) return;
+    for (const s of skyEls) {
+      skyW.copy(s.dir).transformDirection(eqj.matrixWorld).multiplyScalar(cam.far * 0.4).add(cam.position); ndc.copy(skyW).project(cam);
+      let vis = ndc.z < 1 && Math.abs(ndc.x) < 0.98 && Math.abs(ndc.y) < 0.98;
+      if (vis && st.focus && B[st.focus] && st.focus !== 'system') { // not on top of the body being explored
+        const c = toWorld(B[st.focus].pos, tmp3).project(cam); const rx = B[st.focus].px / rect.width * 2.2; if (Math.hypot(ndc.x - c.x, (ndc.y - c.y) * rect.height / rect.width) < rx) vis = false;
+      }
+      if (vis) { const x = rect.left - host0.left + (ndc.x + 1) / 2 * rect.width; const y = rect.top - host0.top + (1 - ndc.y) / 2 * rect.height; s.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; }
+      if (s.el.hidden === vis) s.el.hidden = !vis;
+    }
+  }
+  function hideLabels() { skyLayer.hidden = true; for (const id of ORDER) if (!L[id].hidden) L[id].hidden = true; for (const el of [...Object.values(PL), ...Object.values(CL)]) el.hidden = true; siteLayer.hidden = true; }
 
   // ---------------------------------------------------------------- landing sites: pins on the Moon and Mars
   // Each pin sits on the body's own surface (its latitude and longitude turned by the body's spin), so it rides
@@ -984,11 +1119,12 @@ export function installCosmos({ globe, now, earthMaterial, eclipse, watchEclipse
     barEl.hidden = !st.focus;
     if (!st.focus) return;
     const nm = st.focus === 'system' ? 'the solar system' : BODY[st.focus].name;
-    barEl.innerHTML = `<button class="sb-home" data-space="earth" title="Back to the globe">${ui('back')}Earth</button><div class="sb-list"><button data-space="system" aria-pressed="${st.focus === 'system'}" title="The whole solar system"><i style="--c:#ffd27a;box-shadow:0 0 0 2px rgba(255,210,122,.35)"></i>Solar system</button>${BAR.filter((id) => id !== 'earth').map((id) => `<button data-space="${id}" aria-pressed="${st.focus === id || hostOf(st.focus) === id}" title="${esc(BODY[id].name)}"><i style="--c:${BODY[id].dot}"></i>${esc(BODY[id].name)}</button>`).join('')}</div><button class="sb-orbits" aria-pressed="${st.orbits}" title="Show the orbits">Orbits</button>${LANDINGS[st.focus] ? `<button class="sb-sites" aria-pressed="${st.sites}" title="Show where spacecraft landed">Landings</button>` : ''}<button class="sb-info" data-space-card="1" title="About ${esc(nm)}" aria-label="About ${esc(nm)}">ⓘ</button>`;
+    barEl.innerHTML = `<button class="sb-home" data-space="earth" title="Back to the globe">${ui('back')}Earth</button><div class="sb-list"><button data-space="system" aria-pressed="${st.focus === 'system'}" title="The whole solar system"><i style="--c:#ffd27a;box-shadow:0 0 0 2px rgba(255,210,122,.35)"></i>Solar system</button>${BAR.filter((id) => id !== 'earth').map((id) => `<button data-space="${id}" aria-pressed="${st.focus === id || hostOf(st.focus) === id}" title="${esc(BODY[id].name)}"><i style="--c:${BODY[id].dot}"></i>${esc(BODY[id].name)}</button>`).join('')}</div><button class="sb-orbits" aria-pressed="${st.orbits}" title="Show the orbits">Orbits</button><button class="sb-stars" aria-pressed="${st.starNames}" title="Name the brightest stars and draw the constellations">Stars</button>${LANDINGS[st.focus] ? `<button class="sb-sites" aria-pressed="${st.sites}" title="Show where spacecraft landed">Landings</button>` : ''}<button class="sb-info" data-space-card="1" title="About ${esc(nm)}" aria-label="About ${esc(nm)}">ⓘ</button>`;
   }
   barEl.addEventListener('click', (e) => {
     if (e.target.closest('.sb-orbits')) { st.orbits = !st.orbits; if (st.orbits && !orbitsBuilt && st.t) buildOrbits(st.t); bar(); wake?.(); }
     if (e.target.closest('.sb-sites')) { st.sites = !st.sites; bar(); wake?.(); }
+    if (e.target.closest('.sb-stars')) { st.starNames = !st.starNames; conLines.visible = !!st.focus && st.starNames && conInfo.ready; if (!st.starNames) skyLayer.hidden = true; bar(); wake?.(); }
   });
   function live(id) {
     const b = B[id]; const t = st.t ?? A.MakeTime(now());
@@ -1222,6 +1358,7 @@ export function installCosmos({ globe, now, earthMaterial, eclipse, watchEclipse
     debug: () => ({ cam, B, st, F, scene, CS, AS, VS }),
     /** v2.20 the close-up patch of sharper map tiles, if one is showing: level, tiles asked for, tiles drawn. */
     patch: () => ({ id: patch.id, z: patch.z, tiles: patch.tiles, loaded: patch.loaded }),
+    get starField() { return { count: starInfo.count, named: starInfo.names.length, visible: starPts.visible, constellations: conInfo.list.length, lines: conLines.visible, labels: skyLayer.hidden ? [] : skyEls.filter((s) => !s.el.hidden).map((s) => s.el.textContent) }; },
     get stars() { return { set visible(v) { st.dark = !!v; st.sky = !!v; }, get visible() { return st.sky; } }; },
   };
 }

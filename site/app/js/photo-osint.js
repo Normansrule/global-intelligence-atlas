@@ -62,7 +62,7 @@ function tiff(v, t) {
 
 export function openPhotoTool(x) {
   x.openNotes('Photo location', `<p>Many cameras and phones store where and when a photo was taken inside the file. Open a JPEG photo to read it. The photo stays on this computer.</p>
-    <label class="intel-drop" id="exif-drop"><input type="file" id="exif-file" accept="image/jpeg,.jpg,.jpeg" hidden /><b>Choose a photo</b><span>or drop it here (JPEG).</span></label>
+    <label class="intel-drop" id="exif-drop"><input type="file" id="exif-file" accept="image/jpeg,.jpg,.jpeg" class="sr-file" /><b>Choose a photo</b><span>or drop it here (JPEG).</span></label>
     <div id="exif-out"></div>
     <h4>Keep in mind</h4>
     <p class="muted">Most social networks and messaging apps remove this data when a photo is uploaded, so its absence proves nothing. The camera clock may be wrong or in another time zone. Check against the scene itself: signs, shadows, weather, landmarks.</p>
@@ -157,14 +157,15 @@ async function waybackRun(form) {
   const ts = f.get('date') ? String(f.get('date')).replace(/-/g, '') : '';
   out.innerHTML = '<p class="muted">Asking the Wayback Machine…</p>';
   const cal = `https://web.archive.org/web/*/${encodeURIComponent(url)}`;
-  const fmt = (t) => `${t.slice(0, 4)}-${t.slice(4, 6)}-${t.slice(6, 8)} ${t.slice(8, 10)}:${t.slice(10, 12)}`;
+  const dig = (t) => String(t ?? '').replace(/\D/g, '').slice(0, 14); // v2.45 a snapshot time is digits only, whatever the answer says
+  const fmt = (t) => (t = dig(t), `${t.slice(0, 4)}-${t.slice(4, 6)}-${t.slice(6, 8)} ${t.slice(8, 10)}:${t.slice(10, 12)}`);
   try {
     const cdx = async (extra) => { const r = await fetch(`https://web.archive.org/cdx/search/cdx?url=${encodeURIComponent(url)}&output=json&fl=timestamp,statuscode&filter=statuscode:200${extra}`); if (!r.ok) throw new Error(`HTTP ${r.status}`); return (await r.json()).slice(1); };
     const [first, latest] = await Promise.all([cdx('&limit=1'), cdx('&limit=-1')]);
     let near = null;
     if (ts) { const a = await (await fetch(`https://archive.org/wayback/available?url=${encodeURIComponent(url)}&timestamp=${ts}`)).json(); near = a.archived_snapshots?.closest; }
-    const link = (t, label) => `<li>${label}: <a href="https://web.archive.org/web/${t}/${esc(url)}" target="_blank" rel="noopener">${fmt(t)} UTC</a></li>`;
-    out.innerHTML = first.length ? `<ul class="intel-links">${link(first[0][0], 'First copy')}${latest.length ? link(latest[0][0], 'Latest copy') : ''}${near ? `<li>Nearest to your date: <a href="${esc(near.url)}" target="_blank" rel="noopener">${fmt(near.timestamp)} UTC</a></li>` : ''}</ul><div class="row"><a class="btn ghost" href="${cal}" target="_blank" rel="noopener">Every copy</a><a class="btn ghost" href="https://web.archive.org/save/${esc(url)}" target="_blank" rel="noopener">Save it now</a></div>`
+    const link = (t, label) => `<li>${label}: <a href="https://web.archive.org/web/${dig(t)}/${esc(url)}" target="_blank" rel="noopener">${fmt(t)} UTC</a></li>`;
+    out.innerHTML = first.length ? `<ul class="intel-links">${link(first[0][0], 'First copy')}${latest.length ? link(latest[0][0], 'Latest copy') : ''}${near ? `<li>Nearest to your date: <a href="https://web.archive.org/web/${dig(near.timestamp)}/${esc(url)}" target="_blank" rel="noopener">${fmt(near.timestamp)} UTC</a></li>` : ''}</ul><div class="row"><a class="btn ghost" href="${cal}" target="_blank" rel="noopener">Every copy</a><a class="btn ghost" href="https://web.archive.org/save/${esc(url)}" target="_blank" rel="noopener">Save it now</a></div>`
       : `<p class="intel-verdict none">No saved copies of that address.</p><div class="row"><a class="btn ghost" href="https://web.archive.org/save/${esc(url)}" target="_blank" rel="noopener">Save it now</a></div>`;
   } catch (e) { out.innerHTML = `<p class="err">The Wayback Machine did not answer (${esc(e.message)}). <a href="${cal}" target="_blank" rel="noopener">Open it directly</a>.</p>`; }
 }

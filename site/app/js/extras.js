@@ -53,6 +53,8 @@ export function installExtras(x) {
     c('Action', 'Spin the globe on or off', () => $('#spin')?.click(), 'auto-rotate');
     c('Action', 'Camera wall for this view', () => x.openWall(), 'live cameras');
     c('Action', 'What’s new in this version', () => x.whatsNew());
+    c('Action', 'Where was this? Find a place from a photo or a sound', () => x.where?.(), 'or drop a file on the globe, press W');
+    c('Action', 'Keyboard shortcuts', () => x.keys?.open(), 'every key, press ?');
     for (const l of LAYERS) c('Layer', `${state.on.has(l.id) ? 'Hide' : 'Show'} ${l.label}`, () => { x.toggleLayer(l.id, !state.on.has(l.id)); x.renderLayerPanel(); toast(`${state.on.has(l.id) ? 'Showing' : 'Hidden'}: ${l.label}`); }, l.group);
     for (const l of LAYERS) c('Learn', `About ${l.label}`, () => x.showLearn(l.id));
     x.PRESETS.forEach(([n], i) => c('Preset', n, () => x.preset(i)));

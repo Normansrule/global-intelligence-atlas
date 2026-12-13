@@ -13,7 +13,8 @@ jobs:
   e2e:
     runs-on: ubuntu-24.04 # Playwright 1.56 does not support ubuntu-latest (26.04) yet
     # The whole suite took 26 of the old 30 minutes by v2.22; v2.23–v2.25 add about six more (v2.25 raised the limit).
-    timeout-minutes: 50
+    # v2.57: about 50 minutes on a 4-core build machine with software graphics by v2.57, so the limit is raised to 75.
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -32,6 +33,107 @@ jobs:
           node tests/hilltop/test-hillmath.mjs
           AXE_JS=/tmp/axe/node_modules/axe-core/axe.min.js bash tests/e2e/run.sh test_v240.py | tee v240.log
           grep -q "SUMMARY 32 / 32" v240.log
+      - name: v2.62 shadows where the real Sun puts them, and a Sun clock (building and tree shadows drawn once per pixel, golden low Sun, Sun clock moves the time machine, hidden in space)
+        shell: bash
+        run: |
+          bash tests/e2e/run.sh test_v262.py | tee v262.log
+          grep -q "SUMMARY 28 / 28" v262.log
+      - name: v2.61 each view keeps its own overlays, a locator that knows when it cannot help (no detect boxes or HUD in space, rejects pictures and sounds with no place in them, echo and wind reading, sky dome at sea)
+        shell: bash
+        run: |
+          bash tests/e2e/run.sh test_v261.py | tee v261.log
+          grep -q "SUMMARY 23 / 23" v261.log
+      - name: v2.60 Where was this? from anywhere, ships under way, real building colours (home page drop zone, drop, paste and W on the globe, look-for-clues AI step, Kelvin wake, OpenStreetMap colours)
+        shell: bash
+        run: |
+          bash tests/e2e/run.sh test_v260.py | tee v260.log
+          grep -q "SUMMARY 34 / 34" v260.log
+      - name: v2.59 planes in flight, where-am-I trail and balconies (In flight view, lights and contrails, O steps out, no shader errors)
+        shell: bash
+        run: |
+          bash tests/e2e/run.sh test_v259.py | tee v259.log
+          grep -q "SUMMARY 25 / 25" v259.log
+      - name: v2.58 navigation and detail (keyboard shortcuts sheet, Back through cards, ship hulls and names, roof shapes, no shader errors)
+        shell: bash
+        run: |
+          bash tests/e2e/run.sh test_v258.py | tee v258.log
+          grep -q "SUMMARY 27 / 27" v258.log
+      - name: v2.57 polish (each type's own landing gear, ATR 72 in 3D, links in an open atlas, no inline handlers, singular counts)
+        shell: bash
+        run: |
+          bash tests/e2e/run.sh test_v257.py | tee v257.log
+          grep -q "SUMMARY 17 / 17" v257.log
+      - name: v2.56 the outbreak simulator (SEIR model on the travel network, on the globe, response levers, What's new)
+        shell: bash
+        run: |
+          node tools/build-outbreak-net.mjs --check
+          node tests/outbreak/test-outbreakmath.mjs | tee v256u.log
+          grep -q "SUMMARY 11 / 11" v256u.log
+          bash tests/e2e/run.sh test_v256.py | tee v256.log
+          grep -q "SUMMARY 20 / 20" v256.log
+      - name: v2.55 flight status (timetable, delay, gates, timeline, next flight, connections, on-time record)
+        shell: bash
+        run: |
+          node tests/flightstatus/test-flightstatusmath.mjs | tee v255u.log
+          grep -q "SUMMARY 10 / 10" v255u.log
+          bash tests/e2e/run.sh test_v255.py | tee v255.log
+          grep -q "SUMMARY 26 / 26" v255.log
+      - name: v2.51 the impact simulator (nuclear blast and asteroid impact physics, on the globe, What's new)
+        shell: bash
+        run: |
+          node tests/impact/test-impactmath.mjs | tee v251u.log
+          grep -q "SUMMARY 9 / 9" v251u.log
+          bash tests/e2e/run.sh test_v251.py | tee v251.log
+          grep -q "SUMMARY 16 / 16" v251.log
+      - name: v2.50 real 3D aircraft (model per type, relatives to length, gear, under the page's own security policy)
+        shell: bash
+        run: |
+          bash tests/e2e/run.sh test_v250.py | tee v250.log
+          grep -q "SUMMARY 17 / 17" v250.log
+      - name: v2.49 planets, ships and planes that look more real (ring shadow, limb darkening, ship shadows, simpler windows)
+        shell: bash
+        run: |
+          bash tests/e2e/run.sh test_v249.py | tee v249.log
+          grep -q "SUMMARY 11 / 11" v249.log
+      - name: v2.54 "Where was this?" real AI, examples, and every upload checked and rebuilt (stand-in models)
+        shell: bash
+        run: |
+          node tests/wherewas/test-upload-guard.mjs | tee v254u.log
+          grep -q "31/31 passed" v254u.log
+          AXE_JS=/tmp/axe/node_modules/axe-core/axe.min.js bash tests/e2e/run.sh test_v254.py | tee v254.log
+          grep -q "SUMMARY 29 / 29" v254.log
+      - name: v2.53 city view (lean in, tilt-shift lens, live camera screens, photoreal 3D Tiles on a stand-in tileset)
+        shell: bash
+        run: |
+          bash tests/e2e/run.sh test_v253.py | tee v253.log
+          grep -q "SUMMARY 34 / 34" v253.log
+      - name: v2.52 photoreal Earth (physical air, live clouds) and Future view
+        shell: bash
+        run: |
+          bash tests/e2e/run.sh test_v252.py | tee v252.log
+          grep -q "SUMMARY 22 / 22" v252.log
+      - name: v2.48 aircraft that look like real ones (aerofoils, engines, fairings, airline name, sunlit apron)
+        shell: bash
+        run: |
+          bash tests/e2e/run.sh test_v248.py | tee v248.log
+          grep -q "SUMMARY 10 / 10" v248.log
+      - name: v2.47 lifelike sky (real stars, constellations), planes, ships and cities
+        shell: bash
+        run: |
+          bash tests/e2e/run.sh test_v247.py | tee v247.log
+          grep -q "SUMMARY 19 / 19" v247.log
+      - name: v2.46 "Where was this?" (clues from a photo or a sound, the app's on-device AI with a stand-in model)
+        shell: bash
+        run: |
+          node tests/wherewas/test-wheremath.mjs | tee v246u.log
+          grep -q "SUMMARY 12 / 12" v246u.log
+          AXE_JS=/tmp/axe/node_modules/axe-core/axe.min.js bash tests/e2e/run.sh test_v246.py | tee v246.log
+          grep -q "SUMMARY 18 / 18" v246.log
+      - name: v2.45 lifelike sea, planets in relief, space view free of Earth widgets, https-only photo links
+        shell: bash
+        run: |
+          AXE_JS=/tmp/axe/node_modules/axe-core/axe.min.js bash tests/e2e/run.sh test_v245.py | tee v245.log
+          grep -q "SUMMARY 18 / 18" v245.log
       - name: v2.44 shipwrecks with photos of the ships, and the Analyst's oldest, newest, deadliest and follow-ups
         shell: bash
         run: |

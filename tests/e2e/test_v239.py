@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.44');localStorage.setItem('gia-theme','dark')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.62');localStorage.setItem('gia-theme','dark')}catch(e){}"
 now=int(time.time()*1000); MIN=60000
 # A fire in northern California that runs east about 1 km every 12-hour pass for three days (six passes).
 LAT, LNG = 39.70, -121.60; KLNG = 111.32*math.cos(math.radians(LAT))
@@ -36,7 +36,7 @@ with sync_playwright() as p:
     pg.route('**/*', local); pg.add_init_script(INIT)
     pg.goto('http://localhost:8765/app/#@39.7,-121.5,0.08&l=borders,fires', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.state && gia.state.data.fires", timeout=60000); pg.wait_for_timeout(1500)
-    check('version 2.44', pg.evaluate("() => gia.VERSION")=='2.44')
+    check('version 2.62', pg.evaluate("() => gia.VERSION")=='2.62')
     c=pg.evaluate("() => gia.state.chan.fires?.particles?.map((p) => [p.color, p.pts.length])")
     check('hot spots are coloured by age by default (newest pale yellow)', c and c[0][0].lower()=='#fff2a8' and sum(n for _,n in c)==len(LIVE)+1, c)
     peak=max(LIVE, key=lambda r: r[2])
@@ -53,8 +53,9 @@ with sync_playwright() as p:
     pg.evaluate("() => { const s = document.querySelector('#wf-t'); s.value = '0'; s.dispatchEvent(new Event('input', { bubbles: true })); }"); pg.wait_for_timeout(400)
     sq0=pg.evaluate("() => document.querySelectorAll('#wf-map svg rect[x]').length"); g0=pg.evaluate("() => (gia.state.chan.fires.points || []).length")
     check('scrubbing to the first pass shows only that pass, on the map and on the globe', sq0==24 and g0 < g, (sq0, g0))
-    pg.click('[data-wf-play]'); pg.wait_for_timeout(1600)
-    check('Play runs the passes in order', 'pass 3 of 6' in pg.evaluate("() => document.querySelector('#wf-when').textContent") or 'pass 2 of 6' in pg.evaluate("() => document.querySelector('#wf-when').textContent"), pg.evaluate("() => document.querySelector('#wf-when').textContent"))
+    pg.click('[data-wf-play]')
+    seen=pg.evaluate("() => new Promise((ok) => { const s = []; const t0 = Date.now(); const id = setInterval(() => { const m = /pass (\\d) of 6/.exec(document.querySelector('#wf-when')?.textContent ?? ''); if (m && s[s.length - 1] !== +m[1]) s.push(+m[1]); if (s.length >= 3 || Date.now() - t0 > 6000) { clearInterval(id); ok(s); } }, 50); })")
+    check('Play runs the passes in order', len(seen) >= 3 and all(b > a for a, b in zip(seen, seen[1:])), seen)
     pg.wait_for_timeout(3500)
     check('… and stops at the latest', 'pass 6 of 6' in pg.evaluate("() => document.querySelector('#wf-when').textContent"))
     pg.screenshot(path=os.path.join(SHOTS, 'v239-fire.png'))

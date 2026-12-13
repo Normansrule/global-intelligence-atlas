@@ -62,7 +62,7 @@ export function installShell(x) {
   function tools() {
     const g = (n, c) => glyphSvg(n, c, 22);
     show('tools', 'Tools', `
-      <p class="muted">Each tool works on whatever you are looking at. Keyboard shortcuts are in brackets.</p>
+      <p class="muted">Each tool works on whatever you are looking at. Keyboard shortcuts are in brackets. <button class="btn ghost" data-keys-open="1">All keys (?)</button></p>
       <h4>Measure and analyse</h4>
       <div class="toolgrid">
         <button class="tool" data-mode="measure">${g('pin', '#e3b55b')}<b>Measure</b><small>Great-circle distance, bearing and light-speed delay.</small></button>
@@ -81,6 +81,12 @@ export function installShell(x) {
         <button class="tool" data-gev-analyst="1">${g('ask', '#5fe3ff')}<b>Analyst [A]</b><small>Ask what is on the globe; get a ranked list.</small></button>
         <button class="tool" data-gev-dir="1">${g('film', '#ffcf6b')}<b>Scene director</b><small>Shots, smooth camera tours, clips.</small></button>
         <button class="tool" data-gev="radio">${g('radio', '#ffcf6b')}<b>World radio</b><small>Listen to stations around the world.</small></button>
+      </div>
+      <h4>Simulate</h4>
+      <div class="toolgrid">
+        <button class="tool" data-impact-open="nuke">${g('nuclear', '#ff7a3d')}<b>Nuclear blast</b><small>Pick a weapon, click a place: fireball, blast rings, cloud, fallout.</small></button>
+        <button class="tool" data-impact-open="rock">${g('rocket', '#ffcf6b')}<b>Asteroid impact</b><small>Size, speed and angle: airburst or crater, quake, ocean waves.</small></button>
+        <button class="tool" data-outbreak-open="1">${g('microbe', '#e85d75')}<b>Outbreak spread</b><small>A fictional germ on real flights; try testing, travel limits, masks, vaccines.</small></button>
       </div>
       <h4>Monitor</h4>
       <div class="toolgrid">

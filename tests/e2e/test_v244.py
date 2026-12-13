@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.44');localStorage.setItem('gia-theme','%s')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.62');localStorage.setItem('gia-theme','%s')}catch(e){}"
 AXE_PATHS=[os.environ.get('AXE_JS', ''), '/tmp/axe/node_modules/axe-core/axe.min.js', '/tmp/claude-0/axe/node_modules/axe-core/axe.min.js']
 AXE_SHA='b511cd9dec01c76f4b2ad1723b66b6db37d4c2eb4ed199076e1829d9ee7b75e3'
 AXE=next((open(p).read() for p in AXE_PATHS if p and os.path.exists(p)), None)
@@ -28,7 +28,7 @@ with sync_playwright() as p:
         pg.evaluate("() => gia.toggleLayer('shipwrecks', true)")
         pg.wait_for_function("() => (gia.state.data.shipwrecks?.length ?? 0) > 0 && gia.state.chan?.shipwrecks", timeout=30000); pg.wait_for_timeout(800)
         if theme == 'dark':
-            check('version 2.44', pg.evaluate("() => gia.VERSION")=='2.44')
+            check('version 2.62', pg.evaluate("() => gia.VERSION")=='2.62')
             ds=pg.evaluate("() => gia.state.data.shipwrecks.map((d) => [d.name, d.year, d.deaths])")
             check('Shipwrecks load from Wikidata, one per wreck, the most lives lost first', [d[0] for d in ds] == ['Titanic', 'Lusitania', 'Mary Rose', 'SS Edmund Fitzgerald', 'Kyrenia ship'] and ds[0][2] == 1517 and ds[2][1] == 1545 and ds[4][1] == -300, ds)
             pts=pg.evaluate("() => gia.state.chan.shipwrecks.points.map((x) => x.label)")
@@ -50,7 +50,7 @@ with sync_playwright() as p:
             t=pg.evaluate("() => document.querySelector('.an-answer')?.textContent ?? ''")
             rows=pg.evaluate("() => [...document.querySelectorAll('.an-list li small')].map((x) => x.textContent)")
             check('deadliest: lives lost, ranked', 'The deadliest is Titanic, 1,517 lives lost.' in t and rows[0].startswith('1,517 lives lost') and len(rows) == 4, (t, rows))
-            pg.evaluate("() => gia.globe.pointOfView({ lat: 50.5, lng: -3, altitude: 0.3 }, 0)"); pg.wait_for_timeout(500)
+            pg.evaluate("() => gia.globe.pointOfView({ lat: 50.5, lng: -3, altitude: 0.3 }, 0)"); pg.wait_for_function("() => Math.abs(gia.state.pov.lat - 50.5) < 0.5 && Math.abs(gia.state.pov.lng + 3) < 0.5", timeout=15000); pg.wait_for_timeout(300)
             pg.fill('#an-q', 'Which of those is closest?'); pg.keyboard.press('Enter'); pg.wait_for_timeout(400)
             t=pg.evaluate("() => document.querySelector('.an-answer')?.textContent ?? ''")
             check('"which of those is closest?" asks again of the last answer', t.startswith('4 shipwrecks in the last answer. The nearest is Mary Rose'), t)

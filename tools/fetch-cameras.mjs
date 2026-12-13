@@ -236,6 +236,24 @@ async function spain() {
   }).filter(Boolean);
 }
 
+// v2.53: OpenTrafficCamMap (Aidan Welch and contributors, MIT): a crowdsourced list of about 7,000 US traffic cameras,
+// many with live video. Only HTTPS snapshot images and HTTPS HLS (.m3u8) streams are kept, and any camera within about
+// 60 m of one already collected straight from an agency is skipped, so each camera appears once.
+async function openTrafficCamMap(already) {
+  const j = await get('https://raw.githubusercontent.com/AidanWelch/OpenTrafficCamMap/master/cameras/USA.json');
+  const seen = new Set(already.map((c) => `${Math.round(c[2] * 1800)}:${Math.round(c[3] * 1400)}`));
+  const out = []; const id = (u) => { let h = 2166136261; for (let i = 0; i < u.length; i++) h = Math.imul(h ^ u.charCodeAt(i), 16777619); return (h >>> 0).toString(36); }; // stable from the address
+  for (const [state, counties] of Object.entries(j ?? {})) for (const [county, list] of Object.entries(counties ?? {})) for (const c of list ?? []) {
+    const lat = Number(c.latitude); const lng = Number(c.longitude); const url = String(c.url ?? '');
+    if (!ok(lat, lng) || !/^https:\/\//.test(url) || c.markedForReview) continue;
+    const video = c.format === 'M3U8' && /\.m3u8(\?|$)/.test(url); const image = c.format === 'IMAGE_STREAM';
+    if (!video && !image) continue;
+    const k = `${Math.round(lat * 1800)}:${Math.round(lng * 1400)}`; if (seen.has(k)) continue; seen.add(k);
+    out.push([`otc-${id(url)}`, String(c.description ?? 'Traffic camera').trim().slice(0, 120), round(lat), round(lng), image ? url : '', video ? url : '', 0,
+      [c.direction ? `facing ${c.direction}` : '', county !== 'other' ? county : '', state].filter(Boolean).join(' · ')]);
+  }
+  return out;
+}
 const SOURCES = [
   { name: 'Caltrans (California DOT)', run: caltrans },
   { name: 'NYC DOT', run: nyc },
@@ -256,6 +274,8 @@ const SOURCES = [
   { name: 'DGT (Spain)', run: spain },
   // v2.11: everything else from tools/cameras/ (keys on511 and ab511 are used above)
   ...MODULE_SOURCES.filter((m) => !['on511', 'ab511', 'butleroh'].includes(m.key)).map((m) => ({ name: m.name, key: m.key, run: m.run })),
+  // v2.53: last, so it can skip the cameras the agencies above already gave
+  { name: 'OpenTrafficCamMap (crowdsourced, United States)', key: 'otcm', run: () => openTrafficCamMap(cams) },
 ];
 const prev = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : null;
 // Each source's outcome is stored with the list, so the app's Data health panel can show which ones work.

@@ -189,6 +189,12 @@ def handler(route):
         return route.fulfill(status=200, body=buildings_json(float(m.group(1)), float(m.group(2))), headers={'Content-Type':'application/json','Access-Control-Allow-Origin':'*'})
     if u.startswith('http://localhost') and '/app/data/weather.json' in u and not os.environ.get('MOCK_NO_WEATHER'): return route.fulfill(status=200, body=WEATHER, headers={'Content-Type':'application/json'})
     if u.startswith('http://localhost'): return route.continue_()
+    if 'server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' in u and os.environ.get('MOCK_PHOTO') == '1': return route.fulfill(status=200, body=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'clouds-test.jpg'),'rb').read(), headers={'Content-Type':'image/jpeg','Access-Control-Allow-Origin':'*'})  # v2.53 a made-up aerial photo (noise)
+    if u.startswith('https://tiles.test.invalid/'):  # v2.53 a made-up 3D Tiles city (make_test_tiles.py), standing in for Google's
+        f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'tiles',u.split('/')[-1].split('?')[0])
+        if not os.path.exists(f): return route.fulfill(status=404, body='', headers={'Access-Control-Allow-Origin':'*'})
+        return route.fulfill(status=200, body=open(f,'rb').read(), headers={'Content-Type':'model/gltf-binary' if f.endswith('.glb') else 'application/json','Access-Control-Allow-Origin':'*'})
+    if 'clouds.matteason.co.uk/images/' in u: return route.fulfill(status=200, body=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'clouds-test.jpg'),'rb').read(), headers={'Content-Type':'image/jpeg','Access-Control-Allow-Origin':'*'})  # v2.52 a made-up cloud map (noise), not real clouds
     gv=gevmock.route(u)  # v2.41 radio, routes, transit, bikes, photos (gevmock.py)
     if gv: return route.fulfill(status=gv[0], body=gv[1], headers={'Content-Type':gv[2],'Access-Control-Allow-Origin':'*'})
     w=watchmock.route(u)  # v2.25 live watch layers: sample answers in each service's own format (watchmock.py)

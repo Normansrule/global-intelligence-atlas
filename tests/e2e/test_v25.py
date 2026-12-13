@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright
 # v2.5: the layer registry (manifests), editions and plug-in layers.
 res=[]
 def check(name, ok, info=''): res.append((name, bool(ok))); print(('PASS ' if ok else 'FAIL ')+name, info)
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.44')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.62')}catch(e){}"
 BROKEN="export default { id: 'Bad Id', group: 'nowhere', label: '', swatch: 'red', sources: ['nope'] };"
 def page(b, url, wait=11000):
     pg=b.new_page(viewport={'width':1440,'height':900}); errs=[]
@@ -14,7 +14,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(args=ARGS)
     # full edition: every layer has a valid manifest
     pg, errs = page(b, 'http://localhost:8765/app/#@20,0,2.4&l=borders,sun')
-    check('version 2.44', pg.evaluate("() => gia.VERSION")=='2.44')
+    check('version 2.62', pg.evaluate("() => gia.VERSION")=='2.62')
     m=pg.evaluate("() => gia.layerManifest()")
     ids=[l['id'] for l in m['layers']]
     check('manifest lists every layer once', len(ids)==len(set(ids)) and len(ids) >= 40 and m['edition']=='full', len(ids))
@@ -27,7 +27,7 @@ with sync_playwright() as p:
       return Object.values(layerById).map(l => [l.id, r.validateLayer(l, { groups: [{id:l.group}], taken: new Set() }).filter(x => !x.startsWith('id must'))]).filter(([, p]) => p.length) }""")
     check('every built-in layer passes validateLayer', not v, v[:5])
     check('editions: classroom leaves out cameras and crime', 'classroom' not in [e for l in m['layers'] if l['id']=='cameras' for e in l['editions']] and 'classroom' in [e for l in m['layers'] if l['id']=='quakes' for e in l['editions']])
-    pg.evaluate("() => document.activeElement?.blur()"); pg.keyboard.press('Shift+Slash'); pg.wait_for_timeout(1200)
+    pg.evaluate("() => document.activeElement?.blur()"); pg.keyboard.press('Shift+Slash'); pg.click('[data-keys-about]'); pg.wait_for_timeout(1200)  # v2.58: ? opens the shortcuts sheet; About is a button on it
     pg.click('[data-manifest]'); pg.wait_for_timeout(1200)
     t=pg.evaluate("() => ({ rows: document.querySelectorAll('.manifest tbody tr').length, dl: !!document.querySelector('a[download$=\".json\"]') })")
     check('About → Layer manifest shows a table and a download', t['rows'] >= 40 and t['dl'], t)

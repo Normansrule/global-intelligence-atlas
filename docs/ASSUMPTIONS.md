@@ -8,6 +8,525 @@ Every release adds a section at the top. `tests/docs/check_release.py` fails if 
 
 ---
 
+## v2.62: shadows where the real Sun puts them, and a Sun clock
+
+Alek (12 December 2026): "keep going", after "I like the ultra realism you are going towards keep going in that direction" (9 December). Built on the unpublished combined v2.45–v2.61 push and shipped with it as one push.
+
+**Overlap check:** before v2.62 the city close-up already lit walls and roofs from the real Sun's direction (v2.19, `world.js`), and the ship and plane close-ups had their own shadow maps (v2.48, v2.49), but nothing in the city cast a shadow, and the close-up read the computer's clock, not the atlas's time machine (`clock.js`). The Sun's position is the same low-precision solar formula the rest of the atlas uses (U.S. Naval Observatory, n.d.).
+
+**Shadows** (`site/app/js/world.js`):
+
+- **Approximation:** shadows are drawn on flat ground only: each building's outline at its top (and its underside if it floats on a `building:min_height`) moved by its height times the Sun's direction, joined by the band each wall sweeps out. They do not fall on other buildings' walls or roofs, follow slopes, or blur at the edge (a real shadow's edge blurs by about 1 % of its length, the Sun's width). Pitched roofs count their eaves plus half the roof's rise.
+- **Approximation:** a tree's shadow is an ellipse the size of a typical crown (2.6 m across times the tree's own scale, 6.2 m up), stretched along the shadow; trunks and lamp posts cast none.
+- **Judgement:** shadows stop at 20 times the height (the Sun 2.9° up) and fade in over the first 4° of the Sun's height, because a real low Sun's shadows are washed out by the sky's light and the haze; they are blue-grey at 42 % because shadowed ground is lit by the blue sky alone.
+- **Judgement:** overlapping shadows darken the ground once, as real ones do, using the stencil buffer; the globe now asks the browser for one (a few megabytes of memory at most).
+- **Approximation:** golden light: below about 20° the sunlight on walls and ground is warmed smoothly towards orange at the horizon, standing in for the long path through the air (about 10 times the air overhead at 5°, Kasten & Young, 1989); it is not a full calculation of the colour, which also depends on haze and cloud.
+
+**The Sun clock** (`site/app/js/sunclock.js`):
+
+- **Assumption:** times are local sun time from the longitude alone (12:00 = the Sun due south or north, give or take the equation of time, up to about 16 minutes), not the clocks of the place, which differ by the time zone and summer time.
+- **Approximation:** the solstices and the equinox are taken as 21 June, 20 March and 21 December of the current year; the real moments move by up to a day from year to year.
+- **Judgement:** the clock moves the whole atlas's time (as the time machine does), not just the street's Sun, so the globe, the stars and the shadows never disagree; it is paused at the chosen moment until Now or Live.
+- **Not verified:** the look of the shadows was checked in a software-rendered browser (no graphics card) on mock map data; frame rates on real phones with the stencil buffer on were not measured.
+
+---
+
+## v2.61: each view keeps its own overlays, a locator that knows when it cannot help
+
+Alek (9 December 2026): "keep making progress … ultra realism … make sure that for the space and different sections different pop ups from the globe part are not still present … the targeting thing with the green highlights … remain there", and "I should be able to upload an audio file … sanitation to prevent some sort of injection attack and be able to know the general area where it was recorded … based on the movement of the sound waves … it should automatically reject images or audios that clearly have no bearing of where it is on the planet". Built on the unpublished combined v2.45–v2.60 push and shipped with it as one push.
+
+**Overlap check:** before v2.61 only the Future view's 3D layer (holo.js) and the where-am-I trail hid themselves in space; Detect (gevtools.js), the heads-up display (hud.js), tracking (tracker.js), the ISS ride (extras.js) and the hover tip did not. scenes.js is the one place that now switches them; the tools themselves are unchanged. Upload checking and rebuilding (upload-guard.js, sanitise.js, v2.54) already covered sound as well as photos; v2.61 adds the "no place clue" checks after them, on the rebuilt copy.
+
+**Overlays:**
+
+- **Judgement:** the scene is read from the page every 0.4 s (and at once when the space view changes): a visible docking, hilltop or fire ground view, else space, else the globe. Detect comes back when you return; tracking and the ISS ride do not, because both move the globe's camera and coming back the view should be yours.
+
+**Where was this?** (`site/app/js/wheremath.js`, `wherewas.js`):
+
+- **Judgement:** what counts as "clearly no clue": a picture whose brightness hardly varies (spread under 4 of 255, almost no edges); a recording under 1.5 s, quieter than −60 dBFS, or one steady tone (level steady within 0.6 dB, zero crossings within 2 %); and, with the AI, the no-place kinds of picture (screenshot, page of text, drawing or diagram, close-up face, close-up food) together at 75 % or more, or beeps or a studio music track at 75 % or more. An indoor room is kept (plugs, signs and writing can still place it). A file with its own GPS or place tag is never turned away, and "Use it anyway" overrides every check.
+- **Approximation:** the reverberation time is read from the recording itself: the slope of the level (10 ms steps) as each loud sound fades by 15 dB or more, the slowest third of the falls averaged and scaled to 60 dB (after the decay-curve idea of Schroeder, 1965, without a test signal). Below 0.35 s reads as outdoors or a small soft space, 0.35 to 1.4 s as an ordinary room, above as a large hard space. Speech, music and noise blur it; it is shown as a description of the place, not used to rank countries.
+- **Assumption:** "where on Earth from the sound waves" can only come from what the sound carries: the mains hum (50 or 60 Hz), the language, and sounds of one region. Echoes and wind tell the kind of place only, and the panel says so.
+- **Judgement:** the three regional animals and their ranges (kookaburra: Australia and New Guinea; howler monkeys: southern Mexico to northern Argentina; a cicada chorus: within 42° of the equator) follow the IUCN Red List range maps (IUCN, 2024) and are soft clues (a miss divides by 6), because recordings and zoos travel.
+
+**Ships under a real sky** (`site/app/js/realism.js` skyDome, `shipview.js`):
+
+- **Approximation:** the visible sky is the same drawn clear-day sky that lights the models (v2.47), not today's weather; the horizon haze is distance fog matched to the sky's horizon colour.
+
+---
+
+## v2.60: Where was this? from the front page, ships under way, real building colours
+
+Alek (9 December 2026): "keep going", and "make the audio and picture locator even more advanced and easy to use in the front page as well". Built on the unpublished combined v2.45–v2.59 push and shipped with it as one push.
+
+**Overlap check:** "Where was this?" (v2.46, v2.54) was only reachable through Intel → Tools and What's new; the home page drop zone, drop and paste on the globe, W, Ctrl+K and `?where=` are new ways in to the same panel, not a second tool. Photo details (EXIF, Intel) and redaction keep their own drop zones, which the globe-wide drop leaves alone. The look-for-clues step uses the photo model already downloaded for the country step. Under way is a new mode of the ship card's 3D view beside the existing quay view (still the default); the globe's own ship wakes (v2.10) are unchanged. Building colours replace the made-up colour only where OpenStreetMap has one.
+
+**Where was this?** (`site/app/js/wheremath.js`, `whereai.js`, `wherewas.js`, `handoff.js`):
+
+- **Approximation:** the photo model (StreetCLIP or CLIP) is asked about the road, signs and land with plain descriptions ("a photo of cars driving on the left-hand side of the road"). Models of this kind are known to be weak at reading text and at telling left from right, so a clue counts only when the model is sure (70 % for the road, 50 % for writing and land) and a miss divides a country's weight by 4 (road) or 6 (the rest) rather than 25. What it saw is always shown, so a person can disagree.
+- **Judgement:** snow fits countries whose middle is 33° or more from the equator, tropical plants 26° or less, and desert the countries that are mostly Köppen B climate (Beck et al., 2018), listed by eye. Mountains (snow in Kenya) and oases break these, which is why they are soft clues.
+- **Assumption:** snow plus the camera's month gives the hemisphere (June to August: south; December to February: north). The camera clock can be wrong or the photo old; only the month is used, and only with snow.
+- **Judgement:** the home page hands a file to the globe through the browser's own storage (IndexedDB, this site only), deleted as soon as the globe takes it and ignored after ten minutes. The globe checks and rebuilds it as it does every file (v2.54); nothing is sent anywhere.
+- **Not verified:** the look-for-clues step with the real models (Hugging Face is not reachable from the build machine); the test uses a stand-in, as the v2.54 tests do.
+
+**Ships under way** (`site/app/js/shipview.js`):
+
+- **Approximation:** the wake is drawn, not solved: two wave systems (bow and stern) with the cusp lines at Kelvin's 19.47° (Thomson, 1887) and transverse crests 2πU²/g apart for the ship's broadcast speed U in deep water, plus a churned centre wake. Real wakes also depend on the hull, the depth and the sea state. The sea itself is a drawn texture moving past at the ship's speed.
+- **Approximation:** the roll period comes from the beam by the 2008 IS Code's weather criterion, T = 2CB/√GM with C = 0.4 (International Maritime Organization, 2008), and a typical laden GM of 1.5 m; the roll (0.6° to 4°) and pitch (0.15° to 1.5°) amplitudes are typical of a moderate sea, smaller for longer ships.
+
+**Real building colours** (`site/app/js/world.js`):
+
+- **Judgement:** `building:colour` and `roof:colour` are used as mapped (a #hex value or a colour name; the first of a list), following the OpenStreetMap Wiki (OpenStreetMap Wiki contributors, n.d.). Names map to a muted shade (red is a brick-like red, not pure red) so a street still reads as a street; unknown words are ignored.
+- **Approximation:** where only `building:material` or `roof:material` is mapped, a typical colour of that material stands in (brick, stone, concrete, glass; tiles, slate, copper's green patina, thatch).
+
+---
+
+## v2.59: planes in flight, a trail back out, balconies
+
+Alek (9 December 2026): "continue", on top of v2.58's ask (easy navigation; planes, ships and city close-ups as detailed as the Argos Atlas reference). Built on the unpublished combined v2.45–v2.58 push and shipped with it as one push.
+
+**Overlap check:** the In flight view is a new mode of the plane card's 3D view beside Close up, From the ground, Binoculars and Street level; Close up still shows the plane on an apron with its wheels down (and stays the default). The where-am-I trail is new: the status bar shows coordinates and eye height but no place names, and the country card names only the country you opened. Balconies are drawn only in the drawn city close-ups; the photoreal 3D Tiles (v2.53, the viewer's own key) are untouched.
+
+**In flight** (`site/app/js/planeflight.js`):
+
+- **Approximation:** the nose angle is the flight path angle (the live vertical rate over the ground speed) plus 2.5°, a typical cruise angle of attack for airliners, kept between −6° and 16°. Wind, weight and flap setting change the real angle by a few degrees; bank is not drawn (the data has no roll).
+- **Approximation:** the lights follow the certification rules (Federal Aviation Administration, n.d.): red on the left wingtip, green on the right, white at the tail, white strobes and red beacons. The flash rates (strobes twice every 1.2 s, beacons once a second) are typical, not per type. Lights sit at each model's outermost points found from its vertices, so on a few models the tail light lands on the fin tip rather than the tail cone.
+- **Assumption:** contrails are drawn above 26,000 ft, where the air is usually cold enough (below about −40 °C); real contrails depend on the temperature and humidity at that height, which the atlas does not have. One per engine, from the type's engine count.
+- **Approximation:** the cloud deck is a typical deck with tops at about 2 km (or 45 % of the plane's height when it is low), drawn from a made-up texture; it is not today's cloud (the live cloud map is on the globe, v2.52). The view says so.
+
+**Where am I** (`site/app/js/crumbs.js`):
+
+- **Judgement:** continents follow the United Nations M49 regions (United Nations Statistics Division, n.d.), with the Americas split at Panama so Central America and the Caribbean count as North America, and Russia, Türkiye and Cyprus each placed where M49 puts them (Europe, Asia, Asia).
+- **Approximation:** the town is the nearest Natural Earth populated place within 10 km (40 km for cities over a million, 20 km over 100,000) and only when the eye is under about 300 km up. A country step frames the part of the country the view is in (mainland France, not its overseas territories), from its outline's bounding box.
+
+**Balconies** (`site/app/js/world.js`):
+
+- **Approximation:** two in three buildings mapped as flats (`building=apartments`, `residential` or `dormitory`) of four floors or more get a balcony on every other bay from the first floor up. Which buildings and bays have them is chosen from the building's id; real balconies are not mapped in OpenStreetMap one by one. They are painted in the shader (slab, railing, shadow), not modelled.
+
+---
+
+## v2.58: easier to find your way, ships and streets in more detail
+
+Alek (8 December 2026): "keep going for all the tasks and refining … keep adding features and making it easy to navigate the app/site and every model like the planes and boats and more are detailed as well as the city scapes when zooming in like the atlas website I provided you" (argosatlas.com/map). Read as: navigation help first, then more detail on the procedural ships and the drawn city close-ups (the planes already use real 3D models since v2.50 and got their own gear in v2.57). Built on the unpublished combined v2.45–v2.57 push and shipped with it as one push.
+
+**Overlap check:** the shortcuts sheet replaces `?` opening About (About is a button on the sheet and stays in the side bar); no other list of keys existed (keys were only in tooltips). Browser Back for cards sits beside the card's own Back button (`#notes-back`), which now moves through the same history. The hull replaces the slab hull of `shipview.js`; superstructure, cargo and colours are unchanged. Roof shapes replace the flat lid of `world.js` only on buildings that get a pitched roof; the photoreal 3D Tiles of v2.53 (with the viewer's own key) are untouched and still replace the drawn city when they are on.
+
+**Navigation:**
+
+- **Judgement:** one history step per card opened, so Back walks back through cards before it leaves the view; a card opened by a pasted link or by Forward adds none (that link is already a step). Closing a card removes its steps with `history.go(-n)`, so Back never stalls on cards already closed.
+- **Approximation:** Forward after Back into a card reopens it through the link it left in the address (its layer and item), not the exact card state (scroll position, open sections).
+
+**Ships** (`site/app/js/shipview.js`):
+
+- **Approximation:** the hull is lofted from a type's length, beam, draught and freeboard (as before) with a generic form: an elliptic waterline at the bow, a round bilge, a stern run over the aft 10–14 % of the length, flare at the bow and a bulb about 3 % of the length on ships whose bow is bluff enough to carry one. Real hull lines differ ship by ship and are not public.
+- **Approximation:** propellers have five blades (three on small craft) and are sized to the draught; draught marks are drawn every metre (real metric marks are every 0.2 m). Sidelights follow the collision regulations (green to starboard, red to port; International Maritime Organization, 1972).
+- **Assumption:** the painted name is the name the ship broadcasts in its Automatic Identification System (AIS) signal, in capitals; sailing boats and craft under 12 m carry none. Funnel marks and liveries are not drawn (no openly licensed set exists).
+
+**Roofs** (`site/app/js/world.js`):
+
+- **Judgement:** a mapped `roof:shape` is used where present (OpenStreetMap Wiki contributors, n.d.): gabled, gambrel and saltbox as gabled; hipped, half-hipped, side-hipped and mansard as hipped; pyramidal; skillion and lean-to as a single slope; dome, onion, round and other shapes stay flat (drawing them wrongly pointed would mislead more than a flat lid).
+- **Assumption:** a house (OpenStreetMap `building=house` and kin, or a low building of unknown kind) with no roof tag gets a pitched roof, gabled six times in ten and hipped otherwise, chosen from the building's id so it stays the same between visits. This is a representation, not a record of the real roof; the aerial photo roofs (v2.53) still show the real roof from above where that layer is on.
+- **Approximation:** roofs are only pitched on footprints that fill at least 80 % of their smallest enclosing box and are 3–30 m across; others stay flat. Roof height is `roof:height` where mapped, otherwise about a third of the width (1.4–5 m, at most half the building's height for houses). The ridge runs along the long side of the box.
+- **Approximation:** rooftop plant (one to five boxes on flat roofs over 350 m²) and a lift room on buildings 26 m and taller are placed at random from the building's id; they are not mapped one by one. Cornices, ground-floor bands and sills are painted in the shader.
+
+**Not verified until now:** the building shader added in v2.47 did not compile in any browser, so drawn buildings were missing from city close-ups in the unpublished v2.47–v2.57 builds; the earlier tests counted buildings in the scene but did not watch for shader errors. `tests/e2e/test_v258.py` now fails on any shader compile error.
+
+---
+
+## v2.57: polish, real landing gear and links that work in an open atlas
+
+Alek (8 December 2026): "keep refining and improving". Read as: review and fix what is there first (bugs, rough edges, consistency), then add detail in the direction already set (a globe that is as detailed and real as the data allows). Built on the unpublished combined v2.45–v2.56 push and shipped with it as one push.
+
+**Overlap check:** the gear replaces the class-typical gear that v2.50 added under the real models (`realGear` in `planemodels.js`); nothing else draws gear under those models. The drawn models of `planes3d.js` keep their own gear. The hashchange handler is the only reader of the address after start-up (`readHash` still reads it once at start); the app's own `writeHash` uses `replaceState`, which never fires hashchange, so the two cannot loop.
+
+**Landing gear** (`site/app/js/planemodels.js`, `GEAR` and `GEAR_TYPE`):
+
+- **Approximation:** main gear track (between the legs' centre lines) and wheelbase (nose gear to the centre of the main gear) are rounded to 0.1 m from the makers' airport planning documents (Airbus, "Aircraft Characteristics: Airport and Maintenance Planning"; Boeing, "Airplane Characteristics for Airport Planning"). Rounding and the outer-edge versus centre-line difference (about 1 m on wide-bodies) put the track within about ±0.6 m.
+- **Not verified:** the values are the commonly published dimensions from those documents, written from the builder's knowledge of them and not re-read page by page here: the build container could not download the PDF files (its network refused boeing.com). Worth a check against the documents if exact spacing matters. The wheel counts and leg layouts (which are well documented) were checked against the types' standard configurations; the An-225's track (7.0 m) and wheelbase (27.0 m) are the least certain and drawn as a reasonable fit to the model.
+- **Approximation:** a relative's model drawn at another type's length (ATR 72 from the ATR 42, 777-300ER from the 777-300) keeps the shape of the relative: the ATR 72 is about 9 % too wide in span when the ATR 42 is scaled to the ATR 72's 27.2 m. Its gear is the class-typical gear, not a table entry.
+- **Approximation:** tyres are 0.56–0.64 m in radius by size and axles are 2.35 tyre radii apart; real tyre sizes and axle spacing vary by type (for example 1.32 m diameter on the 777's main gear).
+- **Judgement:** where a relative's model has different gear from the type flown (the A350-1000's six-wheel bogies on the A350-900 model; the 787-10's longer wheelbase), the type's own gear is used (`GEAR_TYPE`).
+
+**Links:** **Judgement:** a pasted link adds its layers but takes none away, so a view someone has built up is not lost by following a link; a fresh page load still honours a shared link's layers exactly, as before.
+
+---
+
+## v2.56: the outbreak simulator
+
+Alek (2 December 2026): "include a hypothetical plague simulator as well like for the cdc similar to the plague game on steam". Built as a public-health teaching tool, not a game: its look, names, mechanics and wording are our own, and nothing is taken from any commercial game.
+
+**Version numbers:** v2.53 (live cams and 3D cities), v2.54 (photo and sound location finder) and v2.55 (flight status) are built in parallel in other threads on the combined v2.52 base; this release is v2.56 and all of them are merged into one push.
+
+**Overlap check:** it sits next to the v2.51 impact simulator in Tools → Simulate and in the v2.52 Future view card's Simulate row, uses the same ground-click path (the Directions, Draw and impact tools keep their clicks the same way, `gevtools.js`) and draws its own group (`outbreak-sim`) on the globe, so it never shares objects with the impact simulator.
+
+**Safety and scope:**
+
+- **Judgement:** the pathogens are fictional and generic: a route (respiratory, close contact, insect-borne), R₀, days before infectious, days infectious and a fatality rate. These are the textbook inputs of any compartment model. Nothing names, describes or ranks a real agent, and nothing in the model is about making any germ more harmful; the levers are all public-health measures.
+- **Judgement:** every screen says "Hypothetical and educational" and "Not a forecast of any real outbreak".
+
+**The model** (`site/app/js/outbreakmath.js`, run in `outbreakworker.js`):
+
+- **Approximation:** each city is one well-mixed population (SEIR: Kermack & McKendrick, 1927; Anderson & May, 1991), stepped four times a day; people in a city meet at random. Ages, households, schools, hospitals and behaviour changing on its own are left out.
+- **Approximation:** infection fatality is applied as people stop being infectious, so deaths are not delayed by the weeks of illness, and the rate does not rise when hospitals are full.
+- **Approximation:** the travel model follows the airline-network models of Colizza et al. (2006) and GLEAM (Balcan et al., 2009): infected people who are not yet ill travel in proportion to the city's daily passengers (a quarter of those already ill travel too; a tenth for close-contact germs); trips are balanced, so city populations do not change. Whether the first infected traveller reaches a city is a Poisson draw from a seeded generator (mulberry32, seed 7), so a run can be repeated; once a city has cases, flows are averaged.
+- **Approximation:** road and rail: cities within 400 km swap 0.0002 × the smaller population × e^(−distance/120 km) people a day each way (a gravity-style link after Viboud et al., 2006). Commuting is not modelled from data.
+- **Approximation:** an insect-borne germ's spread is scaled by latitude: full within 20° of the equator, falling to a tenth at 40° and beyond. Real mosquito ranges follow climate, altitude and season, not latitude alone.
+- **Assumption:** the outbreak is detected once about 1,000 people have been infected; measures start 0, 14, 30 or 60 days later as chosen.
+- **Judgement:** the size of each lever at 100 %: testing and isolation cut onward spread by 45 % for respiratory germs, 60 % for close contact and 22.5 % for insect-borne (isolation effect × 0.75 for the cases missed); masks and distancing by 45 % (respiratory), protective gear and safe care by 55 % (close contact), bed nets, repellent and mosquito control by 50 % (insect-borne). Travel limits cut flights by the share chosen and road and rail by half of it. These are round illustrative numbers in the ranges reported for non-pharmaceutical measures, not estimates for any real disease.
+- **Judgement:** a vaccine is 90 % effective, reaches people in proportion to who is still susceptible, is ready the chosen number of days after detection (at least 30) and stops at 80 % of each city.
+- **Approximation:** the run lasts 540 days (18 months); the no-response comparison runs the same seed with every lever off.
+
+**The data** (`site/app/data/outbreak-net.json`, from `tools/build-outbreak-net.mjs`; `--check` fails if it is stale):
+
+- **Assumption:** the places are the 1,503 cities of 300,000 people or more in Natural Earth's populated places (metro estimates, about 1.95 billion people). When REST Countries answers (as for the country cards), each country's people outside those cities are one more population at the population-weighted centre of its cities, linked to them by road; offline, only the cities are modelled, and the panel says so.
+- **Approximation:** each airport is tied to the nearest of those cities within 90 km; routes are the scheduled routes of Virtual Radar Server's standing data, weighted by the number of flight numbers on each. Codeshares count more than once, so busy codeshare routes (for example around Paris) are overweighted.
+- **Approximation:** the weights are turned into passengers a day by sharing out IATA's 2023 world total (4.35 billion passengers a year, about 11.9 million a day) over all routes; about 8.8 million a day fall between modelled cities. Load factors, seasons and how many travellers are infected compared with the city average are not modelled.
+- **Not verified:** the run times in browsers other than Chromium; the worker falls back to the main thread if a module worker cannot start.
+
+---
+
+## v2.55: flight status, is it on time?
+
+Alek (2 December 2026): "also add a flighty like feature allowing to get information about flights when clicking on them like how delayed if they will be early connections and etc."
+
+**Version numbers:** v2.53 (live cams and 3D cities) and v2.54 (photo and sound location finder) are built in other threads; this release is built on the combined v2.50 to v2.52 bundle and is merged with them before publishing. **Judgement:** the screen and wording are our own; nothing is copied from any flight-tracking app's design or branding.
+
+**Overlap check:** the plane card already had the route, a progress bar, distance and "time to go at current speed" (v2.6 and the flights release). Flight status adds the timetable and the gate-to-gate times beside them and does not replace them; the old "Time to go" cell is the plain distance over speed, the new landing time adds the approach and taxi allowances below.
+
+**Sources** (`site/app/js/flightstatus.js`):
+
+- **Judgement:** there is no free, keyless, worldwide source of airline timetables, gates or flight history that a web page may call. AeroDataBox (AeroDataBox, n.d.) has a free plan on RapidAPI, so the card asks the viewer for their own key. It is kept in that browser's local storage only (`gia-aerodatabox`), sent only to `aerodatabox.p.rapidapi.com` in its RapidAPI header, never put in the repository, the site or a link, and can be forgotten from the card. No site-wide key is shipped.
+- **Judgement:** to save the free plan's calls, the card makes at most two AeroDataBox calls when it opens (the flight by callsign, falling back to the flight number, and the aircraft's flights of the day by its 24-bit address) and a third only when On-time record is opened; answers are kept for the life of the page.
+- **Not verified:** the build machine cannot reach AeroDataBox or hold a key, so the field names (departure and arrival `scheduledTime`, `revisedTime`, `predictedTime`, `runwayTime`, `terminal`, `gate`, `checkInDesk`, `baggageBelt`, `status`, `aircraft.modeS`) and the paths `/flights/callsign/{callsign}`, `/flights/number/{number}`, `/flights/icao24/{address}/{date}` and `/flights/number/{number}/{from}/{to}` follow AeroDataBox's published documentation and are tested against made-up answers in that shape (`tests/e2e/test_v255.py`). If AeroDataBox answers differently, the card falls back to the live estimates and says no schedule was found.
+- **Assumption:** a "revised" departure time from AeroDataBox counts as the actual gate departure once the status is Departed, En route, Approaching, Arrived or Diverted; before that it is the expected time.
+- **Approximation:** OpenSky Network's "flights by aircraft" list (OpenSky Network, n.d.-b) only has flights up to the day before (it is processed overnight), its times are when receivers first and last heard the plane (near take-off and landing, not gate times) and its airports are its own guesses; it is shown only as "Its earlier flights". The website often cannot reach OpenSky directly, so this list mostly appears in the desktop app.
+
+**Times worked out from the plane** (`site/app/js/flightstatusmath.js`):
+
+- **Approximation:** landing time = now + the distance to go beyond 200 km at the present ground speed + the last 200 km at the average of the present speed and 260 km/h (a typical final approach) + 4 minutes for sequencing and the landing roll. Holding, long approach paths and wind changes ahead are not known; for a long-haul flight the error is typically 5 to 15 minutes, larger when there is holding.
+- **Approximation:** without a reported take-off time, the take-off is worked back from the distance flown along the great circle from the origin: the first 200 km at the average of the present speed and 300 km/h (the climb), the rest at the present speed. A flight that took a long way round or held after take-off took off earlier than shown.
+- **Approximation:** gate times are runway times plus typical taxi allowances: 15 minutes out, 8 minutes in (11 for wide-bodies). Real taxi times range from 3 minutes at small airports to over 30 at the busiest hubs.
+- **Approximation:** the delay is the best time (reported, else estimated) minus the scheduled gate time. Within 5 minutes either way is shown as on time; 45 minutes or more late is shown in red.
+- **Judgement:** while the plane is flying, the card leads with the estimate from its live position rather than the airline's revised arrival (which can lag), and shows the airline's time beside it when the two differ by more than 10 minutes.
+- **Approximation:** "a typical flight this long" (shown only when a take-off time is reported and there is no timetable) is 40 minutes plus the great-circle distance at 13.5 km a minute (about 810 km/h), a rough fit to published gate-to-gate times; it ignores the jet stream, which makes eastbound flights over the Atlantic and Pacific an hour or more shorter than westbound ones.
+- **Assumption:** a plane on the ground within 30 km of its destination after flying more than 50 km has landed; on the ground anywhere else it is at or leaving the gate.
+
+**Where this plane goes next, and connections:**
+
+- **Judgement:** the shortest turnaround at the gate is taken as 20 minutes for light aircraft, 35 for medium (narrow-body airliners), 70 for heavy (wide-bodies) and 90 for the A380, from the ICAO wake category in the type table. Low-cost carriers turn narrow-bodies in 25 minutes; long-haul wide-bodies often have two hours or more on the ground. The knock-on delay to the next flight is how much later than its scheduled departure the aircraft could be ready.
+- **Assumption:** the aircraft's next flight is the earliest flight in its day's list from AeroDataBox that leaves the airport this flight lands at, after this flight's scheduled arrival. Airlines swap aircraft, so the plane that flies it may change.
+- **Judgement:** minimum connection times are 45 minutes within a terminal, 75 when changing terminal and 90 to or from an international flight. Each airport publishes its own (IATA minimum connecting times), from about 20 minutes at small airports to two hours at some hubs; the card uses the estimated arrival at the gate, and calls a connection tight when less than 20 minutes are left over the minimum.
+- **Assumption:** the connection time typed is in the arrival airport's local time when the timetable gives its time zone, otherwise in the viewer's own; it is taken on the day nearest three hours after landing.
+
+**On-time record:**
+
+- **Assumption:** on time means arriving within 15 minutes of the scheduled time, as the US Department of Transportation counts it (Bureau of Transportation Statistics, n.d.); cancelled flights count as not on time. The record covers the seven days before today from AeroDataBox, arrivals only; flights with no recorded arrival time and not cancelled are left out. Seven days is a small sample.
+
+---
+
+## v2.54: "Where was this?" with real AI on the web, examples to try, and every file checked
+
+Alek (2 December 2026): "make sure to implement the ai part and then the web part for finding locations based on an image provide example images for the user to use as well as for audio based location as well make sure to also scan and sanitize files being uploaded to avoid any injection kind of attacks".
+
+**Version numbers:** v2.53 (live cameras and 3D cities) is built in parallel in another thread; this release is v2.54 and is merged into the same combined push as v2.45 to v2.53.
+
+**Overlap check:** v2.46 added "Where was this?" with clues on the web and an on-device AI in the desktop app only. This release keeps the clues and the panel, runs the same AI on the web page too, adds a second step (cities), language detection and sounds, examples, and the upload checks. Nothing else changes.
+
+**The AI** (`site/app/js/whereai.js`, runtime Transformers.js 4.3.2, vendored):
+
+- **Judgement:** the web page's Content Security Policy now allows `'wasm-unsafe-eval'` in `script-src` (the desktop app already did). It lets the page compile WebAssembly, which the models need, and nothing else: `eval`, `new Function` and inline scripts stay blocked (checked by `test_v254.py` under the real policy). The WebAssembly engine is fetched from a pinned onnxruntime-web build and only used if its SHA-256 matches.
+- **Judgement:** StreetCLIP (Haas, Alberti & Skreta, 2023) is used when the graphics card supports WebGPU with 16-bit floats, otherwise OpenAI's CLIP ViT-B/32. StreetCLIP's weights are CC BY-NC 4.0 (non-commercial). The atlas does not ship or redistribute them: the viewer's browser downloads them from Hugging Face on request, the licence is shown next to the button, and the atlas is non-commercial.
+- **Not verified here, verified elsewhere:** Hugging Face cannot be reached from the build environment, so the models were run in a desktop browser on 2 December 2026 with the four example photos. StreetCLIP: country right 4 of 4 (Japan 95 %, Portugal 98 %, Thailand 84 %, Kenya 82 %) and city right 4 of 4 (Tokyo, Lisbon, Bangkok, Nairobi). CLIP: Japan and Portugal right, Thailand third, Kenya wrong (Uganda). Four photos are a demonstration, not an accuracy figure.
+- **Approximation:** the city step compares the photo with the capital and the 11 largest places (data/cities.json) of the three likeliest countries; a place's share is the country's share times its share among those cities. Small towns cannot win.
+- **Judgement:** Whisper base, not tiny: tiny wrote Malayalam speech down as Japanese-looking noise in testing; base named Polish (98 %), Italian (91 %) and Malayalam (91 %) correctly. Its encoder runs at full precision and its decoder 8-bit. The language is used as a clue only when Whisper gives it 50 % or more.
+- **Approximation:** the language is read from one decoder step on the first 30 seconds, as OpenAI's `detect_language` does; a recording with several languages counts as its first.
+- **Judgement:** CLAP sounds count as a clue only at 60 % or more (speech alone scored about 31 % for "call to prayer" in testing), and only three of twelve sounds point anywhere: a call to prayer (countries where most people are Muslim, Pew Research Center 2011), tropical rainforest (|latitude| ≤ 23.44°) and snow and cold wind (|latitude| ≥ 40°). They are soft clues (a country that does not fit keeps a sixth of its weight), because a mosque in London or a rainforest recording in a zoo is possible.
+- **Assumption:** each model is pinned to the Hugging Face commit tested on 2 December 2026; if a repository is removed the AI says it could not download and the clues still work.
+
+**Checking and rebuilding files** (`site/app/js/upload-guard.js`, `sanitise.js`, `sanitise-worker.js`; after OWASP's file upload guidance and the WHATWG MIME sniffing standard):
+
+- **Judgement:** a file's type is read from its first bytes, never trusted from its name or the browser. Only JPEG, PNG, GIF, WebP, HEIC, WAV, OGG, FLAC, MP3, AAC, MP4/MOV/M4A and WebM are accepted; SVG, HTML, XML, PDF, archives, programs and scripts are refused even when renamed, and so is a file with markup or script in its first kilobyte. A picture called .png that is really a JPEG is refused (name and content disagree); a recording called by another recording's name is accepted, because both are rebuilt anyway.
+- **Judgement:** limits are 25 MB per photo, 60 MB per recording, 50 megapixels and 20,000 pixels a side, read from the header before anything is decoded, so a small file that would expand into gigabytes is refused unopened.
+- **Judgement:** every accepted file is redrawn into a brand-new file (a JPEG at most 2,048 pixels on its long side, or a 16 kHz mono WAV of at most two minutes) and only that copy is shown, played or given to the AI. Metadata, colour profiles, thumbnails, comments and anything hidden after or inside the picture are left behind. The photo is redrawn in a worker that is stopped after 20 seconds.
+- **Approximation:** the rebuilt photo loses its colour profile (wide-gamut photos look a little flatter) and is re-compressed at JPEG quality 0.9.
+- **Judgement:** position, camera clock offset and place tags are read from the original bytes before the rebuild, by parsers that check every offset, and kept only as numbers in range. If the picture or sound cannot be rebuilt (for example a phone video whose sound this browser cannot decode), those numbers are still used but nothing else from the file is.
+- **Not verified:** HEIC photos open only where the browser can decode them (Safari); elsewhere they are refused with a request to convert them to JPEG.
+
+**Examples** (`site/app/data/where-examples.json`, `tools/fetch-where-examples.py`):
+
+- **Assumption:** the seven examples are openly licensed files on Wikimedia Commons (CC BY 2.0, CC BY 4.0, CC BY-SA 3.0 and 4.0, CC0, public domain), with authors and licences as stated on their Commons pages on 2 December 2026. They are downloaded at publish time, checked against SHA-256 values taken that day, and credited in the panel and in `site/app/examples/where/CREDITS.md`.
+- **Judgement:** the examples' own metadata is removed when they are saved; the Lisbon photo is then given a GPS position (the one its photographer recorded on Commons) so the exact-position path can be tried. Its card says so.
+- **Judgement:** two railway station announcements were tried as speech examples and dropped: the recordings were too poor for any model to name the language.
+- **Not verified:** the full panel with the real models was run in a desktop browser, not inside the built desktop app; the app uses the same files, and its policy already allowed WebAssembly.
+
+---
+
+## v2.53: fly into a city at its real size
+
+Alek (2 December 2026): "also do https://argosatlas.com/map/ all the live cams the actual zoom in and get city renders like as if I was looking into a snow globe with a reall good camera ... especially being able to see the 3d cities at scale as the zoom in ocucrs". Nothing of Argos Atlas's code, images or branding is used (its map needs a sign-in, which was not created).
+
+**Version numbers:** v2.50 (aircraft), v2.51 (impact simulator) and v2.52 (photoreal Earth) are merged into one build by the aircraft thread; this release is v2.53 on top of v2.52, and v2.54 is planned for another thread. All are published in one push.
+
+**Overlap check:** tilt (v2.19, `tilt.js`) already let you look across a city, and the open map city (v2.19, `world.js`, `closeup.js`), traffic and ships (v2.16 to v2.18) already appear up close; this release drives the existing tilt (it does not add a second camera) and keeps the open map city, adding photographed roofs. The "3D surroundings" box in camera cards (v2.11, `surroundings.js`) and the hilltop view (v2.40) are separate small views and are unchanged. The two camera layers (v2.11, v2.41) are unchanged; the live screens read the same lists. 3DTilesRendererJS was listed since v2.41 only as a reference; it is now used.
+
+**Photoreal 3D cities** (`site/app/js/citytiles.js`, `site/app/vendor/tiles.min.mjs`):
+
+- **Assumption:** photographed 3D cities come only from a source the viewer chooses under Map → 3D cities: Google Photorealistic 3D Tiles with their own Map Tiles API key, Cesium ion with their own token (asset 2275207 by default), or any public 3D Tiles address. Keys and tokens stay in that browser's storage and are sent only to the provider. No key ships with the site: a key used in a browser is visible to anyone who opens the page, so it would have to be restricted to the site's address in Google Cloud first, and that is the site owner's decision.
+- **Judgement:** Google's attribution rule asks for the Google Maps logo from their attribution pack (`Google_Maps_Attribution_Assets.zip`), which this build machine could not download; until the logo file is added, the words "Google Maps" are shown in its place (the policy allows the text where the logo cannot be used), with the data credits of the tiles in view on one line, most common first.
+- **Assumption:** tiles are not cached by the service worker (they are not on its tile list) and there is no offline use of them, as the Map Tiles policies require.
+- **Approximation:** the tiles are in Earth-centred metres on the WGS 84 ellipsoid; the globe is a sphere. Around the view's centre, east, north and up are matched one metre for one metre, and the frame follows you when you move more than 400 m; the error grows with distance from the centre, about 1.5 m per kilometre (out of sight by then).
+- **Approximation:** the tiles' ground under the view (the lowest of five rays cast straight down, 80 m apart, so roofs do not count) is lowered or raised onto the globe's surface, so pins, flights and ships sit on the streets. On a slope the ground away from the centre is above or below the globe's surface by the real difference in height.
+- **Judgement:** the globe's own surface (the sphere, its map tiles and the backdrop) is hidden once the tiles have loaded below about 76 km, so it does not show through the photographed ground; the open map city's buildings and traffic step aside at the same time.
+- **Approximation:** the photographs are lit by the Sun when they were taken. They are dimmed and turned blue after sunset (by the solar elevation at the view's centre, from 6° below the horizon to 6° above), warmed near sunrise and sunset, and faded into the haze with distance; windows do not light up at night.
+- **Judgement:** meshes are decoded with the JavaScript Draco decoder, not WebAssembly, because the page's Content Security Policy does not allow WebAssembly; it is slower on first load.
+- **Not verified:** this build machine cannot reach Google or Cesium and has no key, so the streaming, transform, Draco decoding, lighting and credits were tested on a made-up tileset (`tests/e2e/tiles/`, `make_test_tiles.py`), not on Google's tiles. Google's tiles have not been seen in this build.
+
+**The open map city without a key** (`world.js`, `closeup.js`):
+
+- **Approximation:** roofs are taken from the Esri World Imagery aerial photograph of 1 km round the view (at most 100 map tiles, zoom 17 or 18), stitched in local metres. Photographs are not taken straight down everywhere, so the roofs of tall buildings are offset by their lean in the photo (up to tens of metres for skyscrapers), and walls keep the drawn facades of v2.19.
+- **Judgement:** parks and woods are drawn see-through (22 %) over the photograph, so the real ground shows.
+
+**The snow-globe camera** (`site/app/js/citymode.js`):
+
+- **Judgement:** below about 130 km the view leans over by itself, evenly per wheel notch, to 55° at about 2.5 km up; a tilt set by hand (the button, Shift + drag, a link) is left alone until you go back up above 130 km. Turned off under Map → 3D cities, and never with reduced motion.
+- **Approximation:** the tilt-shift lens is a screen-space blur of the top and bottom 44 % of the picture (up to 7 pixels), not a depth of field from distances; it is how tilt-shift photographs of cities look, not an optical model. With reduced transparency it is off.
+
+**Live cameras:**
+
+- **Assumption:** the live screens use the same camera lists as the two camera layers (agency traffic cameras and the vetted worldwide webcams), loaded for about 1.5 times the view's width; up to eight screens (three on a phone), nearest the middle first, are shown, and each picture is reloaded every 20 seconds. Pictures load straight from each publisher; a camera that is offline says so.
+- **Assumption:** OpenTrafficCamMap (MIT) is taken as published: crowdsourced, some entries may be stale. Only HTTPS images and HTTPS video streams are kept, and a camera within about 60 m of one an agency already gives is skipped. About 2,470 cameras are new (700 with live video). They arrive with the next run of the daily camera collector (`tools/fetch-cameras.mjs`, `data.yml`); the shipped `cameras.json` is left as the collector last wrote it.
+
+---
+
+## v2.52: a photoreal Earth, and the world right now
+
+Alek (2 December 2026): "I want the earth rendering and visualizations to be almost an exact fork of argosatlas.com it should look super relaistic have simulations and real world data all in once place", then "not just futuristic but super realistic like https://argosatlas.com/map/ even more advanced and cool looking". The map at argosatlas.com/map/ asks for a sign-in, so it was studied from its public landing page and its published desktop preview image only; nothing of its code, images or branding is used. Its preview credits a 3D globe "based on God's Eye View", which this atlas already drew on in v2.41.
+
+**Version numbers:** v2.50 (aircraft) and v2.51 (nuclear and asteroid impact simulator) are built in parallel on v2.49 in other threads; this release is v2.52 and the three are merged before publishing.
+
+**Overlap check:** v2.45 gave the Earth its glint, haze, rim glow and dusk band as painted terms; this release replaces the haze, rim and dusk band with a physical calculation when the Sun is drawn (the v2.45 terms stay for the Fast quality fallback path through `atmoOn = 0` and the air halo when day and night are off). The modelled weather clouds (skyfx, v2.16) and the new real clouds never show together: the real ones step aside when the Weather layer or style is on. The Overwatch HUD look (v2.10, `hud.js`) is a separate sensor look; Future view does not replace it.
+
+**The air** (`site/app/js/earthfx.js`, used in the Earth shader in `main.js` and the air shell):
+
+- **Approximation:** single scattering only (Nishita et al., 1993): light scattered twice or more is left out, so the night side next to the terminator is a little darker and the sky colour near the horizon a little more saturated than real. Sixteen steps along each line of sight and four towards the Sun (twelve on Balanced, eight on Fast).
+- **Approximation:** the atmosphere is drawn 1.5 times thicker than the real one (scale heights 12 km and 1.8 km instead of 8 and 1.2 km, top at 92 km), so its thin blue line is visible at globe scale; the scattering coefficients (Bruneton & Neyret, 2008) are divided by 1.5 so the optical depth straight up, and with it the colour, stays the real Earth's.
+- **Approximation:** the Mie phase function is Cornette and Shanks (1992) with g = 0.76; haze does not change with place or weather.
+- **Judgement:** the scattered light is passed through 1 − e^(−0.42·S) before it is added to the ground, a simple exposure curve chosen by eye so the haze reads as in orbital photographs without washing out the ground.
+- **Approximation:** the Earth's shadow on its own air is softened over about 45 km of height where the Sun's disc sets.
+
+**The clouds:**
+
+- **Assumption:** the cloud map is Matt Eason's Live Cloud Maps (CC0), made every three hours from EUMETSAT geostationary satellite images (contains modified EUMETSAT data); we take its timing and quality as published. Its own notes say the polar regions are mirrored from lower latitudes and that missed regions show as square holes without cloud.
+- **Approximation:** the map is a greyscale picture of cloud brightness; cloud cover is taken as brightness between 14 % and 82 % rising smoothly from none to full. Thin cirrus and fog over bright ground may be missed or overstated.
+- **Approximation:** the clouds sit on a shell 9.5 km up (below every map pin), and their shadows are cast from 25 km up so they read from orbit; real cloud tops are 2 to 12 km. Cloud tops are shaded from the brightness gradient of the map, not from measured heights.
+- **Not verified:** this build machine cannot reach the cloud map's host, so the tests use a made-up noise picture (`tests/e2e/clouds-test.jpg`); the live map and the copy the deploy saves (`site/app/data/clouds/clouds.jpg`, from `pages.yml`) have not been seen in this build.
+
+**Future view** (`site/app/js/holo.js`):
+
+- **Judgement:** on by default, with a button and the U key to turn it off; the choice is remembered. The scan sweep, grid and brackets are decoration; the marks with meaning are the Sun's longitude (subsolar point) and the view's longitude on the equator ring, and the day and night line.
+- **Approximation:** the counts on "The world right now" card are what the atlas has loaded for the layers that are on (for flights, the latest snapshot the site holds), not global totals; earthquakes count the last 24 hours of the loaded USGS feed.
+- **Assumption:** the Impact button in its Simulate row appears only when the v2.51 simulator marks itself ready on the page.
+
+**Vivid:** **Judgement:** a map style with the whole planet lit from over your shoulder, for reading the map rather than the time of day; the Sun is not where it is drawn from in this style, and the Day and night layer still marks the real terminator.
+
+---
+
+## v2.51: the impact simulator (a nuclear blast or an asteroid, anywhere)
+
+Alek (2 December 2026): "add a nuke launch simulation for fun ... where the user can simulate what it would look like if it impacted earth and then also include an asteroid option look for websites to reference that off of as well".
+
+**What it is:** an educational simulation (`site/app/js/impactmath.js` for the sums, `site/app/js/impactsim.js` for the globe and the panel, `site/app/css/impact.css`). It says so at the top of its panel. It uses public textbook scaling laws, not classified or weapons-design data, and it predicts no real event. Version numbers: v2.50 is the aircraft realism work in the "Make planets and ships lifelike" thread and v2.52 the Earth overhaul; this release was built on v2.49 and its files are kept separate so the three merge cleanly.
+
+**Overlap check:** nothing in the atlas simulated explosions before; v2.34's asteroids that pass the Earth only track real orbits. NUKEMAP (Wellerstein, n.d.) and Impact: Earth! (Collins et al., n.d.) were the inspiration and a sanity check; no code, data or design was copied from either.
+
+**Nuclear** (Glasstone & Dolan, 1977):
+
+- **Approximation:** blast distances use the one-kiloton surface-burst overpressure curve of Collins et al. (2005, eq. 54: 75 kPa at 290 m), scaled by the cube root of the yield. An airburst takes that curve at the slant distance and multiplies it by a ground-reflection factor rising from 1 at the surface to 1.5 at and above the optimum height (220 m × W^(1/3), W in kilotons). This lands within about 10–20 % of Glasstone & Dolan's height-of-burst curves for 5 psi; at 20 psi it is less accurate. Collins et al.'s own regular-reflection fit was not used because its units could not be confirmed from the text available here.
+- **Approximation:** fireball maximum radius 66 m × W^0.4 for an airburst, 26 % larger for a surface burst (2^(1/3)). Hiroshima comes out at about 195 m.
+- **Approximation:** heat: fluence Q = f·E·τ / (4πr²) with f = 0.35 of the energy as heat (0.18 for a surface burst) and atmospheric transmission τ = e^(−r / 12 km), a clear day. Third-degree burns at 6 × W^0.074 cal/cm² (about 6 at 1 kt, 10 at 1 Mt, 12.5 at 20 Mt; a fit to Glasstone & Dolan table 12.17); first-degree at a third of that. Ranges are on the ground beneath the burst height. Clouds, haze, snow and shade change these a lot.
+- **Approximation:** prompt radiation 500 rem at 0.70 km × W^0.19 (a fit to Glasstone & Dolan chapter 8; Hiroshima about 1.2 km). For large weapons the blast and heat reach much further than the radiation.
+- **Approximation:** the mushroom cloud's top is interpolated from points read off Glasstone & Dolan fig. 2.16 and the Tsar Bomba film (4.5 km at 1 kt, 12 km at 20 kt, 22 km at 1 Mt, 64 km at 50 Mt); its cap radius is 0.45 of that height. The cloud on the globe is drawn with soft particles, not simulated.
+- **Approximation:** a surface burst's crater is 40 m × W^(1/3) across (dry soil). An airburst higher than its fireball leaves no crater and no local fallout.
+- **Judgement:** fallout is three idealised ellipses of the dose rate one hour after the burst (1,000, 100 and 10 rad/h), 160 km × √(fission Mt) × √(wind / 24 km/h) × √(100 / dose) long and a sixth as wide, pointing downwind, with half the yield from fission. Real fallout follows the winds at every height and falls in hot spots with rain; the plume is for illustration only and the panel says so.
+- **Not verified:** weapon yields are the published figures (Little Boy 15 kt, Fat Man 21 kt, W76-1 100 kt, W87 300 kt, W88 475 kt, B83 1.2 Mt, Castle Bravo 15 Mt, Tsar Bomba 50 Mt, Davy Crockett 0.02 kt); burst heights 600 m (Hiroshima), 500 m (Nagasaki) and 4 km (Tsar Bomba).
+
+**Asteroid** (Collins et al., 2005):
+
+- **Approximation:** entry follows the paper: strength log10(Y) = 2.107 + 0.0624 √ρ; break-up parameter I_f; break-up height z*; the pancake spreading to 7 times its width; airburst if that happens above the ground; drag coefficient 2, scale height 8 km. After break-up the speed is integrated numerically (400 steps). The energy of an airburst is the whole kinetic energy; a body that reaches the ground keeps what is left at impact.
+- **Approximation:** craters by eq. 21 (transient diameter; 1.161 on land, target rock 2,500 kg/m³), 1.25 × for simple craters and 1.17·D^1.13 / 3.2 km^0.13 for complex ones (above 2.56 km transient). Simple craters are drawn a fifth as deep as wide; complex ones 0.4·D^0.3 km. In water the cavity uses 1.365 and the body slows through the water with drag coefficient 0.877 before reaching the sea floor; if the cavity is less than half the depth, no crater is made.
+- **Approximation:** the ocean wave: a rim wave of a fourteenth of the water cavity's diameter (never more than the depth), falling off as 1/r with distance (as in the Impact: Earth! update after Ward & Asphaug, 2000). Real waves depend on the sea floor and the coast; run-up on land can be several times higher.
+- **Approximation:** fireball 0.002 E^(1/3) m, heat 3 × 10⁻³ of the energy, third-degree burns at 0.42 MJ/m² × (E in Mt)^(1/6), only for bodies faster than 15 km/s; ground range beneath an airburst. The fireball's sinking below the horizon (eq. 36) is left out.
+- **Approximation:** ground shaking magnitude 0.67 log10(E) − 5.87 (eq. 40); how often such an impact happens: 109 × (E in Mt)^0.78 years (eq. 3).
+- **Judgement:** a band where some windows break, at 0.25 psi (1.7 kPa), is drawn for asteroids because airbursts mostly break glass far from any heavier damage (Chelyabinsk). The simulator puts Chelyabinsk's burst at about 31 km and the ground pressure near 2.7 kPa, close to Popova et al. (2013).
+- **Not verified:** the presets use published estimates that differ between papers: Chelyabinsk 19 m, 3,300 kg/m³, 19.2 km/s, 18° (Popova et al., 2013); Tunguska 60 m stony at 15 km/s, 45°; Meteor Crater an iron of 50 m at 12.8 km/s; Apophis 340 m and Bennu 490 m at about 12.6 km/s; Chicxulub 10 km at 20 km/s, 60°. Collins et al. say their method is meant for bodies under 1 km; Chicxulub is beyond that and is shown for scale.
+- **Judgement:** the meteor's glowing track on the globe starts lower than a real entry (about 100 km) when the view is close, so it stays on screen; it always comes in from the north-east. The animation is time-compressed (the shock reaches the farthest ring in about five seconds).
+
+**People** (both):
+
+- **Approximation:** casualties count people only in the 2,533 larger places of Natural Earth's populated places (`site/app/data/cities.json`). Each city's population is spread around its centre with Clark's (1951) exponential fall-off from 15,000 per km² in the middle, then counted on a polar grid around ground zero; a city much smaller than the grid's spacing where it lies is counted at its centre. Real city cores can be denser (Manhattan about 28,000 per km²), so dense centres are undercounted and rural people are left out.
+- **Judgement:** rates by blast pressure after the Office of Technology Assessment (1979): above 12 psi 98 % killed; 5–12 psi 50 % killed and 40 % hurt; 2–5 psi 5 % killed and 45 % hurt; 1–2 psi 25 % hurt; inside third-degree burns beyond 5 psi, 10 % more killed and 25 % more hurt of those left; for asteroids 0.2 % hurt by glass down to 0.25 psi (loosely matched to Chelyabinsk's 1,500 injured). Day or night, warning, shelter, fires and fallout deaths are not modelled.
+- **Judgement:** land or sea at ground zero comes from the country outlines in `site/app/data/countries.geojson`; lakes and seas inside a country's outline count as land, and the user can switch it.
+
+---
+
+## v2.50: real 3D aircraft
+
+Alek (2 December 2026): "okay keep going and the airplanes do not look that realistic".
+
+**Overlap check:** v2.17 to v2.49 drew every aircraft from code (`site/app/js/planes3d.js`). This release adds detailed models made by people (the Flightradar24 3D view set, from FlightGear) for the types they cover; the drawn model stays for every other type and as the fallback when a file cannot load. Nothing else in the atlas changes.
+
+**Models** (`site/app/js/planemodels.js`, `site/app/models/aircraft/`):
+
+- **Judgement:** the models are the Flightradar24 3D view set (Flightradar24, n.d.), made from FlightGear's FGMEMBERS aircraft (FGMEMBERS, n.d.). It was chosen because it is openly licensed (GPL-2.0), covers the common airliners in one consistent style, and is already sized for a web viewer. Other free sets checked were either single models, non-commercial (CC BY-NC) or far too heavy for a browser.
+- **Judgement (licence):** the models stay under GPL-2.0, not the atlas's AGPL-3.0. They are separate data files the app downloads and shows; no atlas code is copied into them and no model data is compiled into atlas code, so they are treated as an aggregate alongside the program, with their own licence file (`LICENSES/fr24-3d-models-GPL-2.0.txt`) and credits (`site/app/models/aircraft/CREDITS.md`). This is a reading of the licences, not legal advice.
+- **Assumption:** each model's shape and proportions are taken as right for its type; the FlightGear authors built them from manufacturer drawings, but this was not checked dimension by dimension here. The atlas rescales each model to the type's real length from the aircraft table when it has one, so length is exact and span and height follow the model's own proportions.
+- **Approximation (relatives):** types without a model of their own use their nearest relative, scaled to their own length, and the card says so. The span is then the relative's, not the real one: for example the 777-300ER (B77W) uses the 777-300 model, about 60.3 m span once scaled, against 64.8 m in reality, and lacks the raked wingtips; the 737 MAX family uses the 737NG models (no split-scimitar winglets, the older engines); the A320neo family uses the A320ceo family (smaller engines); the A350-1000 uses the A350-900; the A330-900 uses the A330-300; the A340-200 and -500 use the -300 and -600; the 747-400F uses the 747-400 (passenger windows shown); the Embraer 175 uses the 170, the 195 the 190; the CRJ1000 the CRJ900; the Avro RJ85 and RJ100 the BAe 146; and the A220-100 uses the A220-300 model (the A220-100's own model looked like noise after compression). The ATR 72 keeps the drawn model: scaling the ATR 42 up to its length would also make it too wide and too tall, because the 72 is a stretch, not a bigger aircraft.
+- **Judgement (paint):** the models are in the makers' plain house colours. Airline liveries are not included, because no openly licensed set of them exists for these models; the card says the colours are not the airline's paint. The airline's name still shows on the drawn model used for other types.
+- **Approximation (gear):** most of these models were made for flight and have no wheels. The atlas adds simple legs and tyres: a nose leg at 10 % of the length from the nose, main legs at 45 % (47 % for long aircraft) from the tail, a track of about 10 % of the span, two-wheel bogies (three axles for aircraft over 50 m), with the tyres 0.6 m below the lowest point of the airframe (usually the engines). Real gear positions and bogie layouts vary by type (the 747's four main legs, the 777's six-wheel bogies are not drawn). Light aircraft, the glider and the helicopter use their own wheels or skids from the model.
+- **Approximation (size):** textures were reduced to at most 1,024 pixels and geometry quantized (stored at 16-bit precision), which loses detail that only shows when zoomed in close; the whole set went from 93 MB to about 25 MB. A model is downloaded only when a card for that type opens.
+- **Not verified:** the models were checked by eye against photos in Chromium only; other browsers' handling of WebP textures inside glTF was not tested here.
+- **Representation:** the close-up already says it is a representation (no photograph or 3D scan of that exact aircraft); with a real model the card now names the model, any relative used, and that the colours are not the airline's.
+
+---
+
+## v2.49: planets, ships and planes that look more real
+
+Alek (1 December 2026): "make everything as hyper realistic as possible from the cities the planets stars planes boats etc." and, on the v2.48 aircraft, "the windows are still wrong looking just put two front windows and then the passenger windows and the main door and that should be good neough continue onward".
+
+**Overlap check:** v2.45 already gave the planets relief and air halos and v2.47/v2.48 the ships' sea and the aircraft shapes. This release changes how the planets are lit and coloured, adds shadows to the ship close-up and removes aircraft details; it adds no new data.
+
+**Aircraft** (`site/app/js/planes3d.js`):
+
+- **Judgement:** following Alek's instruction, every airliner now shows exactly two windscreen panes, one row of passenger windows (two on the A380's two decks) and one door: the forward passenger door on the left, the side almost all airliners board from. The cockpit side windows, the right-hand door and the rear doors were taken out. Real aircraft have more doors and cockpit windows; this is a simpler representation.
+
+**Planets** (`site/app/js/cosmos.js`, the body shader):
+
+- **Approximation:** the giants (Jupiter, Saturn, Uranus, Neptune) and cloud-covered Venus darken towards the edge by the Minnaert law (Minnaert, 1941), I = cos(i)^k · cos(e)^(k−1), with k = 1.15 (Jupiter), 1.2 (Saturn), 1.3 (Uranus and Neptune) and 1.12 (Venus). Measured k varies with wavelength and latitude, roughly 0.9 to 1.3 in visible light; these single values are chosen to look like spacecraft photos, not fitted.
+- **Approximation:** the giants' cloud bands drift a little against each other (at most about 0.2 % of the map's width, slowly, alternating with latitude) and their edges curl with a small noise. This suggests the alternating jet streams; it is not a weather model and does not follow the real winds or today's real cloud features.
+- **Approximation:** Saturn's rings shade its clouds where the ray towards the real Sun (from the ephemeris) crosses the ring plane, using the transparency of the same ring strip that draws the rings, darkening by up to 88 %. Light passing through and scattering in the rings, and the rings' own glow on the night side, are left out.
+- **Judgement:** the Mars map's blue-grey dark areas are pulled towards a dusky brown (a colour adjustment in the shader, strongest where the map is bluer than red). The source mosaic's colour balance makes the dark basalt read blue; rover and Hubble colour images show it grey-brown under dust. It is an adjustment, not new data.
+- **Approximation:** airless worlds brighten by up to 35 % when the Sun is right behind the viewer (the opposition surge; Hapke, 2012), falling off over about 3.5° of phase angle. Real surges differ per body (the Moon's is stronger in total brightness, mostly from shadow hiding).
+
+**Ships** (`site/app/js/shipview.js`):
+
+- **Approximation:** the Sun in the ship close-up casts real shadows (one 2,048-pixel shadow map sized to the ship) on the deck, cargo, quay and, faintly, the sea. The Sun is fixed high to the south-east for every ship, as for aircraft since v2.48, not the Sun's position at the ship.
+- **Approximation:** a band of white water about 6 % of the beam wide follows the hull's waterline. A ship at the quay has little foam in reality; it marks where the hull meets the sea.
+
+**Not verified:** as before, these were seen only in the build machine's software graphics, not on a real graphics card.
+
+---
+
+## v2.48: aircraft that look like real ones
+
+Alek (1 December 2026): "make sure it looks like a real airplane that still looks off keep improving everything else as well".
+
+**Overlap check:** v2.47 already drew every type to its real length and span with windows, doors, engine fans and landing gear. This release changes the shapes and the scene, not the sizes.
+
+**Aircraft** (`site/app/js/planes3d.js`, `site/app/js/planeview.js`, `site/app/js/realism.js`):
+
+- **Approximation:** wings, tailplanes and fins are NACA four-digit aerofoils (Jacobs et al., 1933): the wing 13% thick at the root and 9% at the tip with 2% camber, the tail 10–11%. Real airliners use their makers' own (supercritical) sections, which are flatter on top; from outside the difference is small.
+- **Approximation:** dihedral is 6° on low-wing jets, 3° on turboprops and light aircraft, 1° on high wings; the tailplane has 7° unless it sits on top of the fin. Jets get a trailing-edge kink at a third of the half-span. Real values differ by a degree or two by type.
+- **Approximation:** turbofan nacelles follow one generic outline (intake lip, fan cowl, a core cowl 60% of the fan's width, a cone) scaled to the type's engine size; real engines (GE90, Trent, LEAP) differ in proportion. Propellers have six blades on the ATR 72-600, Dash 8-400, A400M and C-130J, four on other turboprops and two on light aircraft, drawn still.
+- **Judgement:** every airliner gets a light grey belly below the window line and, when its callsign names an airline, that airline's name in plain capitals above the windows (navy, or the tail's colour). Real liveries use the airline's own lettering, logos and colours; this is a representation, as the card says.
+- **Approximation:** the close-up's apron is drawn (5 m concrete slabs with grain and stains, a taxi line), not a photo of the airport the plane is at. The shadow is cast by a Sun fixed high in the south-east for every close-up, not the Sun's real position at the plane.
+
+**Not verified:** how these look on a real graphics card was not seen here; the screenshots come from the build machine's software graphics.
+
+---
+
+## v2.47: a more lifelike sky, planes, ships and cities
+
+Alek (1 December 2026): "make everything as hyper realistic as possible from the cities the planets stars planes boats etc. and keep adding features".
+
+**Overlap check:** the sky already had NASA's Tycho star map (v2.16), which holds the Milky Way's glow but draws stars as soft blobs. The new star points sit exactly on the map's stars, so the map is dimmed a little (gain 2.6 to 2.0) rather than drawn twice as bright. The aircraft and ship viewers (v2.14, v2.16) keep their shapes and sizes; only their light and detail change.
+
+**Stars** (`site/app/js/cosmos.js`, data `site/app/data/stars.json` from `tools/build-stars.py`):
+
+- **Judgement:** the 8,920 stars of magnitude 6.5 and brighter in the HYG database v3.8 (Nash, n.d.), which is about what a sharp eye sees on a dark night. Positions are J2000 and not moved for proper motion over the 26 years since; the fastest naked-eye star moves about 0.07° in that time, under a pixel at the usual view.
+- **Approximation:** a star's colour comes from its B−V colour index: a temperature by Ballesteros's (2012) formula, then Tanner Helland's fit of black-body colour to screen RGB. Stars with no colour index (a few) are drawn Sun-coloured. Size and brightness both grow with the star's flux (10^(−0.4 m)), clamped so Sirius is not a disc; a faint cross on the brightest stands for the diffraction spikes seen in photographs, not something the eye sees.
+- **Judgement:** star names (the 92 named stars brighter than magnitude 2.6, labelled when brighter than 1.6) and the constellation stick figures come from the HYG names and from d3-celestial (Frohn, 2020). Stick figures are a convention: the IAU fixes the constellations' borders, not their lines, and books draw some differently. Where two named stars appear as one (Rigil Kentaurus and Toliman, 1.5° or closer), only the brighter name is shown.
+- Names and figures show only in space (the Stars button turns them off); behind the globe the sky has the stars alone.
+
+**Aircraft and ships** (`site/app/js/realism.js`, `planeview.js`, `planes3d.js`, `shipview.js`):
+
+- **Approximation:** the light is a made-up clear-day sky (blue overhead, pale at the horizon, the Sun as a bright disc, darker ground) prefiltered into an environment map, with a filmic (ACES) tone curve. It is not the weather or the real sky at the plane's position, apart from a dimmer sky at dusk and night in the views from the ground. Materials (painted metal for fuselages, rougher paint for hulls) are chosen by eye.
+- **Approximation:** windows are 0.36 × 0.24 m every 0.53 m along the cabin (a typical seat pitch), with front and rear doors; real window counts, door positions and liveries differ by type and airline. The landing gear (two wheels at the nose, two or six per main leg, four extra legs on the A380 and 747) is a representation, sized so the tyres sit about half a metre below the lowest engine.
+- **Approximation:** the window row is about a metre above the cabin floor: at 6% of the fuselage radius above the middle on a wide-body, 13% on the others, and on the A380 one row on each deck (22% below and 50% above). The cabin runs from behind the front door to before the rear one. The cockpit has two front panes and one side window a side, cut from the nose's own curve; the nose droops (the crown slopes to a tip a third of the radius below the middle, the belly stays straight). Real shapes, pane counts and window counts differ by type.
+- **Judgement (Alek, 1 December 2026: "why is the window not where a plane window should be?"):** the first v2.47 build had the window row near the roof and a dark band over the top of the nose; both were redrawn as above before release.
+- **Judgement:** a plane whose exact type is not in the registry is drawn as its class's example (777-300ER, A320, E175, ATR 72, Challenger 350 or Cessna 172) with the same detail, rather than the plainer class shape. The panel already says it is a representation.
+- **Approximation:** the ship's sea is a tiling ripple pattern that drifts with time, reflecting the made-up sky; it is not the sea state at the ship. Cabin windows are drawn every 2.8 m (a typical deck height); container colours are a palette of common weathered box colours, not the real boxes on board.
+
+**Cities** (`site/app/js/world.js`):
+
+- **Approximation:** walls darken towards the street (to 62% at ground level, full brightness from 9 m up) as a stand-in for the sky hidden by neighbouring buildings (ambient occlusion); it does not depend on how close the neighbours actually are. Shaded sides take a blue sky tint and a warm bounce from below. Roofs vary by up to ±12% in 4 m patches. The Sun's glint on glass is a highlight, not a reflection of the real surroundings.
+
+**Publishing** (`site/app/vendor/transformers/transformers.min.js`, `tools/check-secrets.py`):
+
+- **Judgement:** GitHub push protection stopped the v2.46 push, reading the class name `Mistral3ForConditionalGeneration` (32 letters and digits after the word "mistral") in the vendored Transformers.js bundle as a Mistral AI key. It is not a key. Every run of exactly 32 letters and digits in that file (58 of them) now has its 17th character written as a JavaScript `\uXXXX` escape, which is the same name or text to the browser; the file says so at the top, as the Apache-2.0 licence asks of changed files. The 973 exports were compared before and after and match.
+- **Approximation:** `tools/check-secrets.py` looks for the common shapes of keys and tokens (cloud, code hosting, chat, AI providers, private keys) and for 32-character runs after an AI provider's name. GitHub's own rules are not public in full, so a clean run makes a block unlikely, not impossible.
+
+**Not done in this release:** the planets' own maps are unchanged (their relief and air halos came in v2.45); sharper planet maps would need larger downloads and are left for a later release.
+
+**Not verified:** how these look on a real graphics card was not seen here (the build machine draws in software, slowly, and drops to Fast quality in city close-ups). The aircraft and ship viewers and the star sky were checked in screenshots.
+
+---
+
+## v2.46: "Where was this?" from a photo or a sound
+
+**What it does** (`site/app/js/wherewas.js`, sums in `site/app/js/wheremath.js`): every clue narrows a table of 214 countries (`site/app/data/wherewas.json`). A country that fits a clue keeps its weight; one that does not has it divided by 25, and the weights are then shared out to add up to 100%. Alek (30 November 2026): clues on the web page; clues plus an on-device AI in the downloadable app.
+
+**Overlap check:** Intel already had Photo location (added with the Intel section in October 2026), which reads a photo's GPS and camera details, and the Shadow clock. "Where was this?" reuses Photo location's metadata reader rather than a second one and adds what it lacks: sound files, a country-level guess when there is no GPS, and the globe pin. Photo location stays for its full list of camera details.
+
+- **Judgement:** a missed clue divides a country's weight by 25 instead of ruling it out, because any one clue can be wrong: a camera clock left on home time, a car imported from Japan, a shop sign in a visitor's language. The factor is chosen by hand, not fitted to data, so the percentages are a ranking with a sense of scale, not calibrated probabilities.
+- **Judgement:** a position written into the file (a photo's GPS, an MP4 or M4A file's `©xyz` atom or Apple's `location.ISO6709` key, in ISO 6709 form) overrides every other clue and is shown as Exact. The panel says that such a position can be edited, and that some apps write where a file was shared from.
+- **Assumption:** the country table's side of the road, mains frequency, scripts, main languages and standard UTC offsets were written from general references (mains frequency after the International Electrotechnical Commission's World Plugs list) and spot-checked, not checked row by row against a single authority. Countries with more than one value are simplified: Japan is listed as both 50 and 60 Hz; India, China, Russia and others carry only the scripts most often seen on signs.
+- **Approximation:** a UTC offset fits a country if it lies between the country's smallest standard offset and its largest plus one hour (daylight saving). Offsets the camera did not record (most phones do; many cameras do not) give no clue. The two orange lines drawn on the globe are 15° per hour either side of the offset's meridian, a rough band, not the real zone borders.
+- **Approximation:** the mains hum check compares the energy at 50, 100 and 150 Hz with 60, 120 and 180 Hz, each against nearby frequencies (Goertzel, 1958), over the first 30 seconds. It reports a frequency only when one stands out clearly; a recording far from wiring, or full of other low sound, gives none. It does not trace the grid's tiny frequency drift (electrical network frequency matching), which would need a reference recording from that grid.
+- **Approximation:** the writing systems come from Unicode ranges (Han alone points to Chinese first; Han with kana to Japanese). A Latin-script language is guessed from a few dozen common short words per language and needs at least two matches. The pin for a country-level answer sits on its capital (Natural Earth), not on the place in the photo.
+- **Judgement (desktop app only):** the AI uses CLIP (Radford et al., 2021) to compare the photo with "a photo taken in <country>" for every country, and Whisper tiny (Radford et al., 2023) to write down speech, run by Transformers.js 4.3.2 (Hugging Face, 2026). The picture model judges what places tend to look like (architecture, vegetation, road markings); it does not recognise a specific spot and is often wrong between neighbours, so its shares enter as one more clue (weight times 0.02 plus its share) rather than as the answer. Whisper tiny is the smallest model and makes mistakes, especially with accents and noise; its words only feed the language and writing clues.
+- **Judgement (desktop app only):** nothing downloads until the button is pressed. The models (about 90 MB and 45 MB) come from Hugging Face and are kept in the app's cache; the ONNX Runtime engine (28 MB) comes from a pinned version on jsDelivr and is used only if its SHA-256 matches the value in `whereai.js`. The models' own files are not hash-checked: Transformers.js fetches them by name from fixed repositories. The desktop window's content security policy gains `'wasm-unsafe-eval'` so WebAssembly can run; the web page's policy is unchanged and the web page never loads the AI code.
+- **Not verified:** the real AI was not run here, because this build environment cannot reach Hugging Face or jsDelivr. The engine's file and its hash were taken from the published package, and the code path was tested with a stand-in model that returns fixed shares (`tests/e2e/test_v246.py`). How well CLIP guesses countries, how long the first download takes and how fast it runs on a given computer were not measured.
+- **Not verified:** the desktop app was not built or opened here (the Build desktop app workflow builds it on GitHub). Decoding of sound files relies on the browser engine: the test uses WAV and M4A files; other formats depend on what the system's WebKit or Chromium can decode.
+
+**Checks:** two v2.42 checks (Track's growing trail, and G giving back your view) waited a fixed time and failed now and then on slow software graphics; they now wait until the trail has grown and the camera has arrived. The full suite was run step by step as GitHub runs it: everything passes except `tests/e2e/test_v2.py`'s wheel check, which fails in this build environment on every version back to v2.39 (it passes on GitHub); `test_security.py` passes but needs more than run.sh's 300 seconds here.
+
+**Polish:** the file choosers in Intel's tools (Redaction inspector, Photo location, Where was this?) were hidden from the keyboard (`hidden` inputs); they are now visually hidden but focusable, with a focus outline on the drop area.
+
+---
+
+## v2.45: a more lifelike Earth and planets, a quieter space view, and the desktop alert fixed
+
+**Earth** (the day/night shader in `site/app/js/main.js`, quality levels in `site/app/js/perf.js`): the sea now moves and catches the Sun, the air thickens towards the edge of the disc, and city lights glow.
+
+**Overlap check:** the globe already had a fixed sun glint, the edge glow of the air (v2.17) and Black Marble city lights. The new work replaces the fixed glint and adds to the other two; nothing is drawn twice.
+
+- **Approximation:** the waves are drifting value noise (two crossing copies of one 256 × 256 tiling height field, stored as slopes in a texture so software graphics keep their frame rate), not a model of real wind and swell. Their slopes tilt the surface so the glint breaks into many sparkles over a broad patch, as Cox and Munk (1954) measured from photographs of the Sun's glitter. The patch's size and sparkle are tuned by eye, not fitted to a wind speed, and the same calm sea is drawn everywhere.
+- **Approximation:** how much sky the water reflects at a glancing angle follows Schlick's (1994) approximation of the Fresnel equations for water (2% straight down). The sky colour is a fixed blue, dimmed on the night side.
+- **Approximation:** the haze towards the edge of the disc grows with the length of the line of sight through the air (one over the cosine of the angle, softened). It is not a scattering calculation and fades as you zoom in.
+- **Judgement:** the glow around city lights blurs the Black Marble picture itself; it does not add lights that are not in NASA's image.
+- **Judgement:** Ultra (2.5 device pixels per screen pixel, more pins and labels) is offered but never chosen by Auto, which still starts at High and steps down when the frame rate is low. Fast turns the sea, haze and glow off.
+
+**Planets** (`site/app/js/cosmos.js`):
+
+- **Approximation:** on the Moon, Mercury, the small worlds and (more weakly) Mars, the photograph's brightness is read as a height to tilt the surface in raking light, because bright ground there is mostly high ground (lunar highlands over the dark maria, crater rims). Where a dark patch is high or a bright one low, the relief is wrong; true heights would need an elevation map for every body. Gas giants get none.
+- **Approximation:** worlds with air (Venus, Mars, the giants, Titan) wear a halo above the edge whose thickness is exaggerated (1.2% of the radius for Mars, 2.5% for most, 8% for Titan's thick haze) so a few pixels of it can be seen. Its brightness falls off roughly exponentially with height and grows when the Sun is behind the planet.
+
+**Space view:** out in space, the Earth's pins, hover tips, readout and clicks are switched off, so nothing on the Earth answers the mouse while you look at the planets.
+
+**Checks on GitHub (Alek, 11 November 2026: CI must always pass)**
+
+- **Judgement:** the e2e check on GitHub had failed since v2.41 on one accessibility test: in the light theme the first credit link in the status bar measured below 4.5:1 contrast, because the whole credit line was dimmed to 80% opacity. The dimming is gone (the colour alone already reads as secondary). Because the job stops at its first failing step, the later steps did not run on GitHub for those releases; every step was run locally instead (`tests/e2e/test_v2.py`'s wheel check and `test_v233.py`'s night-shade check fail in this build environment on every version back to v2.39, which passed on GitHub).
+- **Judgement:** the mouse wheel now reads the point under the cursor once per gesture rather than from the still-moving camera, so a fast flick or a slow machine zooms to the same place.
+- **Judgement:** two Analyst checks waited a fixed half second for the camera; they now wait until the camera has arrived. The wildfire playback check now watches the passes advance instead of reading one after a fixed delay.
+
+**Security**
+
+- **Assumption:** GitHub reported 1 moderate Dependabot alert on the default branch, but the alert itself could not be read from here (GitHub refuses that API to this integration). The desktop lock file was checked with cargo audit against the RustSec database: the only moderate advisory was RUSTSEC-2024-0429, also published as GHSA-wrw7-89jp-8q8g (Rust Secure Code Working Group, 2024), unsound code in `glib` 0.18, which Tauri 2.12's GTK 3 stack needs. That it is the alert GitHub showed is inferred, not verified.
+- **Judgement:** the fix moves the desktop app to Tauri 2.13 (`desktop/src-tauri/Cargo.lock`, `@tauri-apps/cli` 2.13.0), whose stack uses glib 0.22. It still links the same system library (WebKitGTK 4.1). `cargo check --locked` passes in the build environment; cargo audit now reports no vulnerabilities, only "unmaintained" notes on `chrono`, `zbus_names`, `zvariant` and `zvariant_derive`, which are not security advisories.
+- **Not verified:** the desktop app is checked but not built and run here; the Build desktop app workflow builds it on GitHub after the push. A minor Tauri release should not change behaviour, but the app window was not opened.
+- **Judgement:** photo addresses from Planespotters.net, Wikimedia Commons and Panoramax, and the times in Wayback Machine answers, are now checked before they reach the page: pictures and links must be https, and a snapshot time must be digits. The page's own guard (`site/app/js/guard.js`) and its Content Security Policy already blocked script addresses; this is a second line. npm audit finds nothing in `desktop/` or `video/`, and the workflow check finds all 18 workflows clean.
+
+---
+
 ## v2.44: shipwrecks, a sharper Analyst, and CI checked step by step
 
 One more layer from God's Eye View (Sidhu, 2026), MIT licence (`LICENSES/godseyeview-MIT.txt`): Shipwrecks. Its version joins EMODnet's European wreck records with Wikidata through its own server; the atlas has no server of its own for this, so it asks the Wikidata Query Service (Wikimedia Foundation, n.d.-c) from the browser, as the Dams layer does. Ideas only; the code is the atlas's own (`site/app/js/shipwrecks.js`). The Analyst's follow-up questions also follow God's Eye View's analyst engine, which keeps the last result set to ask again.

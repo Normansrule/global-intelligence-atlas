@@ -73,3 +73,6 @@ jobs:
       - name: Actions pinned to commits, no event text in shell commands
         shell: bash
         run: python3 tools/check-workflows.py .github/workflows | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: No strings shaped like keys or tokens (what GitHub push protection looks for)
+        shell: bash
+        run: python3 tools/check-secrets.py | tee -a "$GITHUB_STEP_SUMMARY"

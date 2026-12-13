@@ -201,7 +201,7 @@ export const ld = { id: null, l: null, fat: null, builtAt: 0, timer: null, az: n
 export function launchHtml(l) {
   const vids = (l.vids ?? []).filter((v, i, a) => a.findIndex((x) => x.url === v.url) === i).slice(0, 2);
   return `<div class="ld" data-launch="${esc(l.id)}">
-    ${l.image ? `<img class="newsimg" src="${esc(l.image)}" alt="" loading="lazy" onerror="this.remove()"/>` : ''}
+    ${l.image ? `<img class="newsimg" src="${esc(l.image)}" alt="" loading="lazy" data-fallback="remove"/>` : ''}
     <p class="cd-line" id="ld-line"></p>
     <div class="ld-count" id="ld-count"><b class="countdown" data-net="${l.net}">${countdown(l.net - Date.now())}</b><span id="ld-status"></span></div>
     ${vids.length ? `<div class="row">${vids.map((v, i) => `<a class="btn${v.live ? '' : ' ghost'}" href="${esc(v.url)}" target="_blank" rel="noopener"${v.title ? ` title="${esc(v.title)}"` : ''}>${v.live ? '● Watch live' : i ? 'Another webcast' : 'Watch webcast'}</a>`).join('')}</div>` : ''}
@@ -303,7 +303,7 @@ export async function launchFill(l, { stillOpen, countryAt, refresh, byIso3 = ()
     cSec.hidden = false; if (crew.length) cSec.open = true;
     cEl.innerHTML = `${craft?.spacecraft ? `<p class="cd-key">${esc(craft.spacecraft.name)}${craft.spacecraft.serial_number ? ` (${esc(craft.spacecraft.serial_number)})` : ''}${craft.destination ? ` to <b>${esc(craft.destination)}</b>` : ''}.</p>` : ''}
       ${crew.length ? `<ul class="ld-crew">${crew.map((c, i) => { const a = c.astronaut ?? {}; const dob = Date.parse(a.date_of_birth); const age = Number.isFinite(dob) ? Math.floor((l.net - dob) / (365.25 * 86_400_000)) : null; const days = isoSeconds(a.time_in_space); const first = !a.first_flight || Date.parse(a.first_flight) >= l.net - 86_400_000;
-        return `<li style="--i:${i}">${a.profile_image ? `<img src="${esc(a.profile_image)}" alt="" loading="lazy" onerror="this.remove()"/>` : `<span class="ld-face">${unitSvg('person', 22)}</span>`}<span><b>${a.wiki ? `<a href="${esc(a.wiki)}" target="_blank" rel="noopener">${esc(a.name)}</a>` : esc(a.name ?? '—')}</b><small>${esc(c.role?.role ?? 'Crew')}${a.agency?.name ? ` · ${esc(a.agency.abbrev || a.agency.name)}` : ''}${a.nationality ? ` · ${esc(a.nationality)}` : ''}</small><small>${age != null ? `${fmt(age)} years old · ` : ''}${first ? '<b>first spaceflight</b>' : days ? `${fmt(days / 86400)} days in space so far` : 'has flown before'}</small></span></li>`; }).join('')}</ul>` : ''}`;
+        return `<li style="--i:${i}">${a.profile_image ? `<img src="${esc(a.profile_image)}" alt="" loading="lazy" data-fallback="remove"/>` : `<span class="ld-face">${unitSvg('person', 22)}</span>`}<span><b>${a.wiki ? `<a href="${esc(a.wiki)}" target="_blank" rel="noopener">${esc(a.name)}</a>` : esc(a.name ?? '—')}</b><small>${esc(c.role?.role ?? 'Crew')}${a.agency?.name ? ` · ${esc(a.agency.abbrev || a.agency.name)}` : ''}${a.nationality ? ` · ${esc(a.nationality)}` : ''}</small><small>${age != null ? `${fmt(age)} years old · ` : ''}${first ? '<b>first spaceflight</b>' : days ? `${fmt(days / 86400)} days in space so far` : 'has flown before'}</small></span></li>`; }).join('')}</ul>` : ''}`;
     setSum('ld-crew-sum', crew.length ? `${fmt(crew.length)} on board` : 'uncrewed');
   }
 
@@ -345,7 +345,7 @@ export async function launchFill(l, { stillOpen, countryAt, refresh, byIso3 = ()
   const mEl = document.getElementById('ld-mission');
   if (mEl) {
     const m = r.mission ?? {}; const who = (m.agencies ?? []).map((a) => a.name).filter(Boolean); const upd = (r.updates ?? [])[0]; const patches = (r.mission_patches ?? []).filter((p) => /^https:/.test(p.image_url ?? '')).slice(0, 3);
-    mEl.innerHTML = `${patches.length ? `<div class="ld-patches">${patches.map((p) => `<img src="${esc(p.image_url)}" alt="${esc(p.name ?? 'Mission patch')}" title="${esc(p.name ?? '')}" loading="lazy" onerror="this.remove()"/>`).join('')}</div>` : ''}
+    mEl.innerHTML = `${patches.length ? `<div class="ld-patches">${patches.map((p) => `<img src="${esc(p.image_url)}" alt="${esc(p.name ?? 'Mission patch')}" title="${esc(p.name ?? '')}" loading="lazy" data-fallback="remove"/>`).join('')}</div>` : ''}
       <p>${esc(l.desc || 'No mission description published yet.')}</p>
       <dl class="sd-rec"><dt>Kind</dt><dd>${esc(l.mtype || '—')}</dd>${who.length ? `<dt>For</dt><dd>${esc(who.join(', '))}</dd>` : ''}${(r.program ?? []).length ? `<dt>Programme</dt><dd>${esc(r.program.map((p) => p.name).join(', '))}</dd>` : ''}<dt>Launched by</dt><dd>${esc(l.provider || '—')}${r.launch_service_provider?.successful_launches != null ? `, ${fmt(r.launch_service_provider.successful_launches)} successful launches` : ''}</dd></dl>
       ${upd?.comment ? `<p class="cd-key ld-upd">Latest note${upd.created_by ? ` from ${esc(upd.created_by)}` : ''}${Date.parse(upd.created_on) ? `, ${esc(dateWords(Date.parse(upd.created_on)))}` : ''}: “${esc(upd.comment)}”</p>` : ''}

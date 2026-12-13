@@ -9,6 +9,8 @@
 // the card says so rather than showing a drawing. Pure helpers are exported for tests.
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/** v2.45 only https addresses from a feed become a picture or a link (no javascript:, data: or plain http). */
+export const httpsOnly = (u) => (/^https:\/\/[^\s"'<>]+$/i.test(String(u ?? '')) ? String(u) : '');
 const strip = (h) => String(h ?? '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
 
 export const planespottersUrl = (hex) => `https://api.planespotters.net/pub/photos/hex/${encodeURIComponent(String(hex).toLowerCase())}`;
@@ -19,8 +21,8 @@ export const commonsSearchUrl = (q) => `${COMMONS}&generator=search&gsrnamespace
 
 /** Planespotters answer → photos [{src, page, by, licence}]. */
 export function parsePlanespotters(j) {
-  return (j?.photos ?? []).filter((p) => p?.thumbnail_large?.src || p?.thumbnail?.src).slice(0, 3)
-    .map((p) => ({ src: p.thumbnail_large?.src ?? p.thumbnail.src, page: p.link, by: p.photographer || 'Planespotters.net', licence: '© the photographer, via Planespotters.net' }));
+  return (j?.photos ?? []).filter((p) => httpsOnly(p?.thumbnail_large?.src || p?.thumbnail?.src)).slice(0, 3)
+    .map((p) => ({ src: httpsOnly(p.thumbnail_large?.src || p.thumbnail.src), page: httpsOnly(p.link) || 'https://www.planespotters.net/', by: p.photographer || 'Planespotters.net', licence: '© the photographer, via Planespotters.net' }));
 }
 /** Commons query answer → photos (raster photographs only, nearest / best first). */
 export function parseCommons(j, max = 6) {
@@ -28,10 +30,10 @@ export function parseCommons(j, max = 6) {
   const out = [];
   for (const p of pages) {
     const ii = p.imageinfo?.[0]; if (!ii) continue;
-    const src = ii.thumburl || ii.url; if (!src || !/\.(jpe?g|png|webp)(\?|$)/i.test(ii.url ?? src)) continue;
+    const src = httpsOnly(ii.thumburl || ii.url); if (!src || !/\.(jpe?g|png|webp)(\?|$)/i.test(ii.url ?? src)) continue;
     const m = ii.extmetadata ?? {};
     if (/map|diagram|logo|flag|coat of arms|locator/i.test(p.title ?? '')) continue;
-    out.push({ src, page: ii.descriptionurl, by: strip(m.Artist?.value) || 'Wikimedia Commons contributor', licence: strip(m.LicenseShortName?.value) || 'see the file page', title: String(p.title ?? '').replace(/^File:/, '').replace(/\.[a-z]+$/i, '') });
+    out.push({ src, page: httpsOnly(ii.descriptionurl) || 'https://commons.wikimedia.org/', by: strip(m.Artist?.value) || 'Wikimedia Commons contributor', licence: strip(m.LicenseShortName?.value) || 'see the file page', title: String(p.title ?? '').replace(/^File:/, '').replace(/\.[a-z]+$/i, '') });
     if (out.length >= max) break;
   }
   return out;

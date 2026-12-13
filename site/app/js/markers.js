@@ -214,7 +214,7 @@ export class MarkerRenderer {
     this.rescale(zk);
   }
   rescale(zk) {
-    const b = this.base; const n = this.cols.count;
+    const b = this.base; const n = Math.min(this.cols.count, this.points.length, b.length / 7); // v2.53: the caller's list may have been emptied since
     for (let i = 0; i < n; i++) {
       const pt = this.points[i];
       const rw = Math.max(0.0004, (pt.r ?? 0.2) * zk * D2R * R);

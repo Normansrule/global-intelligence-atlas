@@ -93,7 +93,7 @@ export function installNewsDesk(x) {
   // The story's own picture from the publisher's feed. Underneath sits a tile with the publisher's initials,
   // so a story without a picture, or one whose picture will not load, still lines up with the rest.
   const initials = (n) => String(n ?? '').replace(/\(.*?\)/g, '').split(/\s+/).filter((w) => /^[A-Z0-9]/.test(w)).slice(0, 2).map((w) => w[0]).join('') || '·';
-  const thumb = (i, p) => `<span class="news-thumb news-own-${esc(p?.owner ?? 'commercial')}" aria-hidden="true"><b>${esc(initials(p?.name ?? i.p))}</b>${/^https:\/\//.test(i.i ?? '') ? `<img src="${esc(i.i)}" alt="" loading="lazy" decoding="async" onerror="this.remove()"/>` : ''}</span>`;
+  const thumb = (i, p) => `<span class="news-thumb news-own-${esc(p?.owner ?? 'commercial')}" aria-hidden="true"><b>${esc(initials(p?.name ?? i.p))}</b>${/^https:\/\//.test(i.i ?? '') ? `<img src="${esc(i.i)}" alt="" loading="lazy" decoding="async" data-fallback="remove"/>` : ''}</span>`;
   function headlineList(j) {
     const t = filt.text.toLowerCase();
     const items = (j.items ?? []).filter((i) => (filt.region === 'all' || i.r === filt.region) && (!t || i.t.toLowerCase().includes(t) || (PUB[i.p]?.name ?? '').toLowerCase().includes(t)));

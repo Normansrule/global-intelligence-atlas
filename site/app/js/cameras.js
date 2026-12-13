@@ -22,7 +22,7 @@ export function stopCameraMedia() { clearInterval(camTimer); camTimer = null; if
 export function camerasLayer(api) {
   return {
     id: 'cameras', group: 'cams', label: 'Live traffic cameras', swatch: '#7ed6c4', on: false, viewDependent: true, pin: 'camera',
-    sources: ['caltrans', 'nycdot', 'tfl', 'hktd', 'digitraffic', 'on511', 'ab511', 'autobahn', 'drivebc', 'nzta', 'twfreeway', 'qc511', 'nswlive', 'vegagerdin', 'dgt', 'az511', 'fl511', 'ga511', 'drivenc', 'la511', 'yegtraffic', 'indot', 'midrive', 'wsdot', 'ottawatraffic', 'torontocams', 'transtar', 'ndot', 'udot', 'odot', 'ltasg', 'mlitriver', 'autostrade', 'trafikverket', 'nadmorski24', 'eurocams', 'osiris'],
+    sources: ['caltrans', 'nycdot', 'tfl', 'hktd', 'digitraffic', 'on511', 'ab511', 'autobahn', 'drivebc', 'nzta', 'twfreeway', 'qc511', 'nswlive', 'vegagerdin', 'dgt', 'az511', 'fl511', 'ga511', 'drivenc', 'la511', 'yegtraffic', 'indot', 'midrive', 'wsdot', 'ottawatraffic', 'torontocams', 'transtar', 'ndot', 'udot', 'odot', 'ltasg', 'mlitriver', 'autostrade', 'trafikverket', 'nadmorski24', 'eurocams', 'osiris', 'otcm'],
     async load() {
       const d = await getLocal('data/cameras.json').catch(() => { throw new Error('the camera list has not been collected yet — run the “Refresh camera data” workflow once (see the README)'); });
       const src = d.sources.map((s) => s.name);
@@ -43,7 +43,7 @@ export function camerasLayer(api) {
       what: 'Public road cameras published by transport agencies: California, Washington, Oregon, Nevada, Utah, Arizona, Texas, Louisiana, Florida, Georgia, North Carolina, Indiana, Michigan and New York City; British Columbia, Alberta, Ontario, Québec, Edmonton, Ottawa and Toronto; London, Finland, Germany, Spain, Italy, Sweden, Poland, Iceland and the Balkans; Hong Kong, Taiwan, Singapore and Japan; New Zealand and New South Wales. Zoom in to see camera pins; click one to watch it. Most show a still image that refreshes every 15 seconds; many Caltrans cameras stream live video, London’s JamCams play a short recent clip and Taiwan’s freeway cameras are live motion pictures. Mainland China’s road agencies publish no open camera feeds, so Hong Kong and Taiwan are the cameras in the region.',
       how: 'Agencies publish open lists of their cameras with a snapshot address. A GitHub Action collects the lists every day into one file for this site; the pictures themselves always come straight from the agency when you open a camera, so they are as fresh as the agency makes them.',
       try: 'Open a freeway camera at rush hour, then switch on Live flights near the same city and watch the approach path overhead.',
-      refs: ['caltrans', 'nycdot', 'tfl', 'hktd', 'digitraffic', 'on511', 'ab511', 'autobahn', 'drivebc', 'nzta', 'twfreeway', 'qc511', 'nswlive', 'vegagerdin', 'dgt', 'az511', 'fl511', 'ga511', 'drivenc', 'la511', 'yegtraffic', 'indot', 'midrive', 'wsdot', 'ottawatraffic', 'torontocams', 'transtar', 'ndot', 'udot', 'odot', 'ltasg', 'mlitriver', 'autostrade', 'trafikverket', 'nadmorski24', 'eurocams', 'osiris'],
+      refs: ['caltrans', 'nycdot', 'tfl', 'hktd', 'digitraffic', 'on511', 'ab511', 'autobahn', 'drivebc', 'nzta', 'twfreeway', 'qc511', 'nswlive', 'vegagerdin', 'dgt', 'az511', 'fl511', 'ga511', 'drivenc', 'la511', 'yegtraffic', 'indot', 'midrive', 'wsdot', 'ottawatraffic', 'torontocams', 'transtar', 'ndot', 'udot', 'odot', 'ltasg', 'mlitriver', 'autostrade', 'trafikverket', 'nadmorski24', 'eurocams', 'osiris', 'otcm'],
     },
   };
 }
@@ -67,7 +67,7 @@ export async function openCamera(c, api, near = null) {
       <a class="btn ghost" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${c.lat},${c.lng}" target="_blank" rel="noopener">Street View here</a>
       <button class="btn ghost" data-surround="${c.lat},${c.lng}" data-surround-label="${esc(c.name)}">3D surroundings</button></div>
     <div id="surround-3d" hidden></div>
-    ${nearby.length ? `<h4>Nearby cameras</h4><div class="camwall">${nearby.map(({ x, km }) => `<button class="camtile" data-cam="${esc(x.id)}">${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"/>` : '<img alt=""/>'}<span>${esc(x.name)}</span><small>${km < 10 ? km.toFixed(1) : Math.round(km)} km</small></button>`).join('')}</div>` : ''}
+    ${nearby.length ? `<h4>Nearby cameras</h4><div class="camwall">${nearby.map(({ x, km }) => `<button class="camtile" data-cam="${esc(x.id)}">${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy" data-fallback="hide"/>` : '<img alt=""/>'}<span>${esc(x.name)}</span><small>${km < 10 ? km.toFixed(1) : Math.round(km)} km</small></button>`).join('')}</div>` : ''}
     <p class="muted">Images are published by ${esc(c.source)} and are shown as-is. If a picture is grey or stale, the camera is offline on the agency’s side.</p>`, `cam:${c.id}`);
   const img = document.getElementById('cam-img');
   img.onerror = () => { const s = document.getElementById('cam-status'); if (s) s.textContent = 'This camera is not sending images right now.'; };
@@ -183,7 +183,7 @@ export function openWall(api) {
   if (!el) { el = document.createElement('div'); el.id = 'wall'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Camera wall'); document.body.appendChild(el); }
   const bust = (u) => (/mjpg|mjpeg/i.test(u) ? u : `${u}${u.includes('?') ? '&' : '?'}t=${Date.now()}`); // live MJPEG streams are never reloaded
   el.innerHTML = `<div class="wall-head"><b>Camera wall</b><span>${near.length} cameras nearest the centre of your view · refreshing every 20 s</span><button class="icon" id="wall-close" aria-label="Close camera wall">${ui('close')}</button></div>
-    <div class="wall-grid">${near.map(({ c, km }) => `<button class="wall-tile" data-walltile="${esc(c.id)}"><img src="${esc(bust(c.img))}" alt="" onerror="this.style.visibility='hidden'"/><span><b>${esc(c.name)}</b><small>${esc(c.source)} · ${km < 10 ? km.toFixed(1) : Math.round(km)} km</small></span><i class="live-dot"></i></button>`).join('')}</div>`;
+    <div class="wall-grid">${near.map(({ c, km }) => `<button class="wall-tile" data-walltile="${esc(c.id)}"><img src="${esc(bust(c.img))}" alt="" data-fallback="hide"/><span><b>${esc(c.name)}</b><small>${esc(c.source)} · ${km < 10 ? km.toFixed(1) : Math.round(km)} km</small></span><i class="live-dot"></i></button>`).join('')}</div>`;
   el.hidden = false;
   clearInterval(wallTimer);
   wallTimer = setInterval(() => el.querySelectorAll('.wall-tile img').forEach((img, k) => { if (!/mjpg|mjpeg/i.test(near[k].c.img)) img.src = bust(near[k].c.img); }), 20_000);

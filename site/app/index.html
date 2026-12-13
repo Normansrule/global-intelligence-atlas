@@ -5,7 +5,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https: http:; media-src 'self' data: blob: https: http:; connect-src 'self' data: blob: https: wss: ipc: http://ipc.localhost; worker-src 'self' blob:; frame-src https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https: http:; media-src 'self' data: blob: https: http:; connect-src 'self' data: blob: https: wss: ipc: http://ipc.localhost; worker-src 'self' blob:; frame-src https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Global Intelligence Atlas (GIA) — a 3D Earth to explore and learn from</title>
@@ -47,6 +47,8 @@
   <link rel="modulepreload" href="js/tours.js" />
   <link rel="modulepreload" href="js/moon.js" />
   <link rel="modulepreload" href="js/extras.js" />
+  <link rel="modulepreload" href="js/keys.js" />
+  <link rel="modulepreload" href="js/crumbs.js" />
   <link rel="modulepreload" href="js/sky.js" />
   <link rel="modulepreload" href="js/fatlines.js" />
   <link rel="modulepreload" href="js/pulses.js" />
@@ -63,6 +65,9 @@
   <link rel="modulepreload" href="js/worldcams.js" />
   <link rel="modulepreload" href="js/networks.js" />
   <link rel="modulepreload" href="js/hud.js" />
+  <link rel="modulepreload" href="js/earthfx.js" />
+  <link rel="modulepreload" href="js/holo.js" />
+  <link rel="modulepreload" href="js/citymode.js" />
   <link rel="modulepreload" href="js/markers.js" />
   <link rel="modulepreload" href="js/perf.js" />
   <link rel="modulepreload" href="js/clock.js" />
@@ -70,6 +75,10 @@
   <link rel="modulepreload" href="js/wildlife.js" />
   <link rel="modulepreload" href="js/trace.js" />
   <link rel="modulepreload" href="js/intel.js" />
+  <link rel="modulepreload" href="js/wherewas.js" />
+  <link rel="modulepreload" href="js/handoff.js" />
+  <link rel="modulepreload" href="js/scenes.js" />
+  <link rel="modulepreload" href="js/sunclock.js" />
   <link rel="modulepreload" href="js/newsdesk.js" />
   <link rel="modulepreload" href="js/wind.js" />
   <link rel="modulepreload" href="js/hazards.js" />
@@ -99,10 +108,16 @@
   <link rel="modulepreload" href="js/firetracker.js" />
   <link rel="modulepreload" href="js/planes3d.js" />
   <link rel="modulepreload" href="js/planeview.js" />
+  <link rel="modulepreload" href="js/planemodels.js" />
+  <link rel="modulepreload" href="js/flightstatus.js" />
   <link rel="modulepreload" href="js/surroundings.js" />
   <link rel="modulepreload" href="js/ais.js" />
+  <link rel="modulepreload" href="js/citytiles.js" />
   <link rel="modulepreload" href="js/redaction.js" />
   <link rel="modulepreload" href="js/photo-osint.js" />
+  <link rel="modulepreload" href="js/wheremath.js" />
+  <link rel="modulepreload" href="js/upload-guard.js" />
+  <link rel="modulepreload" href="js/sanitise.js" />
   <link rel="modulepreload" href="js/wildfire.js" />
   <link rel="modulepreload" href="js/aqi.js" />
   <link rel="modulepreload" href="js/landmarks.js" />
@@ -125,9 +140,12 @@
   <link rel="modulepreload" href="js/interstellar.js" />
   <link rel="modulepreload" href="js/gev.js" />
   <link rel="modulepreload" href="js/trackmath.js" />
+  <link rel="modulepreload" href="js/realism.js" />
   <link rel="modulepreload" href="js/newsangles.js" />
   <link rel="modulepreload" href="js/osint-core.js" />
   <link rel="modulepreload" href="js/landscape.js" />
+  <link rel="modulepreload" href="js/planeflight.js" />
+  <link rel="modulepreload" href="js/flightstatusmath.js" />
   <link rel="modulepreload" href="js/plss.js" />
   <!-- preload:end -->
   <link rel="manifest" href="../manifest.webmanifest" />
@@ -137,7 +155,7 @@
   <header class="topbar">
     <a class="brand" href="#" id="brand" title="Back to the whole Earth">
       <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" /><path d="M5 32h54M32 5c11 9 11 45 0 54M32 5c-11 9-11 45 0 54" /></svg>
-      <span>Global Intelligence Atlas</span><small class="ver">v2.44</small>
+      <span>Global Intelligence Atlas</span><small class="ver">v2.62</small>
     </a>
     <form class="search" id="search" role="search">
       <label class="sr" for="q">Search places and layers</label>
@@ -176,6 +194,7 @@
         <p class="muted">What the planet’s surface looks like. Satellite and Streets switch to detailed tiles as you zoom in.</p>
         <div class="basemaps" role="radiogroup" aria-label="Base map">
           <button data-base="daynight" role="radio">Day/night</button>
+          <button data-base="vivid" role="radio" title="The whole planet in daylight under the live clouds">Vivid</button>
           <button data-base="bluemarble" role="radio">Relief</button>
           <button data-base="gibs" role="radio" title="Yesterday's Earth from NASA's VIIRS instrument">NASA daily</button>
           <button data-base="imagery" role="radio">Satellite</button>
@@ -251,7 +270,7 @@
     <button class="icon" id="spin" title="Auto-rotate (R)" aria-label="Auto-rotate" aria-pressed="false"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button>
     <button class="icon" id="shot" title="Save a picture of the globe" aria-label="Save a picture of the globe"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
     <label class="quality" title="Rendering quality — Auto steps down if the frame rate drops"><span id="fps">— fps</span>
-      <select id="quality" aria-label="Rendering quality"><option value="auto">Auto</option><option value="high">High</option><option value="balanced">Balanced</option><option value="fast">Fast</option></select></label>
+      <select id="quality" aria-label="Rendering quality"><option value="auto">Auto</option><option value="ultra">Ultra</option><option value="high">High</option><option value="balanced">Balanced</option><option value="fast">Fast</option></select></label>
     <button class="icon mobile-only" id="open-layers" title="Layers" aria-label="Layers"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <div class="attribution" id="attribution"></div>
   </footer>

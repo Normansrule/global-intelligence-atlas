@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Global Intelligence Atlas — performance governor.
-//  • Quality levels (High / Balanced / Fast) cap pixel ratio and how many pins, cards, names and columns are drawn.
+//  • Quality levels (Ultra / High / Balanced / Fast) cap pixel ratio and how many pins, cards, names and columns are drawn.
 //  • Auto watches the real frame rate and steps down when the device struggles.
 //  • While you drag or zoom, heavy recomputation is postponed until the camera settles.
 export const LEVELS = {
-  high: { label: 'High', dpr: 1.75, px: 4.2e6, pins: 160, pinsPerLayer: 45, cards: 12, labels: 140, columns: 40000, atmosphere: true },
-  balanced: { label: 'Balanced', dpr: 1.25, px: 2.8e6, pins: 100, pinsPerLayer: 30, cards: 8, labels: 90, columns: 15000, atmosphere: true },
-  fast: { label: 'Fast', dpr: 0.85, px: 1.6e6, pins: 50, pinsPerLayer: 15, cards: 5, labels: 50, columns: 6000, atmosphere: false },
+  // v2.45 Ultra: the screen's full sharpness (up to 2.5 pixels per point, 9 million pixels), more of everything drawn,
+  // every realism effect at full strength. Chosen by hand; Auto starts at High and steps down if it must.
+  ultra: { label: 'Ultra', dpr: 2.5, px: 9e6, pins: 220, pinsPerLayer: 60, cards: 16, labels: 200, columns: 60000, atmosphere: true, fx: 1.25 },
+  high: { label: 'High', dpr: 1.75, px: 4.2e6, pins: 160, pinsPerLayer: 45, cards: 12, labels: 140, columns: 40000, atmosphere: true, fx: 1 },
+  balanced: { label: 'Balanced', dpr: 1.25, px: 2.8e6, pins: 100, pinsPerLayer: 30, cards: 8, labels: 90, columns: 15000, atmosphere: true, fx: 1 },
+  fast: { label: 'Fast', dpr: 0.85, px: 1.6e6, pins: 50, pinsPerLayer: 15, cards: 5, labels: 50, columns: 6000, atmosphere: false, fx: 0 },
 };
-const ORDER = ['high', 'balanced', 'fast'];
+const ORDER = ['ultra', 'high', 'balanced', 'fast'];
 
 export function installPerformance({ globe, $, toast, onChange }) {
   const renderer = globe.renderer();

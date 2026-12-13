@@ -9,13 +9,13 @@ def baltic(route):
     if 'meri.digitraffic.fi/api/ais/v1/locations' in u: return route.fulfill(status=200, body=BALTIC, headers={'Content-Type':'application/json','Access-Control-Allow-Origin':'*'})
     if 'meri.digitraffic.fi/api/ais/v1/vessels' in u: return route.fulfill(status=200, body='[]', headers={'Content-Type':'application/json','Access-Control-Allow-Origin':'*'})
     return handler(route)
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.44')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.62')}catch(e){}"
 with sync_playwright() as p:
     b=p.chromium.launch(args=ARGS); pg=b.new_page(viewport={'width':1440,'height':900}); errs=[]
     pg.on('pageerror', lambda e: errs.append(getattr(e,'stack',str(e))[:400]))
     pg.route('**/*', baltic); pg.add_init_script(INIT)
     pg.goto('http://localhost:8765/app/#@1.3,103.8,2.2&l=borders,ships', wait_until='commit'); pg.wait_for_timeout(14000)
-    check('version 2.44', pg.evaluate("() => gia.VERSION")=='2.44')
+    check('version 2.62', pg.evaluate("() => gia.VERSION")=='2.62')
     d=pg.evaluate("() => { const s=gia.state.data.ships; return s && { n: s.length, src: s.src, parts: gia.state.chan.ships?.particles.length, st: gia.state.lstatus.ships?.s } }")
     check('ships load worldwide from the snapshot', d and d['n']==4001 and d['src']=='world' and d['st']=='ok', d)
     check('ships drawn as one particle cloud', d and d['parts']==1, d)
@@ -33,6 +33,7 @@ with sync_playwright() as p:
     pg.evaluate("() => gia.health.show()"); pg.wait_for_timeout(2500)
     check('data health lists ships worldwide', 'Ships worldwide (AISStream)' in pg.inner_text('#notes-body'))
     # without a snapshot: the Baltic feed takes over
+    pg.close()  # v2.56: one page at a time (each renders the whole globe; slower software graphics since v2.52)
     pg2=b.new_page(viewport={'width':1280,'height':800}); pg2.on('pageerror', lambda e: errs.append(getattr(e,'stack',str(e))[:400]))
     pg2.route('**/*', baltic); pg2.route('**/live-data/ships.json*', lambda r: r.fulfill(status=404, body='404: Not Found', headers={'Access-Control-Allow-Origin':'*'})); pg2.add_init_script(INIT)
     pg2.bring_to_front(); pg2.goto('http://localhost:8765/app/#@60,24,1.2&l=borders,ships', wait_until='commit')
@@ -43,6 +44,7 @@ with sync_playwright() as p:
     pg2.evaluate("() => gia.select({layer:'ships', d: gia.state.data.ships[0]})"); pg2.wait_for_timeout(500)
     check('Baltic card names Fintraffic', 'Fintraffic Digitraffic' in pg2.inner_text('#notes-body'))
     # with a proxy: ships in view come from its /ais endpoint and follow the camera
+    pg2.close()  # v2.56: one page at a time (each renders the whole globe; slower software graphics since v2.52)
     pg3=b.new_page(viewport={'width':1280,'height':800}); pg3.on('pageerror', lambda e: errs.append(getattr(e,'stack',str(e))[:400])); seen=[]
     def proxied(route):
         u=route.request.url
@@ -58,6 +60,7 @@ with sync_playwright() as p:
     check('proxy adds ships in view and newer positions win', q['live']==2 and q['lat']==1.3 and q['extra'] and q['n']==4002, {**q, 'calls': seen[:2]})
     check('proxy box covers the view', seen and all(p in seen[0] for p in ['b=']), seen[:1])
     # desktop app: the page asks the Rust side (ais_collect) with the key saved under the layer
+    pg3.close()  # v2.56: one page at a time (each renders the whole globe; slower software graphics since v2.52)
     pg4=b.new_page(viewport={'width':1280,'height':800}); pg4.on('pageerror', lambda e: errs.append(getattr(e,'stack',str(e))[:400]))
     pg4.route('**/*', baltic)
     pg4.add_init_script(INIT + """

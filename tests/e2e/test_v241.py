@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.44');localStorage.setItem('gia-theme','%s');localStorage.removeItem('global-intelligence-atlas-drawings')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.62');localStorage.setItem('gia-theme','%s');localStorage.removeItem('global-intelligence-atlas-drawings')}catch(e){}"
 AXE_PATHS=[os.environ.get('AXE_JS', ''), '/tmp/axe/node_modules/axe-core/axe.min.js', '/tmp/claude-0/axe/node_modules/axe-core/axe.min.js']
 AXE_SHA='b511cd9dec01c76f4b2ad1723b66b6db37d4c2eb4ed199076e1829d9ee7b75e3'
 AXE=next((open(p).read() for p in AXE_PATHS if p and os.path.exists(p)), None)
@@ -25,7 +25,7 @@ with sync_playwright() as p:
     ctx=b.new_context(viewport={'width':1440,'height':900}, bypass_csp=True); pg=ctx.new_page(); pg.route('**/*', handler); pg.add_init_script(INIT % 'dark')
     pg.on('pageerror', lambda e: errors.append(str(e)))
     pg.goto('http://localhost:8765/app/#@46,8,1.1&l=sun,borders', wait_until='commit'); pg.wait_for_function("() => window.gia && gia.globe && gia.gev && gia.gev()", timeout=60000); pg.wait_for_timeout(2500)
-    check('version 2.44', pg.evaluate("() => gia.VERSION")=='2.44')
+    check('version 2.62', pg.evaluate("() => gia.VERSION")=='2.62')
     check('the four new layers are registered, with their sources', pg.evaluate("() => { const L = gia.layerManifest().layers; return ['worldradio','transit','bikeshare','drawings'].every((id) => L.some((m) => m.id === id && m.sources.every((s) => s.name))); }"))
 
     # ---------------------------------------------------------------- world radio
@@ -38,6 +38,8 @@ with sync_playwright() as p:
     pg.evaluate("() => { const r = document.querySelector('[data-radio-tuner]'); r.value = String(Math.min(Number(r.max), Number(r.value) + 7)); r.dispatchEvent(new Event('input', { bubbles: true })); }"); pg.wait_for_timeout(1800)
     after=pg.evaluate("() => document.querySelector('#notes h3').textContent")
     check('dragging the tuner opens the next station along the dial', before!=after and 'Radio Test' in after, (before, after))
+    try: pg.wait_for_function("() => /A\\. Photographer · CC BY-SA 4\\.0/.test(document.querySelector('#sel-photo')?.textContent ?? '')", timeout=20000)  # v2.56: the photo arrives later on slower software graphics
+    except Exception: pass
     check('the card shows a real photo strip, credited', pg.evaluate("() => /A\\. Photographer · CC BY-SA 4\\.0/.test(document.querySelector('#sel-photo')?.textContent ?? '')"))
     pg.wait_for_timeout(800); shot(pg, 'v241-radio.png')
     v=axe(pg, "'#notes'"); check('the radio card meets WCAG 2.2 AA (axe-core)', not v, v)

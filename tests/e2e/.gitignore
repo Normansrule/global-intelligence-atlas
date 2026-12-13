@@ -1,3 +1,4 @@
 *.jpg
 !tile.jpg
+!clouds-test.jpg
 __pycache__/

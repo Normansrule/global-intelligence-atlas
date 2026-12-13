@@ -49,8 +49,9 @@ export function installHud(api) {
     return res.sort((a, b) => b.n - a.n);
   }
 
+  const away = () => (document.body.dataset.scene ?? 'globe') !== 'globe'; // v2.61 not over space, docking or a hilltop
   function tick() {
-    if (el.hidden) return;
+    if (el.hidden || away()) return;
     const p = state.pov; const now = api.now();
     $('#hud-time').textContent = `${now.toISOString().slice(11, 19)} UTC · local solar ${localSolarTime(p.lng, now)}`;
     $('#hud-pos').textContent = `${fmtLat(p.lat)}  ${fmtLng(p.lng)}`;
@@ -97,6 +98,6 @@ export function installHud(api) {
   }
   $('#hud-scan').addEventListener('click', scan);
   document.addEventListener('click', (e) => { if (e.target.closest('[data-hudscan]')) scan(); });
-  document.addEventListener('keydown', (e) => { if (!e.target.matches('input, select, textarea') && (e.key === 's' || e.key === 'S')) scan(); });
+  document.addEventListener('keydown', (e) => { if (!e.target.matches('input, select, textarea') && (e.key === 's' || e.key === 'S') && !away()) scan(); });
   return { show(on) { el.hidden = !on; document.body.classList.toggle('hud-on', on); tick(); }, scan };
 }

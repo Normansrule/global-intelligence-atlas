@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.44');localStorage.setItem('gia-theme','%s')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.62');localStorage.setItem('gia-theme','%s')}catch(e){}"
 AXE_PATHS=[os.environ.get('AXE_JS', ''), '/tmp/axe/node_modules/axe-core/axe.min.js', '/tmp/claude-0/axe/node_modules/axe-core/axe.min.js']
 AXE_SHA='b511cd9dec01c76f4b2ad1723b66b6db37d4c2eb4ed199076e1829d9ee7b75e3'
 AXE=next((open(p).read() for p in AXE_PATHS if p and os.path.exists(p)), None)
@@ -26,7 +26,7 @@ with sync_playwright() as p:
         pg.goto('http://localhost:8765/app/#@50,0,1.4&l=sun,borders,aircraft', wait_until='commit')
         pg.wait_for_function("() => window.gia && gia.analyst && gia.analyst() && gia.state.chan?.aircraft && gia.state.data.aircraft?.ac?.length", timeout=60000); pg.wait_for_timeout(2500)
         if theme == 'dark':
-            check('version 2.44', pg.evaluate("() => gia.VERSION")=='2.44')
+            check('version 2.62', pg.evaluate("() => gia.VERSION")=='2.62')
             # ------------------------------------------------------------ the Analyst, from the key
             pg.evaluate("() => document.activeElement?.blur()"); pg.keyboard.press('a'); pg.wait_for_timeout(500)
             check('A opens the Analyst with the question box focused and examples', pg.evaluate("() => document.activeElement?.id === 'an-q' && document.querySelectorAll('.an-ex .chip-q').length >= 5"))
@@ -43,7 +43,7 @@ with sync_playwright() as p:
             # ------------------------------------------------------------ a layer that is off: the answer offers to turn it on
             pg.evaluate("() => gia.analyst().ask('Tallest dams in view')"); pg.wait_for_timeout(300)
             check('a question about a layer that is off offers to turn it on', pg.evaluate("() => !!document.querySelector('[data-an-on=\"dams\"]')"))
-            pg.evaluate("() => gia.globe.pointOfView({ lat: 30.6, lng: 111.0, altitude: 0.1 }, 0)"); pg.wait_for_timeout(500)
+            pg.evaluate("() => gia.globe.pointOfView({ lat: 30.6, lng: 111.0, altitude: 0.1 }, 0)"); pg.wait_for_function("() => Math.abs(gia.state.pov.lat - 30.6) < 0.5 && Math.abs(gia.state.pov.lng - 111) < 0.5", timeout=15000); pg.wait_for_timeout(300)
             pg.evaluate("() => document.querySelector('[data-an-on=\"dams\"]').click()")
             pg.wait_for_function("() => gia.analyst().last()?.p.subject === 'dams'", timeout=30000); pg.wait_for_timeout(300)
             d=pg.evaluate("() => ({ text: document.querySelector('.an-answer')?.textContent ?? '', names: gia.analyst().last().a.top.map((r) => r.name) })")

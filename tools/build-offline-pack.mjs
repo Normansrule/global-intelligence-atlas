@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', 'site');
 const SKIP_DIR = new Set(['docs-media', 'node_modules', '.git']);
-const SKIP_FILE = /(^|\/)(\.|offline-pack\.json$)|\.(map|md|mp4|webm|mov)$/i;
+const SKIP_FILE = /(^|\/)(\.|offline-pack\.json$)|\.(map|md|mp4|webm|mov)$|^app\/vendor\/transformers\//i; // v2.46: the AI runtime is only used by the desktop app
 const MAX = 25 * 1024 * 1024;
 const files = [];
 (function walk(dir) {

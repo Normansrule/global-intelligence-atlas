@@ -47,7 +47,7 @@ export const newsLayer = {
   describe(i) {
     return {
       title: i.name, sub: `${i.count} article${i.count === 1 ? '' : 's'} in the last 24 hours · ${i.topicLabel}`,
-      html: `${i.image ? `<img class="newsimg" src="${esc(i.image)}" alt="" loading="lazy" onerror="this.remove()"/>` : ''}<ul class="articles">${i.articles.map((a) => `<li><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a><small>${esc(new URL(a.url).hostname.replace(/^www\./, ''))}</small></li>`).join('')}</ul>`,
+      html: `${i.image ? `<img class="newsimg" src="${esc(i.image)}" alt="" loading="lazy" data-fallback="remove"/>` : ''}<ul class="articles">${i.articles.map((a) => `<li><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a><small>${esc(new URL(a.url).hostname.replace(/^www\./, ''))}</small></li>`).join('')}</ul>`,
       body: 'Headlines are grouped by the place they mention, so a story about a country appears at its centre. Always read the article before drawing conclusions — automatic geocoding can misplace stories.',
       probe: [i.lat, i.lng], wiki: i.name.split(',')[0],
     };

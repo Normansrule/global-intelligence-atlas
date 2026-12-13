@@ -159,6 +159,7 @@ a:hover { color: var(--ink); }
 .tip { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-panel); padding: 7px 10px; max-width: 280px; box-shadow: var(--shadow); }
 .tip b { display: block; font-weight: 700; }
 .tip span { color: var(--ink-2); font-size: var(--fs-caption); }
+.pin.tagged { position: relative; }
 .pin { width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--ground); background: var(--accent); box-shadow: 0 0 0 2px var(--accent); transform: translate(-50%, -50%); pointer-events: none; }
 .pin.truth { background: var(--accent-2); box-shadow: 0 0 0 2px var(--accent-2); }
 .pin.guess { background: var(--red); box-shadow: 0 0 0 2px var(--red); }
@@ -710,9 +711,11 @@ ul.health { list-style: none; margin: 4px 0 12px; padding: 0; display: grid; gap
 .intel-leaks li { display: flex; gap: 8px; align-items: baseline; padding: 4px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .intel-leaks small { color: var(--ink-2); flex: none; }
 .intel-leaks mark { background: color-mix(in srgb, var(--red) 20%, transparent); color: var(--ink); padding: 0 3px; border-radius: 3px; }
-.intel-drop { display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center; padding: 18px 12px; margin: 10px 0; border: 1.5px dashed var(--line); border-radius: var(--r-panel); cursor: pointer; }
+.intel-drop { display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center; padding: 18px 12px; margin: 10px 0; border: 1.5px dashed var(--line); border-radius: var(--r-panel); cursor: pointer; position: relative; }
 .intel-drop:hover, .intel-drop.over { border-color: var(--accent); background: var(--accent-dim); }
 .intel-drop span { color: var(--ink-2); font-size: var(--fs-caption); }
+.intel-drop .sr-file { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip-path: inset(50%); }
+.intel-drop:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; } /* v2.46: the file chooser can be reached with the keyboard */
 .intel-verdict { padding: 10px 12px; border-radius: var(--r-panel); border: 1px solid var(--line); }
 .intel-verdict.bad { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
 .intel-verdict.good { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); }
@@ -907,6 +910,8 @@ p.fold[aria-expanded='true'] { -webkit-line-clamp: unset; line-clamp: none; curs
 body.in-space .stage .ticker, body.in-space .mapctl, body.in-space #readout, body.in-space .look-overlay { display: none; }
 body.in-space .stage .toast { top: 62px; } /* below the space bar, at every window height */
 body.in-space #globe { cursor: grab; }
+/* v2.45: in space the Earth's pins and hover cards neither show nor answer the mouse */
+body.in-space .pinx, body.in-space .hovertip { visibility: hidden; pointer-events: none; }
 /* Landing sites on the Moon and Mars: a gold flag point, the name only once the body fills the view */
 .space-sites { position: absolute; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
 .space-site { position: absolute; left: 0; top: 0; pointer-events: auto; display: inline-flex; align-items: center; gap: 5px; margin: -7px 0 0 -7px; padding: 2px; border: 0; border-radius: var(--r-pill); background: transparent; color: #fff4d6; font: 600 11.5px/1.2 var(--display); cursor: pointer; white-space: nowrap; }
@@ -1427,7 +1432,7 @@ body.in-space #globe { cursor: grab; }
 
 /* the status bar steps back: hairline, smaller type, the frame rate and quality as one quiet control */
 .statusbar { border-top-color: var(--hair); }
-.statusbar .attribution { font-size: var(--fs-micro); color: var(--ink-2); opacity: 0.8; }
+.statusbar .attribution { font-size: var(--fs-micro); color: var(--ink-2); } /* v2.45 no opacity: at 0.8 the credit links fell below 4.5:1 in the light theme */
 .statusbar .quality { opacity: 1; } /* v2.40: no dimming, so the text keeps 4.5:1 contrast (WCAG 2.2 AA 1.4.3) */
 .statusbar .quality select { border-color: var(--hair); background: transparent; }
 
@@ -1542,3 +1547,160 @@ body.in-space #globe { cursor: grab; }
 .ht-card .btn:not(.ghost) { background: #f4f6fa; color: #0b1622; border: 0; border-radius: 999px; padding: 4px 12px; cursor: pointer; font-weight: 600; }
 .ht-card a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 @media (max-width: 640px) { .ht-ctl .seg button { padding: 4px 8px; } .ht-hud { right: 120px; bottom: 34px; } .ht-turn { bottom: 52px; } }
+
+/* v2.46 "Where was this?" */
+.ww-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; align-items: end; }
+.ww-form h4, .ww-form .wide { grid-column: 1 / -1; }
+.ww-form label { display: grid; gap: 4px; min-width: 0; }
+.ww-form select, .ww-form input:not([type=file]) { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r-ctl); padding: 4px 8px; min-height: 32px; font-size: var(--fs-small); }
+.ww-result { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-panel); }
+.ww-conf { display: inline-block; margin: 0 0 6px; padding: 2px 10px; border-radius: 999px; font-weight: 600; font-size: var(--fs-micro, 12px); border: 1px solid currentColor; }
+.ww-conf.l3 { color: var(--ok, #2e7d4f); } .ww-conf.l2 { color: var(--accent); } .ww-conf.l1, .ww-conf.l0 { color: var(--ink-2); }
+.ww-list { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 6px; }
+.ww-row { display: grid; grid-template-columns: minmax(0, 9em) 1fr 3.2em; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+.ww-row:hover, .ww-row:focus-visible { border-color: var(--accent); }
+.ww-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ww-bar { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--accent) var(--p), color-mix(in srgb, var(--ink-2) 18%, transparent) var(--p)); }
+.ww-pct { text-align: right; font-variant-numeric: tabular-nums; }
+.ww-ai { margin-top: 10px; }
+/* v2.54: examples, rebuilt preview, refusals, the answer */
+.ww-examples { margin: 10px 0 4px; }
+.ww-ex-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.ww-ex { display: grid; gap: 2px; justify-items: start; min-height: 44px; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--ink); font: inherit; font-size: var(--fs-small); text-align: left; cursor: pointer; }
+.ww-ex:hover, .ww-ex:focus-visible { border-color: var(--accent); }
+.ww-ex img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 5px; background: color-mix(in srgb, var(--ink-2) 12%, transparent); }
+.ww-ex-wave { width: 100%; aspect-ratio: 4 / 3; border-radius: 5px; background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--accent) 55%, transparent) 0 3px, transparent 3px 7px) center / 100% 46% no-repeat, color-mix(in srgb, var(--ink-2) 12%, transparent); }
+.ww-ex small { color: var(--ink-2); }
+.ww-ex-credit, .ww-ex-src { font-size: var(--fs-micro, 12px); }
+.ww-preview { margin: 6px 0; }
+.ww-preview img { display: block; max-width: 100%; max-height: 220px; border-radius: 8px; }
+.ww-preview audio { width: 100%; }
+.ww-refused { border-left: 3px solid currentColor; padding-left: 8px; }
+.ww-answer { margin: 6px 0; }
+.ww-answer summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; }
+.ww-place { margin: 6px 0; }
+#ww-ai-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.pin.ww { background: #ff8a65; box-shadow: 0 0 0 2px #ff8a65, 0 0 18px 4px rgba(255, 138, 101, 0.55); }
+.pin.ww.dim { opacity: 0.6; box-shadow: 0 0 0 2px #ff8a65; }
+
+/* v2.47 star and constellation names on the sky (space view) */
+.sky-labels { position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+.sky-labels span { position: absolute; left: 0; top: 0; white-space: nowrap; color: #c9d8f2; text-shadow: 0 0 3px #000, 0 0 6px #000; }
+.sky-star { font: 500 11px/1 var(--display); transform-origin: 0 0; margin: 6px 0 0 7px; opacity: 0.92; }
+.sky-con { font: 600 10px/1 var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: #8fb0e0 !important; opacity: 0.7; translate: -50% -50%; }
+
+/* v2.52 Future view (holo.js): corner brackets, reticle, scan lines and the "world right now" card */
+.fx-hud { position: absolute; inset: 0; pointer-events: none; z-index: 2; --fx: #6fe7ff; }
+.fx-hud[hidden], .fx-now[hidden] { display: none; }
+.fx-c { position: absolute; width: 26px; height: 26px; border: 0 solid color-mix(in srgb, var(--fx) 70%, transparent); }
+.fx-c.tl { top: 56px; left: 10px; border-top-width: 2px; border-left-width: 2px; }
+.fx-c.tr { top: 56px; right: 10px; border-top-width: 2px; border-right-width: 2px; }
+.fx-c.bl { bottom: 10px; left: 10px; border-bottom-width: 2px; border-left-width: 2px; }
+.fx-c.br { bottom: 10px; right: 10px; border-bottom-width: 2px; border-right-width: 2px; }
+.fx-reticle { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; opacity: 0.45; }
+.fx-reticle svg { width: 100%; height: 100%; fill: none; stroke: var(--fx); stroke-width: 1; }
+.fx-reticle .fx-spin { transform-origin: 60px 60px; animation: fx-spin 24s linear infinite; }
+@keyframes fx-spin { to { transform: rotate(360deg); } }
+.fx-scan { position: absolute; inset: 0; background: repeating-linear-gradient(180deg, rgba(111, 231, 255, 0.035) 0 1px, transparent 1px 4px); mix-blend-mode: screen; }
+:root[data-theme='light'] .fx-scan { display: none; }
+.fx-now { position: absolute; left: 12px; top: 58px; z-index: 3; width: 206px; padding: 10px 10px 8px; border-radius: var(--r-panel); border: 1px solid color-mix(in srgb, #6fe7ff 38%, var(--line)); background: color-mix(in srgb, var(--panel) 86%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15), 0 0 24px -8px rgba(111, 231, 255, 0.35); }
+.fx-now h2 { margin: 0 0 6px; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+.fx-row { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 8px; width: 100%; min-height: 44px; padding: 4px 6px; margin: 0; border: 0; border-radius: 6px; background: none; color: var(--ink); text-align: left; cursor: default; }
+.fx-row b { grid-row: span 2; align-self: center; min-width: 64px; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
+.fx-row span { font-size: 12px; line-height: 1.25; align-self: end; }
+.fx-row small { font-size: 11px; color: var(--ink-2); letter-spacing: 0.06em; align-self: start; }
+.fx-row.off { opacity: 0.75; cursor: pointer; }
+.fx-row.off:hover { background: var(--hover); }
+@media (max-width: 860px), (max-height: 620px) { .fx-now, .fx-reticle { display: none; } }
+@media (prefers-reduced-motion: reduce) { .fx-reticle .fx-spin { animation: none; } }
+.fx-now .fx-sim-h { margin: 8px 0 4px; }
+.fx-sims { display: flex; flex-wrap: wrap; gap: 4px; }
+.fx-sim { min-height: 28px; padding: 2px 8px; border-radius: var(--r-pill); border: 1px solid color-mix(in srgb, #6fe7ff 40%, var(--line)); background: none; color: var(--ink); font-size: 12px; cursor: pointer; }
+.fx-sim:hover, .fx-sim:focus-visible { background: color-mix(in srgb, #6fe7ff 16%, transparent); }
+
+/* ---------------------------------------------------------------- v2.53 the city view (citymode.js) */
+/* the tilt-shift lens: the top and bottom of the picture fall out of focus, the middle stays sharp, a soft vignette */
+.city-lens { position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0; transition: opacity 0.6s ease; --ts: 0; }
+.city-lens.on { opacity: 1; }
+.city-lens i { position: absolute; left: 0; right: 0; display: block; }
+.city-lens .ts-top, .city-lens .ts-bot { height: 44%; -webkit-backdrop-filter: blur(calc(var(--ts) * 7px)) saturate(calc(1 + var(--ts) * 0.12)); backdrop-filter: blur(calc(var(--ts) * 7px)) saturate(calc(1 + var(--ts) * 0.12)); }
+.city-lens .ts-top { top: 0; -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.75) 35%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.75) 35%, transparent 100%); }
+.city-lens .ts-bot { bottom: 0; -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.75) 35%, transparent 100%); mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.75) 35%, transparent 100%); }
+.city-lens .ts-vig { inset: 0; height: auto; background: radial-gradient(ellipse 75% 70% at 50% 52%, transparent 55%, rgba(8, 10, 16, calc(var(--ts) * 0.42)) 100%); }
+@media (prefers-reduced-transparency: reduce) { .city-lens { display: none; } }
+/* the city bar and the photoreal credit line, bottom left */
+.city-hud { position: absolute; left: 12px; bottom: 40px; z-index: 4; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; max-width: calc(100% - 140px); }
+.city-hud > * { min-height: 28px; display: inline-flex; align-items: center; padding: 3px 10px; border-radius: var(--r-pill); border: 1px solid color-mix(in srgb, #6fe7ff 35%, var(--line)); background: color-mix(in srgb, var(--panel) 82%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--ink); font-size: 12px; }
+.city-hud .city-src-tag { font-weight: 600; letter-spacing: 0.04em; }
+.city-hud .city-scale { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.city-hud button { cursor: pointer; font: inherit; font-size: 12px; }
+.city-hud button:hover { background: var(--hover); }
+.city-credit { position: absolute; left: 12px; bottom: 12px; z-index: 4; max-width: calc(100% - 150px); display: flex; gap: 10px; align-items: center; padding: 2px 8px; border-radius: 6px; background: rgba(0, 0, 0, 0.45); color: #fff; font-size: 11px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.city-credit .g-brand { font-family: Roboto, 'Helvetica Neue', Arial, sans-serif; font-weight: 500; font-size: 13px; letter-spacing: 0.01em; padding-right: 4px; }
+.city-credit span { overflow: hidden; text-overflow: ellipsis; }
+/* the live camera screens, floating on stems over their real spots */
+.city-cams { position: absolute; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
+.cam-screen { position: absolute; left: -64px; top: -72px; width: 128px; height: 72px; padding: 0; border: 0; background: none; pointer-events: auto; cursor: pointer; will-change: transform; }
+.cam-screen .scr { position: absolute; inset: 0; border-radius: 6px; overflow: hidden; background: #0b1524; border: 1px solid rgba(111, 231, 255, 0.65); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 6px 18px rgba(0, 0, 0, 0.35), 0 0 18px -6px rgba(111, 231, 255, 0.6); }
+.cam-screen .scr img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cam-screen .vid { display: grid; place-items: center; height: 100%; color: #cfefff; font-size: 12px; }
+.cam-screen .live { position: absolute; left: 4px; top: 4px; padding: 0 4px; border-radius: 3px; background: #d63a3a; color: #fff; font-size: 9px; letter-spacing: 0.08em; line-height: 14px; }
+.cam-screen .cap { position: absolute; left: 0; bottom: 74px; width: 128px; font-size: 10px; line-height: 1.3; color: #fff; text-shadow: 0 1px 2px #000, 0 0 6px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+.cam-screen .stem { position: absolute; left: 64px; top: 72px; width: 1px; height: hypot(var(--lean, 0px), var(--stem, 0px)); background: linear-gradient(rgba(111, 231, 255, 0.9), rgba(111, 231, 255, 0.15)); transform-origin: 0 0; transform: rotate(calc(-1 * atan2(var(--lean, 0px), var(--stem, 1px)))); }
+.cam-screen .stem::after { content: ''; position: absolute; left: -3px; bottom: -3px; width: 7px; height: 7px; border-radius: 50%; background: #6fe7ff; box-shadow: 0 0 8px #6fe7ff; }
+.cam-screen.dead .scr img { display: none; }
+.cam-screen.dead .scr::after { content: 'No picture right now'; display: grid; place-items: center; height: 100%; color: var(--ink-2); font-size: 11px; }
+.cam-screen:hover .scr, .cam-screen:focus-visible .scr { border-color: #fff; transform: scale(1.06); }
+.cam-screen:focus-visible { outline: none; }
+.cam-screen:focus-visible .scr { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* the 3D cities settings */
+.city-src { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
+.city-src label { font-size: 13px; width: 100%; }
+.city-src select, .city-src input { min-height: 32px; flex: 1 1 160px; font: inherit; font-size: 13px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--sunk); color: var(--ink); }
+.city-src .btn { min-height: 32px; }
+.city-set .small { font-size: 12px; }
+@media (max-width: 860px) { .city-hud { bottom: 84px; } .city-credit { bottom: 56px; } }
+/* ---------- v2.58: keyboard shortcuts sheet (keys.js) ---------- */
+#keys { position: fixed; inset: 0; z-index: 61; background: color-mix(in srgb, var(--ground) 70%, transparent); display: flex; justify-content: center; align-items: flex-start; padding: 8vh 16px 16px; overflow: auto; }
+#keys[hidden] { display: none; }
+#keys:not([hidden]) { animation: fade-in 180ms var(--ease-out) both; }
+.keys-card { width: min(860px, 100%); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-panel); box-shadow: var(--shadow); padding: 14px 18px 10px; }
+.keys-card header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.keys-card h2 { margin: 0; font: 700 18px/1.2 var(--display); }
+.keys-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 22px; margin-top: 8px; }
+.keys-grid h3 { margin: 10px 0 4px; font: 600 var(--fs-micro)/1.3 var(--display); color: var(--ink-2); text-transform: uppercase; letter-spacing: .06em; }
+.keys-grid dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 10px; margin: 0; align-items: baseline; }
+.keys-grid dt { white-space: nowrap; }
+.keys-grid dd { margin: 0; font-size: var(--fs-caption); }
+.keys-foot { margin: 12px 0 0; padding-top: 8px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: var(--fs-caption); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+/* ---------- v2.59: where am I trail (crumbs.js) ---------- */
+#crumbs { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 6; display: flex; align-items: center; gap: 2px; padding: 3px 6px; max-width: min(92%, 640px); background: color-mix(in srgb, var(--panel) 82%, transparent); border: 1px solid var(--line); border-radius: 999px; backdrop-filter: blur(8px); font-size: var(--fs-caption); white-space: nowrap; overflow: hidden; }
+#crumbs[hidden] { display: none; }
+#crumbs button { border: 0; background: transparent; color: var(--ink-2); padding: 4px 8px; border-radius: 999px; min-height: 28px; cursor: pointer; font: inherit; }
+#crumbs button:hover, #crumbs button:focus-visible { background: var(--accent-dim); color: var(--ink); }
+#crumbs span { padding: 4px 8px; color: var(--ink); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+#crumbs i { color: var(--ink-2); font-style: normal; opacity: 0.6; }
+
+/* v2.60: Where was this? from anywhere: a drop target over the globe, labelled pins, what the AI saw */
+body.ww-dropping #globe::after { content: 'Drop a photo or a recording: Where was this?'; position: absolute; inset: 12px; z-index: 40; display: grid; place-items: center; border: 2px dashed var(--accent); border-radius: var(--r-panel, 12px); background: color-mix(in srgb, var(--ground) 72%, transparent); color: var(--ink); font-weight: 600; font-size: 1.2rem; pointer-events: none; }
+.pin.tagged::after { content: attr(data-tag); position: absolute; left: 50%; top: 100%; transform: translate(-50%, 8px); white-space: nowrap; padding: 2px 8px; border-radius: 999px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); font: 600 12px/1.4 var(--font, inherit); box-shadow: 0 2px 6px rgba(0,0,0,.18); }
+.pin.tagged.dim::after { opacity: .75; font-weight: 500; }
+.ww-seen { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ww-chip { display: inline-block; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); font-size: var(--fs-small, 13px); color: var(--ink-2); }
+.ww-chip.used { border-color: var(--accent); color: var(--ink); }
+.ww-auto { display: flex; gap: 8px; align-items: center; margin: 6px 0; font-size: var(--fs-small, 13px); min-height: 32px; }
+
+/* v2.61: each view keeps its own overlays (scenes.js): the globe's tools do not show over space, docking, a hilltop or a fire */
+body:not([data-scene="globe"]) :is(#detect, #trackfx, #trackbar, #hud, #crumbs, #ride, .fx-hud, .fx-now, .hovertip, #sunclock) { display: none !important; }
+.ww-reject { border-color: var(--red, #c0533f); }
+.ww-reject .ww-conf { color: var(--red, #c0533f); }
+
+/* v2.62 the Sun clock in a street close-up: move the Sun through the day and watch the shadows */
+#sunclock { position: absolute; left: 50%; bottom: 100px; transform: translateX(-50%); z-index: 6; width: max-content; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 6px 12px; max-width: min(94%, 720px); background: color-mix(in srgb, var(--panel) 86%, transparent); border: 1px solid var(--line); border-radius: 16px; backdrop-filter: blur(8px); font-size: var(--fs-caption); color: var(--ink); }
+#sunclock[hidden] { display: none; }
+#sunclock button, #sunclock select { min-height: 28px; border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 999px; padding: 2px 10px; font: inherit; cursor: pointer; }
+#sunclock button[aria-pressed="true"] { background: var(--accent-dim); border-color: var(--accent); }
+#sunclock input[type="range"] { width: min(42vw, 260px); accent-color: #ffb347; }
+#sunclock [data-sun-clock] { font-variant-numeric: tabular-nums; min-width: 3.2em; }
+#sunclock .sc-say { flex-basis: 100%; text-align: center; color: var(--ink-2); }
+#sunclock .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

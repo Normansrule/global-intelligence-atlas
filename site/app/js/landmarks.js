@@ -102,7 +102,7 @@ export async function enrich(title) {
 function heroHtml(w) {
   if (!w.photo) return '';
   const p = w.photo;
-  return `<figure class="lm-hero"><div class="lm-frame"><img src="${esc(p.src)}" alt="${esc(w.title)}" decoding="async" onload="this.parentNode.classList.add('ready')" onerror="this.closest('figure').remove()"/></div>
+  return `<figure class="lm-hero"><div class="lm-frame"><img src="${esc(p.src)}" alt="${esc(w.title)}" decoding="async" data-onload="ready" data-fallback="figure"/></div>
     <figcaption><a href="${esc(p.page)}" target="_blank" rel="noopener">${esc(p.author.length > 60 ? `${p.author.slice(0, 57)}…` : p.author)}</a> · <a href="${esc(p.licenseUrl)}" target="_blank" rel="noopener">${esc(p.license)}</a> · Wikimedia Commons</figcaption></figure>`;
 }
 
@@ -113,7 +113,7 @@ export function nearestCam(d, cams) {
   for (const c of cams ?? []) { if (Math.abs(c.lat - d.lat) > 0.2 || !c.img) continue; const km = haversineKm(d.lat, d.lng, c.lat, c.lng); if (km < 15 && (!best || km < best.km)) best = { c, km }; }
   return best;
 }
-const liveHtml = ({ c, km }) => `<button class="lm-live" data-cam="${esc(c.id)}" title="Open this live camera"><img src="${esc(c.img)}" alt="" loading="lazy" onerror="this.closest('button').remove()"/><span><i class="live-dot"></i><b>Live</b> ${esc(c.name)}</span><small>${km < 10 ? km.toFixed(1) : Math.round(km)} km</small></button>`;
+const liveHtml = ({ c, km }) => `<button class="lm-live" data-cam="${esc(c.id)}" title="Open this live camera"><img src="${esc(c.img)}" alt="" loading="lazy" data-fallback="button"/><span><i class="live-dot"></i><b>Live</b> ${esc(c.name)}</span><small>${km < 10 ? km.toFixed(1) : Math.round(km)} km</small></button>`;
 const nearby = (d, all) => all.filter((o) => o !== d).map((o) => [o, haversineKm(d.lat, d.lng, o.lat, o.lng)]).filter(([, km]) => km < 800).sort((a, b) => a[1] - b[1]).slice(0, 3);
 
 export function landmarksLayer(api) {

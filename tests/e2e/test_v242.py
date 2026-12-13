@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.44');localStorage.setItem('gia-theme','%s');localStorage.removeItem('global-intelligence-atlas-scene')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.62');localStorage.setItem('gia-theme','%s');localStorage.removeItem('global-intelligence-atlas-scene')}catch(e){}"
 AXE_PATHS=[os.environ.get('AXE_JS', ''), '/tmp/axe/node_modules/axe-core/axe.min.js', '/tmp/claude-0/axe/node_modules/axe-core/axe.min.js']
 AXE_SHA='b511cd9dec01c76f4b2ad1723b66b6db37d4c2eb4ed199076e1829d9ee7b75e3'
 AXE=next((open(p).read() for p in AXE_PATHS if p and os.path.exists(p)), None)
@@ -24,16 +24,20 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: errors.append(str(e)))
     pg.goto('http://localhost:8765/app/#@50,0,1.4&l=sun,borders,aircraft', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.tracker && gia.tracker() && gia.state.data.aircraft?.ac?.length", timeout=60000); pg.wait_for_timeout(2500)
-    check('version 2.44', pg.evaluate("() => gia.VERSION")=='2.44')
+    check('version 2.62', pg.evaluate("() => gia.VERSION")=='2.62')
 
     # ---------------------------------------------------------------- Track anything: a flight
     pg.evaluate("() => { const a = gia.state.data.aircraft.ac.find((x) => x.kt > 200 && !x.ground && /^[0-9a-f]{6}$/.test(x.id)); window.__a = a.id; gia.select({ layer: 'aircraft', d: a }); }"); pg.wait_for_timeout(1500)
     try: pg.wait_for_function("() => /This aircraft · Test Photographer/.test(document.querySelector('#deck-realphoto')?.textContent ?? '')", timeout=12000)
     except Exception: pass
     check('the flight card leads with the real aircraft, credited', pg.evaluate("() => !!document.querySelector('#deck-realphoto .realphoto img') && /This aircraft · Test Photographer/.test(document.querySelector('#deck-realphoto').textContent)"))
-    pg.evaluate("() => document.querySelector('#notes [data-track]').click()"); pg.wait_for_timeout(4500)
+    pg.evaluate("() => document.querySelector('#notes [data-track]').click()"); pg.wait_for_timeout(1500)
+    try: pg.wait_for_function("() => gia.tracker().trail() >= 2", timeout=15000) # the trail grows with each position update; slow software graphics take longer
+    except Exception: pass
     t=pg.evaluate("() => ({ key: gia.tracker().tracking(), trail: gia.tracker().trail(), bar: document.querySelector('#trackbar')?.innerText ?? '', hidden: document.querySelector('#trackbar')?.hidden, pressed: document.querySelector('#notes [data-track]')?.getAttribute('aria-pressed') })")
     check('Track locks on: a key, a growing trail and a readout with height, speed, heading and position', t['key']=='id:'+pg.evaluate("() => window.__a") and t['trail']>=2 and all(k in t['bar'] for k in ['ALT','SPD','HDG','POS']) and not t['hidden'] and t['pressed']=='true', t)
+    try: pg.wait_for_function("() => { const a = gia.state.data.aircraft.ac.find((x) => x.id === window.__a); const v = gia.state.pov; return Math.hypot(a.lat - v.lat, a.lng - v.lng) < 0.6 && gia.globe.pointOfView().altitude < 0.37; }", timeout=20000) # v2.48: the camera's flight can take a while in slow software graphics
+    except Exception: pass
     near=pg.evaluate("() => { const a = gia.state.data.aircraft.ac.find((x) => x.id === window.__a); const v = gia.state.pov; return Math.hypot(a.lat - v.lat, a.lng - v.lng); }")
     check('the camera zooms in and stays on the tracked plane', near < 0.6 and pg.evaluate("() => gia.globe.pointOfView().altitude") < 0.37, near)
     shot(pg, 'v242-track.png')
@@ -57,7 +61,9 @@ with sync_playwright() as p:
     g=pg.evaluate("() => ({ on: gia.tracker().contextOn(), added: gia.tracker().contextAdded(), alt: gia.globe.pointOfView().altitude, layers: [...gia.state.on] })")
     check('G turns on the full picture over the whole Earth', g['on'] and all(x in g['layers'] for x in ['ships','satellites','quakes','fires','alerts']) and g['alt']>2, g)
     shot(pg, 'v242-context.png')
-    pg.keyboard.press('g'); pg.wait_for_timeout(2200)
+    pg.keyboard.press('g')
+    try: pg.wait_for_function("() => { const p = gia.globe.pointOfView(); return Math.abs(p.altitude - 0.3) < 0.02 && Math.abs(p.lat - 41.9) < 0.05; }", timeout=12000) # wait for the camera to arrive
+    except Exception: pass
     after=pg.evaluate("() => [...gia.state.on].sort()"); pov=pg.evaluate("() => gia.globe.pointOfView()")
     check('G again gives back exactly your layers and your view', after==before and abs(pov['lat']-41.9)<0.05 and abs(pov['altitude']-0.3)<0.02, (before, after, pov))
 

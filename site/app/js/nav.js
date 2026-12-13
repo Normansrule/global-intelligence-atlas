@@ -53,7 +53,7 @@ export function installNavigation({ globe, R, $, reduceMotion, onLocate }) {
 
   // Wheel and trackpad pinch: our own handler, zooming towards the cursor. It runs in the capture phase on the
   // globe's container so OrbitControls (which only zooms towards the centre) never sees the event.
-  let goal = null; let raf = 0;
+  let goal = null; let raf = 0; let anchor = null;
   const wrapLng = (d) => ((d + 540) % 360) - 180;
   function step() {
     raf = 0; if (!goal) return;
@@ -75,7 +75,11 @@ export function installNavigation({ globe, R, $, reduceMotion, onLocate }) {
     const f = alt / from.altitude; let { lat, lng } = from;
     // keep the point under the cursor where it is (only meaningful once the globe fills the screen)
     const w = Math.max(0, Math.min(1, (1.6 - from.altitude) / 1.2));
-    const r = host.getBoundingClientRect(); const c = w > 0 ? globe.toGlobeCoords(e.clientX - r.left, e.clientY - r.top) : null;
+    // v2.45 the point under the cursor is read once per gesture (while the cursor stays put), not from the camera
+    // that is still easing, so a fast flick and a slow machine zoom to the same place
+    const r = host.getBoundingClientRect(); const mx = e.clientX - r.left; const my = e.clientY - r.top;
+    if (!goal || !anchor || Math.hypot(mx - anchor.x, my - anchor.y) > 4) anchor = { x: mx, y: my, c: w > 0 ? globe.toGlobeCoords(mx, my) : null };
+    const c = w > 0 ? anchor.c : null;
     if (c) {
       lat = Math.max(-85, Math.min(85, lat + (c.lat - lat) * (1 - f) * w));
       lng = wrapLng(lng + wrapLng(c.lng - lng) * (1 - f) * w);

@@ -318,3 +318,15 @@ details > summary, .tally button { background-image: radial-gradient(260px circl
   .nav ul { order: 3; width: 100%; margin: 0; overflow-x: auto; scrollbar-width: none; }
   .nav .theme { margin-left: auto; }
 }
+
+/* v2.60: Where was this? on the home page */
+.where-home { margin-top: 18px; }
+.where-drop { display: grid; gap: 4px; padding: 14px 16px; border: 1.5px dashed color-mix(in srgb, var(--accent) 55%, transparent); border-radius: 12px; cursor: pointer; position: relative; transition: background .2s, border-color .2s; }
+.where-drop b { font-size: 1.05rem; color: var(--accent); }
+.where-drop span { font-size: .92rem; opacity: .85; }
+.where-drop:hover, .where-drop.over { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.where-drop:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
+.where-drop.busy { opacity: .7; cursor: progress; }
+.where-file { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip-path: inset(50%); }
+.where-ex { margin: 8px 0 0; font-size: .9rem; }
+@media (prefers-reduced-motion: reduce) { .where-drop { transition: none; } }

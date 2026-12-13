@@ -76,7 +76,9 @@ with sync_playwright() as p:
         v = pg.evaluate('window.__csp'); metas.add(meta)
         check(f'{path}: a Content-Security-Policy that runs only the site\'s own scripts, no inline script, no violations',
               "script-src 'self'" in meta and "object-src 'none'" in meta and "base-uri 'self'" in meta and 'unsafe-inline' not in meta.split('script-src')[1].split(';')[0] and inline == 0 and v == [], (meta[:80], inline, v[:3]))
-    check('the policy is the same on every page', len(metas) == 1, metas)
+    # v2.54: the app page alone may also compile WebAssembly (the on-device AI); 'unsafe-eval' is never allowed
+    same = {m.replace(" 'wasm-unsafe-eval'", '') for m in metas}
+    check('the policy is the same on every page (the app may add only \'wasm-unsafe-eval\')', len(same) == 1 and not any("'unsafe-eval'" in m for m in metas), metas)
 
     # 2. the guard: injected handlers, javascript: links and frames
     g = pg.evaluate("""async () => {
@@ -96,6 +98,7 @@ with sync_playwright() as p:
     check('live TV frames are sandboxed without top navigation', 'sandbox="allow-scripts allow-same-origin allow-presentation allow-popups' in nd)
 
     # 3. hostile data everywhere
+    pg.close()  # v2.56: one page at a time (each renders the whole globe)
     pg2 = b.new_page(viewport={'width': 1280, 'height': 800})
     errs2 = []; pg2.on('pageerror', lambda e: errs2.append(str(e)))
     pg2.route('**/*', hostile); pg2.add_init_script(INIT)
@@ -116,6 +119,7 @@ with sync_playwright() as p:
     s = pg2.evaluate(PWN)
     check('search results built from hostile names stay text', s['els'] == 0 and s['pwn'] is None, s)
     # 4. a crafted share link (the address is typed by someone else)
+    pg2.close()  # v2.56: one page at a time (each renders the whole globe)
     pg3 = b.new_page(viewport={'width': 1280, 'height': 800}); pg3.route('**/*', handler); pg3.add_init_script(INIT)
     pg3.goto(BASE + '/app/?plugins=..%2F..%2Fx,https://evil.example/x&edition=%22%3E%3Ci%20data-pwn%3E#@1,1,2&l=borders&sel=cities~%22%3E%3Ci%20data-pwn%3E&s=1%22%3E%3Ci%20data-pwn%3E', wait_until='commit')
     pg3.wait_for_timeout(9000)

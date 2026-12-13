@@ -20,7 +20,8 @@ import { getFeed } from './feeds.js';
 import { shipClass, shipDims, buildShip } from './shipview.js';
 import { toLocal } from './landscape.js';
 import { solarElevation, subsolarPoint } from './astro.js';
-import { buildWorld, sunLocal } from './world.js';
+import { buildWorld, sunLocal, aerialPhoto } from './world.js';
+const PHOTO_URL = (x, y, z) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
 
 export const SHIP_ALT = 0.0065; // globe radii (about 41 km)
 export const STREET_ALT = 0.0009; // about 5.7 km
@@ -215,7 +216,7 @@ function vehicleGeometry(L, W, H, kind) {
  * Installs the close-ups on a globe.gl globe. `ships()` returns the live ships array (or null) each time it is called.
  * Returns { update(pov), active(), stats() }; call update from the camera handler, and it animates itself while active.
  */
-export function installCloseup({ globe, R = 100, ships = () => null, onBusy = () => {}, note = () => {} }) {
+export function installCloseup({ globe, R = 100, ships = () => null, onBusy = () => {}, note = () => {}, now = () => new Date(), isLive = () => true }) {
   const scene = globe.scene();
   const root = new THREE.Group(); root.name = 'closeups'; root.matrixAutoUpdate = false; scene.add(root);
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -225,7 +226,7 @@ export function installCloseup({ globe, R = 100, ships = () => null, onBusy = ()
   const asphalt = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0x3b4148, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }));
   asphalt.frustumCulled = false; asphalt.renderOrder = 1; asphalt.visible = false; street.add(asphalt); // v2.19: world.js draws the roads
   const fleets = VEHICLES.map(([kind, , L, W, H]) => { const m = new THREE.InstancedMesh(vehicleGeometry(L, W, H, kind), mat, 2000); m.count = 0; m.frustumCulled = false; m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(2000 * 3), 3); street.add(m); return m; });
-  let pov = { lat: 0, lng: 0, altitude: 2 }; let on = false; let raf = 0; let last = performance.now();
+  let pov = { lat: 0, lng: 0, altitude: 2 }; let on = false; let photoreal = false; let raf = 0; let last = performance.now();
   const net = { lat: null, lng: null, roads: [], cars: [], left: false, busy: 1, loading: false, buildings: null, err: '' };
   const tq = new THREE.Matrix4(); const col = new THREE.Color();
   let enabled = true; try { enabled = localStorage.getItem('global-intelligence-atlas-closeups') !== 'off'; } catch { /* private mode */ }
@@ -233,7 +234,9 @@ export function installCloseup({ globe, R = 100, ships = () => null, onBusy = ()
   const wakeMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide });
   const lampMat = new THREE.PointsMaterial({ size: 5, sizeAttenuation: false, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
   const dark = { at: 0, night: false };
-  const isNight = () => { const t = Date.now(); if (t - dark.at > 10_000) { dark.at = t; dark.night = solarElevation(pov.lat, pov.lng, new Date(t)) < -3; } return dark.night; };
+  const isNight = () => { const t = Date.now(); if (t - dark.at > 10_000) { dark.at = t; dark.night = solarElevation(pov.lat, pov.lng, sunWhen()) < -3; } return dark.night; };
+  // v2.62 the Sun clock: null follows the real time; a Date puts the Sun where it is at that moment
+  let sunAt = null; const sunWhen = () => sunAt ?? now(); // now(): the app's clock, so the time machine moves this Sun too
   const MAXL = 2000 * 4; const lampGeo = new THREE.BufferGeometry();
   lampGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(MAXL * 3), 3).setUsage(THREE.DynamicDrawUsage));
   lampGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(MAXL * 3), 3).setUsage(THREE.DynamicDrawUsage));
@@ -292,6 +295,8 @@ export function installCloseup({ globe, R = 100, ships = () => null, onBusy = ()
       net.cars = spawnTraffic(net.roads, { busy: net.busy, seed: Math.round(lat * 1000) * 7919 + Math.round(lng * 1000) });
       net.world?.dispose(); net.world = null; net.buildings = null;
       try { net.world = buildWorld(els, lat, lng, net.roads); street.add(net.world.group); net.buildings = net.world.buildings; net.frame = frameAt(lat, lng); } catch (e) { net.err = `world: ${e.message}`; } // the traffic still runs
+      // v2.53 roofs from the real aerial photograph of this spot (Esri World Imagery), so from above it is the real city
+      if (net.world) { const w = net.world; aerialPhoto(lat, lng, BLD_R + 100, PHOTO_URL).then((p) => { if (net.world === w && p) { w.setPhoto(p); net.photo = { tiles: p.tiles, zoom: p.zoom }; } }).catch(() => {}); }
       placeMatrix(street.matrix, R, lat, lng, 90, 0); // heading 90: local +x east, +y north
       street.matrixWorldNeedsUpdate = true;
       const at = fleets.map(() => 0); // colours in the same order streetsFrame() fills the instances
@@ -304,16 +309,16 @@ export function installCloseup({ globe, R = 100, ships = () => null, onBusy = ()
 
   function streetsFrame(dt) {
     const show = pov.altitude < STREET_ALT && net.lat != null;
-    street.visible = show; if (net.buildings) net.buildings.visible = pov.altitude < BUILDING_ALT * 1.8;
+    street.visible = show && !photoreal; // v2.53 the photographed city (citytiles.js) has its own buildings and streets if (net.buildings) net.buildings.visible = pov.altitude < BUILDING_ALT * 1.8;
     if (!show) return;
     if (net.world) { // v2.19: light, time and the camera for the world's shaders, all in the street's local metres
       const now = Date.now(); if (now - (net.sunAt ?? 0) > 10_000) {
-        net.sunAt = now; const el = solarElevation(net.lat, net.lng, new Date(now)); net.night = Math.max(0, Math.min(1, (2 - el) / 8));
-        const s = subsolarPoint(new Date(now)); const phi = (90 - s.lat) * D2R; const th = (90 - s.lng) * D2R;
+        net.sunAt = now; const when = sunWhen(); const el = solarElevation(net.lat, net.lng, when); net.night = Math.max(0, Math.min(1, (2 - el) / 8)); net.when = when;
+        const s = subsolarPoint(when); const phi = (90 - s.lat) * D2R; const th = (90 - s.lng) * D2R;
         net.sun = sunLocal(new THREE.Vector3(Math.sin(phi) * Math.cos(th), Math.cos(phi), Math.sin(phi) * Math.sin(th)), net.frame);
       }
       inv.copy(street.matrixWorld).invert(); camL.copy(globe.camera().position).applyMatrix4(inv);
-      net.world.update({ night: net.night, t: simClock, camLocal: camL, sunLocal: net.sun, haze: 9000, hour: (new Date().getUTCHours() + new Date().getUTCMinutes() / 60 + net.lng / 15 + 24) % 24 });
+      net.world.update({ night: net.night, t: simClock, camLocal: camL, sunLocal: net.sun, haze: 9000, hour: ((net.when ?? new Date()).getUTCHours() + (net.when ?? new Date()).getUTCMinutes() / 60 + net.lng / 15 + 48) % 24 });
       mat.color.setScalar(1 - net.night * 0.78);
     }
     const counts = fleets.map(() => 0);
@@ -359,9 +364,16 @@ export function installCloseup({ globe, R = 100, ships = () => null, onBusy = ()
       if (p.altitude >= STREET_ALT) note('');
     },
     active: () => on,
+    setPhotoreal(v) { photoreal = !!v; }, // v2.53
+    /** v2.62 put the Sun where it is at `date` (a Date), or back to the real time (null). */
+    setSunTime(date) { sunAt = date instanceof Date && !Number.isNaN(+date) ? new Date(+date) : null; net.sunAt = 0; dark.at = 0; },
+    /** v2.62 work the light out again on the next frame (after the app's clock moved). */
+    resun() { net.sunAt = 0; dark.at = 0; },
+    /** v2.62 the Sun over the street close-up now: { live, when, lat, lng, world (buildings drawn), shadow }. */
+    sun: () => ({ live: sunAt == null && isLive(), when: sunWhen(), lat: net.lat, lng: net.lng, world: !!net.world && street.visible, shadow: net.world?.stats().shadow ?? null }),
     setEnabled(v) { enabled = !!v; try { localStorage.setItem('global-intelligence-atlas-closeups', v ? 'on' : 'off'); } catch { /* private mode */ } api.update(pov); },
     enabled: () => enabled,
-    stats: () => ({ on, ships: shipMesh.size, wakes: [...shipMesh.values()].filter((m) => m.userData.wake).length, shipLamps: [...shipMesh.values()].filter((m) => m.userData.lamps?.visible).length, carLamps: lamps.visible ? lampGeo.drawRange.count : 0, stopped: net.cars.filter((c) => c.cur === 0).length, night: dark.night, roads: net.roads.length, vehicles: net.cars.length, buildings: !!net.buildings, world: net.world?.stats() ?? null, left: net.left, busy: net.busy, err: net.err, street: street.visible }),
+    stats: () => ({ on, ships: shipMesh.size, wakes: [...shipMesh.values()].filter((m) => m.userData.wake).length, shipLamps: [...shipMesh.values()].filter((m) => m.userData.lamps?.visible).length, carLamps: lamps.visible ? lampGeo.drawRange.count : 0, stopped: net.cars.filter((c) => c.cur === 0).length, night: dark.night, roads: net.roads.length, vehicles: net.cars.length, buildings: !!net.buildings, world: net.world?.stats() ?? null, photo: net.photo ?? null, left: net.left, busy: net.busy, err: net.err, street: street.visible }),
   };
   return api;
 }

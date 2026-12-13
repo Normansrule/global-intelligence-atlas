@@ -21,6 +21,8 @@ export const CLASSES = {
   fighter: { label: 'Fast jet', eg: 'F-16 Fighting Falcon', L: 15.1, S: 9.96, H: 4.9, scale: 0.8 },
 };
 export const CLASS_IDS = Object.keys(CLASSES);
+/** v2.47 the ICAO type of each class's example, so a plane whose exact type is unknown still gets the detailed model. */
+export const CLASS_TYPE = { heavy: 'B77W', narrow: 'A320', regional: 'E175', turboprop: 'AT76', bizjet: 'CL35', light: 'C172' };
 
 // ICAO aircraft type designators (Doc 8643), matched by pattern.
 const TYPE_RULES = [
@@ -78,7 +80,9 @@ const SPEC = {
 function bodyProfile(sp) {
   const r = sp.r; const n = sp.nose;
   const tail = sp.taper ? [[0.02, -1], [r * 0.35, -0.9], [r * 0.6, -0.5], [r, 0.05]] : [[0.012, -1], [r * 0.3, -0.95], [r * 0.7, -0.8], [r, -0.55]];
-  const nose = [[r, 1 - n], [r * 0.85, 1 - n * 0.5], [r * 0.55, 1 - n * 0.2], [0.004, 1]];
+  // v2.47 a blunt, rounded nose (a superellipse, as on airliners) rather than a cone
+  const nose = sp.nose >= 0.3 ? [[r, 1 - n], [r * 0.85, 1 - n * 0.5], [r * 0.55, 1 - n * 0.2], [0.004, 1]]
+    : [0, 0.25, 0.45, 0.6, 0.72, 0.82, 0.9, 0.96, 1].map((t) => [Math.max(0.004, r * Math.pow(1 - Math.pow(t, 2.4), 1 / 2.4)), 1 - n + n * t]);
   return [...tail, ...nose];
 }
 function wingShape(w, mirror = true) {
@@ -92,6 +96,27 @@ function finShape(f, zb) {
   return [[le, zb], [le - f.h * tan, zb + f.h], [le - f.h * tan - f.ct, zb + f.h], [f.y - f.cr / 2, zb]].map(([u, v]) => new THREE.Vector2(u, v));
 }
 const extrude = (pts, depth) => new THREE.ExtrudeGeometry(new THREE.Shape(pts), { depth, bevelEnabled: false, curveSegments: 1 });
+// v2.48 a lifting surface with a real aerofoil section (NACA four-digit thickness, a little camber on wings), lofted
+// through stations {p: leading edge [x, y, z], c: chord, t: thickness/chord}. The chord runs towards −Y; thick is the
+// axis the section is thick along ([0,0,1] for wings and tailplanes, [1,0,0] for the fin). Closed at the last station.
+function aerofoil(stations, thick = [0, 0, 1], camber = 0) {
+  const M = 12; const xs = []; for (let i = 0; i <= M; i++) xs.push((1 - Math.cos((Math.PI * i) / M)) / 2); // packed at both edges
+  const yt = (x, t) => 5 * t * (0.2969 * Math.sqrt(x) - 0.126 * x - 0.3516 * x * x + 0.2843 * x ** 3 - 0.1036 * x ** 4);
+  const yc = (x) => camber * (x < 0.4 ? (2 * 0.4 * x - x * x) / 0.16 : ((1 - 0.8) + 2 * 0.4 * x - x * x) / 0.36);
+  const ring = []; for (let i = M; i >= 0; i--) ring.push([xs[i], 1]); for (let i = 1; i < M; i++) ring.push([xs[i], -1]); // TE→LE on top, LE→TE below
+  const pos = []; const idx = []; const R = ring.length;
+  for (const st of stations) for (const [x, side] of ring) {
+    const h = (yc(x) + side * yt(x, st.t)) * st.c;
+    pos.push(st.p[0] + thick[0] * h, st.p[1] - x * st.c, st.p[2] + thick[2] * h);
+  }
+  for (let k = 0; k + 1 < stations.length; k++) for (let i = 0; i < R; i++) { const a = k * R + i; const b = k * R + ((i + 1) % R); idx.push(a, b, a + R, b, b + R, a + R); }
+  const tip = (stations.length - 1) * R; const c = pos.length / 3; const l = stations[stations.length - 1];
+  pos.push(l.p[0], l.p[1] - l.c * 0.3, l.p[2]); for (let i = 0; i < R; i++) idx.push(tip + i, tip + ((i + 1) % R), c); // close the tip
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx);
+  geo.computeVertexNormals(); return geo;
+}
+/** A mirror image across x = 0 with the triangles turned so the outside stays outside. */
+function mirrorX(geo) { const m = geo.clone(); m.scale(-1, 1, 1); const ix = m.index.array; for (let i = 0; i < ix.length; i += 3) { const t = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = t; } m.index.needsUpdate = true; m.computeVertexNormals(); return m; }
 
 /** Concatenate geometries into one non-indexed position+normal geometry (with a colour per part when given). */
 function merge(geos, colors) {
@@ -100,7 +125,8 @@ function merge(geos, colors) {
   const pos = new Float32Array(n * 3); const nor = new Float32Array(n * 3); const col = colors ? new Float32Array(n * 3) : null; let o = 0;
   parts.forEach((g, i) => {
     pos.set(g.attributes.position.array, o); nor.set(g.attributes.normal.array, o);
-    if (col) { const c = new THREE.Color(colors[i]); for (let k = o; k < o + g.attributes.position.count * 3; k += 3) { col[k] = c.r; col[k + 1] = c.g; col[k + 2] = c.b; } }
+    if (col && colors[i] == null && g.attributes.color) col.set(g.attributes.color.array, o); // v2.48 a part painted per vertex (the fuselage's belly)
+    else if (col) { const c = new THREE.Color(colors[i]); for (let k = o; k < o + g.attributes.position.count * 3; k += 3) { col[k] = c.r; col[k + 1] = c.g; col[k + 2] = c.b; } }
     o += g.attributes.position.count * 3;
   });
   const out = new THREE.BufferGeometry();
@@ -211,26 +237,101 @@ export function typeModel(type, info, airline) {
   const [tail, eng] = TAILS[airline] ?? ['#d9dee5', '#b8c0ca'];
   const W = '#f1f3f6'; const WING = '#c3cad3'; const g = []; const col = [];
   const add = (geo, c) => { g.push(geo); col.push(c); };
-  const body = new THREE.LatheGeometry(bodyProfile(sp).map(([r, y]) => new THREE.Vector2(r, y)), 14);
-  if (/^A38/.test(t)) body.scale(1, 1, 1.25); // two full decks
-  add(body, W);
-  { const ws = new THREE.SphereGeometry(1, 12, 6, -Math.PI * 0.32, Math.PI * 0.64, Math.PI * 0.3, Math.PI * 0.16); ws.scale(sp.r * 1.01, 0.12, sp.r * 1.01); ws.rotateZ(Math.PI / 2); ws.translate(0, 1 - sp.nose * 0.62, 0); add(ws, '#1d2733'); } // cockpit windows
-  if (/^B74/.test(t)) { const hump = new THREE.SphereGeometry(1, 14, 8); hump.scale(sp.r * 0.8, 0.36, sp.r * 0.85); hump.translate(0, 0.6, sp.r * 0.55); add(hump, W); }
-  const w = extrude(wingShape(sp.wing), T); w.translate(0, 0, sp.wing.z - T / 2); add(w, WING);
-  const tan = Math.tan((sp.wing.sw * Math.PI) / 180); const leAt = (x) => sp.wing.y + sp.wing.cr / 2 - x * tan;
-  if (!prop && cls !== 'light' && !/^(B74[^4]|B76[^34]|B77|B78|A30|A31|A34|MD|DC|B71|B72|F\d|K35)/.test(t)) { // winglets or sharklets (the 777, 787 and A340 have raked tips instead)
-    const h = 0.09 * Math.min(1.4, halfSpan); for (const sx of [-1, 1]) { const wl = extrude(finShape({ y: leAt(halfSpan) - sp.wing.ct * 0.4, cr: sp.wing.ct * 0.8, ct: sp.wing.ct * 0.35, h, sw: 40 }, sp.wing.z), 0.008); wl.applyMatrix4(new THREE.Matrix4().set(0, 0, 1, sx * halfSpan - 0.004, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1)); add(wl, tail); }
+  const parts = { doors: 0, cockpitPanes: 0, windowRows: 0 }; // v2.49 what the outside shows, for the tests and the card
+  // v2.47 an airliner's nose is not a bullet: the crown slopes down to the cockpit and a tip below the middle while the
+  // belly stays nearly straight. droop() bends any part on the nose the same way, so the windscreen stays on the skin.
+  const n0 = 1 - sp.nose; const tail0 = sp.taper ? 0.05 : -0.5; const droop = (geo) => { const a = geo.attributes.position;
+    for (let i = 0; i < a.count; i++) { const y = a.getY(i); const z = a.getZ(i);
+      if (y > n0) { const u = (y - n0) / sp.nose; a.setZ(i, z - (z + sp.r) * 0.33 * u * u); }
+      else if (y < tail0) { const u = (tail0 - y) / (1 + tail0); a.setZ(i, z + (sp.r - z) * 0.5 * u * u); } } // v2.48 the tail cone sweeps up: the belly rises, the crown stays level
+    a.needsUpdate = true; geo.computeVertexNormals(); return geo; };
+  const body = droop(new THREE.LatheGeometry(bodyProfile(sp).map(([r, y]) => new THREE.Vector2(r, y)), 32)); // v2.47 rounder (was 14 sides)
+  const sz = /^A38/.test(t) ? 1.25 : 1;
+  if (sz !== 1) body.scale(1, 1, sz); // two full decks
+  { const a = body.attributes.position; const c = new Float32Array(a.count * 3); const top = new THREE.Color(W); const belly = new THREE.Color(cls === 'light' ? W : '#c9ced5');
+    for (let i = 0; i < a.count; i++) { const f = THREE.MathUtils.smoothstep(-a.getZ(i) / (sp.r * sz), 0.32, 0.42); const k = top.clone().lerp(belly, f); c.set([k.r, k.g, k.b], i * 3); }
+    body.setAttribute('color', new THREE.BufferAttribute(c, 3)); } // v2.48 a light grey belly below the window line, as most liveries have
+  add(body, null);
+  // v2.47 passenger windows (about 0.36 × 0.24 m every 0.53 m, the usual cabin pitch) and the main doors
+  if (cls !== 'light') {
+    const k = L / 2; const biz = cls === 'bizjet'; const wh = (biz ? 0.45 : 0.36) / k; const ww = (biz ? 0.34 : 0.24) / k; const pitch = (biz ? 1.05 : 0.53) / k; // a business jet has a few big windows
+    // The row sits about a metre above the cabin floor: near the widest point of a wide-body, a little above it on a
+    // narrow-body (it was a quarter of the radius too high, near the crown). The A380 has a row on each deck.
+    const rows = sz > 1 ? [-0.22, 0.5] : cls === 'heavy' ? [0.06] : [0.13];
+    const last = cls === 'heavy' ? -0.6 : -0.52; // the cabin ends where the tail cone starts to narrow
+    for (const zr of rows) {
+      parts.windowRows++; const lean = Math.asin(Math.min(0.95, zr)); const rr = sp.r + 0.0008;
+      for (let y = n0 - 0.012 - 0.535 / k - 0.75 / k; y > last + 0.02 + 1.3 / k; y -= pitch) for (const sx of [-1, 1]) {
+        const b = new THREE.BoxGeometry(0.0025, ww, wh); b.rotateY(-sx * lean); // flush with the curved side, not sticking out
+        b.translate(sx * rr * Math.cos(lean), y, rr * Math.sin(lean) * sz); add(b, '#16202a');
+      }
+    }
+    const dz = (rows[0] - 0.16) * sp.r * sz; // a door runs from the floor to just above the windows
+    const dl = Math.asin(Math.max(-0.95, Math.min(0.95, dz / sp.r)));
+    // v2.49 (Alek: two front windows, the passenger windows and the main door is enough): one door, the forward
+    // passenger door on the left side (-x; passengers board from the left on almost every airliner), seen by its seam.
+    for (const yd of [n0 - 0.012]) for (const sx of [-1]) { parts.doors++; const d = new THREE.BoxGeometry(0.002, 1.07 / k, 1.9 / k); d.rotateY(-sx * dl); d.translate(sx * (sp.r + 0.0004) * Math.cos(dl), yd, dz); add(d, '#e9edf1');
+      for (const [w0, h0, oy, oz] of [[1.07, 0.05, 0, 0.95], [1.07, 0.05, 0, -0.95], [0.05, 1.9, 0.535, 0], [0.05, 1.9, -0.535, 0]]) { const e = new THREE.BoxGeometry(0.0024, w0 / k, h0 / k); e.rotateY(-sx * dl); e.translate(sx * (sp.r + 0.0006) * Math.cos(dl) - sx * Math.sin(dl) * 0 , yd + oy / k, dz + oz / k); add(e, '#7d858e'); } } // v2.48 a door is seen by its seam, not as a grey slab // the front and rear doors
   }
-  const finBase = sp.r * 0.55; const fin = extrude(finShape(sp.fin, finBase), 0.02);
-  fin.applyMatrix4(new THREE.Matrix4().set(0, 0, 1, -0.01, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1)); add(fin, tail);
+  { // v2.47 cockpit windows: two front panes either side of a centre post and a side window behind each, cut from the
+    // nose's own curve (so they lie on the skin), on its sloping upper part. Not on a light aircraft's canopy.
+    const nr = (u) => Math.max(0.004, sp.r * Math.pow(1 - Math.pow(u, 2.4), 1 / 2.4)) + 0.0012;
+    const pane = (u0, u1, phi0, phi1) => { const pts = []; for (let i = 0; i <= 4; i++) { const u = u0 + (u1 - u0) * i / 4; pts.push(new THREE.Vector2(nr(u), n0 + sp.nose * u)); }
+      add(droop(new THREE.LatheGeometry(pts, 6, phi0, phi1 - phi0)), '#1d2733'); parts.cockpitPanes++; };
+    if (cls === 'light') { // a light aircraft's cabin: a sloping windscreen behind the engine cowling and big side windows under the wing
+      const cab = (y0, y1, phi0, phi1, k0 = 1) => { const pts = [new THREE.Vector2(sp.r * k0 + 0.002, y0), new THREE.Vector2(sp.r + 0.002, y1)].reverse(); add(new THREE.LatheGeometry(pts, 8, phi0, phi1 - phi0), '#1d2733'); };
+      cab(n0 - 0.16, n0 - 0.02, -0.75, 0.75); for (const sx of [-1, 1]) cab(n0 - 0.5, n0 - 0.17, ...(sx > 0 ? [0.55, 1.35] : [-1.35, -0.55]));
+    } else if (sp.nose < 0.3) for (const sx of [-1, 1]) { const f = (a, b) => (sx > 0 ? [a, b] : [-b, -a]);
+      pane(0.44, 0.62, ...f(0.1, 0.8)); } } // v2.49 just the two front windscreen panes either side of the centre post (side panes dropped)
+  if (/^B74/.test(t)) { const hump = new THREE.SphereGeometry(1, 14, 8); hump.scale(sp.r * 0.8, 0.36, sp.r * 0.85); hump.translate(0, 0.6, sp.r * 0.55); add(hump, W); }
+  const tan = Math.tan((sp.wing.sw * Math.PI) / 180); const leAt = (x) => sp.wing.y + sp.wing.cr / 2 - x * tan;
+  // v2.48 the wing: an aerofoil 13% thick at the root thinning to 9% at the tip, raised towards the tips (dihedral: about
+  // 6° on low-wing jets, 1° on high wings), and on jets a trailing edge that runs nearly straight out to the engines
+  // (the "kink" every airliner has) before it sweeps back to the tip.
+  const dih = Math.tan(((high ? 1 : prop || cls === 'light' ? 3 : 6) * Math.PI) / 180); const wz = (x) => sp.wing.z + Math.abs(x) * dih;
+  { const W0 = sp.wing; const kink = prop || cls === 'light' ? null : 0.33 * W0.s; const teR = leAt(0) - W0.cr; const teTip = leAt(W0.s) - W0.ct;
+    const teAt = (x) => (kink == null ? teR + (teTip - teR) * (x / W0.s) : x < kink ? teR - (x / kink) * W0.cr * 0.12 : (teR - W0.cr * 0.12) + (teTip - teR + W0.cr * 0.12) * ((x - kink) / (W0.s - kink)));
+    const xs = kink == null ? [0, 0.5 * W0.s, W0.s] : [0, kink * 0.5, kink, 0.66 * W0.s, W0.s];
+    const stns = xs.map((x) => ({ p: [x, leAt(x), wz(x)], c: leAt(x) - teAt(x), t: 0.13 - 0.04 * (x / W0.s) }));
+    const wg = aerofoil(stns, [0, 0, 1], 0.02); add(wg, WING); add(mirrorX(wg), WING);
+    if (!prop && !high && cls !== 'light') { // the flap-track fairings: pods under the trailing edge, three a side
+      for (const f of [0.22, 0.45, 0.66]) for (const sx of [-1, 1]) { const x = f * W0.s; const pod = new THREE.SphereGeometry(1, 10, 6); pod.scale(0.012 * Math.min(1.3, halfSpan), (leAt(x) - teAt(x)) * 0.5, 0.016);
+        pod.translate(sx * x, teAt(x) + (leAt(x) - teAt(x)) * 0.25, wz(x) - 0.012); add(pod, WING); } }
+    if (!high && cls !== 'light') { const fair = new THREE.SphereGeometry(1, 20, 10); fair.scale(sp.r * 0.92, W0.cr * 0.78, sp.r * 0.42); fair.translate(0, sp.wing.y - W0.cr * 0.05, -sp.r * sz * 0.62); add(fair, '#c9ced5'); } } // the belly fairing over the wing root
+  if (!prop && cls !== 'light' && !/^(B74[^4]|B76[^34]|B77|B78|A30|A31|A34|MD|DC|B71|B72|F\d|K35)/.test(t)) { // winglets or sharklets (the 777, 787 and A340 have raked tips instead)
+    const h = 0.09 * Math.min(1.4, halfSpan); for (const sx of [-1, 1]) { const wl = extrude(finShape({ y: leAt(halfSpan) - sp.wing.ct * 0.4, cr: sp.wing.ct * 0.8, ct: sp.wing.ct * 0.35, h, sw: 40 }, wz(halfSpan)), 0.008); wl.applyMatrix4(new THREE.Matrix4().set(0, 0, 1, sx * halfSpan - 0.004, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1)); add(wl, tail); }
+  }
+  const finBase = sp.r * 0.55; const ftan = Math.tan((sp.fin.sw * Math.PI) / 180); const fle = sp.fin.y + sp.fin.cr / 2;
+  add(aerofoil([0, 0.5, 1].map((u) => ({ p: [0, fle - u * sp.fin.h * ftan, finBase * 0.4 + u * (sp.fin.h + finBase * 0.6)], c: sp.fin.cr + (sp.fin.ct - sp.fin.cr) * u, t: 0.11 })), [1, 0, 0]), tail); // v2.48 the fin, rooted inside the fuselage
   const stabZ = sp.stab.top ? finBase + sp.fin.h - 0.01 : sp.r * 0.3;
   const stabY = sp.stab.top ? sp.fin.y - sp.fin.h * Math.tan((sp.fin.sw * Math.PI) / 180) - 0.02 : sp.stab.y;
-  const st = extrude(wingShape({ ...sp.stab, y: stabY }), 0.014); st.translate(0, 0, stabZ - 0.007); add(st, sp.stab.top ? tail : WING);
+  { const S0 = sp.stab; const stan = Math.tan((S0.sw * Math.PI) / 180); const sle = stabY + S0.cr / 2; const sd = sp.stab.top ? 0 : Math.tan((7 * Math.PI) / 180);
+    const sg = aerofoil([0, 1].map((u) => ({ p: [u * S0.s, sle - u * S0.s * stan, stabZ + u * S0.s * sd], c: S0.cr + (S0.ct - S0.cr) * u, t: 0.1 }))); // v2.48 with the tailplane's own dihedral
+    add(sg, sp.stab.top ? tail : WING); add(mirrorX(sg), sp.stab.top ? tail : WING); }
   // engines: radius from the class model, scaled for very large twins
   const re = (sp.eng?.[0]?.[3] ?? 0.05) * (n === 2 && cls === 'heavy' ? 1.25 : n >= 4 ? 0.85 : 1); const len = sp.eng?.[0]?.[4] ?? 0.2;
-  const nacelle = (x, y, z, r = re, l = len) => { const e = new THREE.CylinderGeometry(r * 0.9, r, l, 12, 1, false); e.translate(x, y, z); add(e, eng); };
-  const propDisc = (x, y, z, r) => { const p = new THREE.CylinderGeometry(r, r, 0.004, 24); p.translate(x, y, z); add(p, '#9aa3ad'); }; // the blur of the turning blades
-  if (cls === 'light' && n === 1) propDisc(0, 1.005, 0, sp.prop ?? 0.23);
+  // v2.48 a turbofan's real outline (a lathe about its axis): a rounded intake lip, the fat fan cowl, the fan nozzle,
+  // then the narrower core cowl and the exhaust cone; a turboprop's nacelle is a rounded pod that tapers behind the wing.
+  const lathe = (pts, x, y, z, c) => { const g0 = new THREE.LatheGeometry(pts.map(([r, dy]) => new THREE.Vector2(r, y + dy)), 28); g0.rotateY(Math.PI / 2); g0.translate(x, 0, z); add(g0, c); };
+  const nacelle = (x, y, z, r = re, l = len) => {
+    const f = y + l / 2;
+    if (prop) { lathe([[0.001, 0.02 * l], [r * 0.55, 0], [r * 0.95, -0.12 * l], [r, -0.3 * l], [r * 0.85, -0.75 * l], [r * 0.35, -1.25 * l], [0.001, -1.4 * l]].map(([a, b]) => [a, b + l / 2]), x, y, z, eng); return; }
+    lathe([[r * 0.8, -0.1 * l], [r * 0.84, -0.01 * l], [r * 0.91, 0.005 * l], [r * 0.98, -0.04 * l], [r, -0.25 * l], [r * 0.97, -0.5 * l], [r * 0.86, -0.78 * l], [r * 0.78, -0.86 * l]].map(([a, b]) => [a, b + l / 2]), x, y, z, eng);
+    lathe([[r * 0.78, -0.86 * l], [r * 0.6, -0.86 * l], [r * 0.58, -0.95 * l], [r * 0.46, -1.12 * l], [r * 0.3, -1.12 * l]].map(([a, b]) => [a, b + l / 2]), x, y, z, '#9aa2ab'); // the core cowl and nozzle
+    lathe([[r * 0.3, -1.12 * l], [r * 0.18, -1.24 * l], [0.001, -1.34 * l]].map(([a, b]) => [a, b + l / 2]), x, y, z, '#6c737b'); // the exhaust cone
+    const fan = new THREE.CylinderGeometry(r * 0.8, r * 0.8, 0.003, 28); fan.translate(x, f - 0.1 * l, z); add(fan, '#1c2128'); // the dark fan face deep in the intake
+    const cone = new THREE.ConeGeometry(r * 0.24, r * 0.55, 16); cone.translate(x, f - 0.1 * l + r * 0.27, z); add(cone, '#d6dbe0'); // and its spinner
+  };
+  // v2.48 real propeller blades (seen still, as on the ground) instead of a grey disc: six on the ATR 72-600, Dash 8-400,
+  // A400M and C-130J, four on other turboprops, two on light aircraft; tapered, with a slight pitch, and a spinner.
+  const blades = cls === 'light' ? 2 : /^(AT7|AT4[3-6]|DH8D|A400|C30J)/.test(t) ? 6 : 4;
+  const propDisc = (x, y, z, r) => {
+    for (let i = 0; i < blades; i++) { const b0 = new THREE.CylinderGeometry(r * 0.035, r * 0.07, r * 0.95, 6); b0.scale(1, 1, 0.25); b0.rotateY(0.35); b0.rotateX(Math.PI / 2); b0.translate(0, 0, r * 0.5); b0.rotateY((i * 2 * Math.PI) / blades + 0.3); b0.translate(x, y, z); add(b0, '#2a2e33'); }
+    const sp0 = new THREE.ConeGeometry(r * 0.16, r * 0.38, 16); sp0.translate(x, y + r * 0.12, z); add(sp0, eng); };
+  if (cls === 'light' && n === 1) { propDisc(0, 1.005, 0, sp.prop ?? 0.23);
+    if (high) for (const sx of [-1, 1]) { const x1 = halfSpan * 0.42; const a0 = new THREE.Vector3(sx * sp.r * 0.95, leAt(0) - sp.wing.cr * 0.4, -sp.r * 0.5); const b1 = new THREE.Vector3(sx * x1, leAt(x1) - sp.wing.ct * 0.4, wz(x1) - 0.01);
+      // v2.48 the wing struts of a high-wing light aircraft
+      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), b1.clone().sub(a0).normalize()); const st0 = new THREE.CylinderGeometry(0.006, 0.006, a0.distanceTo(b1), 6); st0.applyQuaternion(q); st0.translate((a0.x + b1.x) / 2, (a0.y + b1.y) / 2, (a0.z + b1.z) / 2); add(st0, WING); } }
   else if (aft) {
     const rear = Math.min(n, triFin ? 2 : n); const x = sp.r + re * 1.15;
     for (const sx of rear === 1 ? [0] : [-1, 1]) nacelle(sx * x, -0.5, sp.r * 0.35);
@@ -240,14 +341,54 @@ export function typeModel(type, info, airline) {
     const xs = per === 1 ? [0.34 * halfSpan] : [0.27 * halfSpan, 0.55 * halfSpan];
     for (const x0 of xs) for (const sx of [-1, 1]) {
       const x = sx * (prop ? x0 * 0.85 : x0); const y = leAt(Math.abs(x)) + (prop ? 0.02 : len * 0.32);
-      const z = high ? sp.wing.z - re * (prop ? 0.2 : 0.9) : sp.wing.z - re * (prop ? 0.3 : 1.15);
+      const z = high ? wz(x) - re * (prop ? 0.55 : 0.9) : wz(x) - re * (prop ? 0.3 : 1.15);
       nacelle(x, y, z, prop ? re * 0.75 : re, prop ? len * 1.2 : len);
-      if (!prop && !high) { const py = new THREE.BoxGeometry(0.012, len * 0.75, Math.max(0.01, sp.wing.z - z)); py.translate(x, y - len * 0.1, (sp.wing.z + z) / 2 + re * 0.4); add(py, WING); } // the pylon holding it under the wing
+      if (!prop && !high) { const py = new THREE.BoxGeometry(0.01, len * 0.9, Math.max(0.01, wz(x) - z)); py.translate(x, y - len * 0.25, (wz(x) + z) / 2 + 0.004); add(py, eng); } // the pylon holding it under the wing
       if (prop) propDisc(x, y + len * 0.6 + 0.01, z, Math.min(0.14, halfSpan * 0.13));
     }
     if (triFin) nacelle(0, sp.fin.y + 0.02, finBase + re * 0.9, re * 0.9, len * 1.1);
   }
-  const m = { geometry: merge(g, col), L, S, H: C.H * (L / C.L), cls, generic: false, livery: !!TAILS[airline], n, aft, high, tTail, prop, triFin };
+  // v2.47 landing gear, kept apart so it shows only on the ground: a nose leg and the main legs at the wing root
+  const main = merge(g, col); main.computeBoundingBox();
+  const gg = []; const gc = []; const gk = L / 2; const wr0 = (cls === 'heavy' ? 0.62 : cls === 'turboprop' || cls === 'regional' ? 0.42 : cls === 'light' ? 0.19 : cls === 'bizjet' ? 0.33 : 0.55) / gk;
+  // the legs are long enough that the tyres sit below the lowest engine with about half a metre to spare
+  const legH = Math.max(sp.r * 0.6 * sz, -sp.r * sz * 0.6 - (main.boundingBox.min.z - (cls === 'light' ? 0.12 : 0.5) / gk) - wr0 * 1.2);
+  const leg = (x, y, bogie, wr = wr0) => {
+    const st = new THREE.CylinderGeometry(0.05 / gk * 2, 0.05 / gk * 2, legH, 8); st.rotateX(Math.PI / 2); st.translate(x, y, -sp.r * sz * 0.6 - legH / 2 + 0.01); gg.push(st); gc.push('#aeb5bd');
+    const zw = -sp.r * sz * 0.6 - legH - wr0 * 1.2 + wr; // every tyre touches the same ground
+    for (const dy of bogie) for (const dx of cls === 'light' ? [0] : [-1, 1]) { const w = new THREE.CylinderGeometry(wr, wr, wr * 0.7, 16); w.rotateZ(Math.PI / 2); w.translate(x + dx * wr * 0.45, y + dy * wr * 2.2, zw); gg.push(w); gc.push('#1b1d20'); }
+  };
+  leg(0, 1 - sp.nose - 0.06, [0], wr0 * 0.62); // the nose wheels are smaller than the main ones
+  const mainY = leAt(sp.r) - sp.wing.cr * 0.55; const mainBogie = cls === 'heavy' ? [-1, 0, 1] : [0];
+  for (const sx of [-1, 1]) leg(sx * sp.r * (high ? 1.05 : 0.85), mainY, mainBogie);
+  if (/^(A38|B74)/.test(t)) for (const sx of [-1, 1]) leg(sx * sp.r * 0.35, mainY - 0.03, [-0.5, 0.5]);
+  const gear = merge(gg, gc); gear.computeBoundingBox();
+  const m = { geometry: main, gear, parts, L, S, H: C.H * (L / C.L), cls, generic: false, livery: !!TAILS[airline], n, aft, high, tTail, prop, triFin,
+    fit: { livery: !!TAILS[airline], r: sp.r, n0, sz, row: cls === 'light' ? null : sz > 1 ? 0.5 : cls === 'heavy' ? 0.06 : 0.13, k: L / 2, tail } };
   m.geometry.computeBoundingBox();
   cache.set(key, m); return m;
+}
+
+/** v2.48 the airline's name along both sides of the forward fuselage, above the windows, as liveries have it: a pair of
+ *  thin panels in model units (add them to the plane mesh). Its lettering is plain capitals, not the airline's own type. */
+export function nameDecal(m, text) {
+  const f = m?.fit; if (!f || f.row == null || !text) return null;
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 128; const g = cv.getContext('2d');
+  const word = String(text).toUpperCase(); let px = 84; g.font = `700 ${px}px Inter, "Segoe UI", Arial, sans-serif`;
+  while (g.measureText(word).width > 1000 && px > 30) { px -= 4; g.font = `700 ${px}px Inter, "Segoe UI", Arial, sans-serif`; }
+  const c = new THREE.Color(f.tail).convertLinearToSRGB(); const ink = !f.livery || c.r + c.g + c.b > 2.4 ? '#1b2a5c' : f.tail; // a white or unknown tail gets navy lettering
+  g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(word, 512, 66);
+  const used = Math.min(1, (g.measureText(word).width + 30) / 1024);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const mat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, roughness: 0.55, metalness: 0, envMapIntensity: 0.5 });
+  const h = Math.min(1.44 / f.k, f.r * 0.55); const w = h * 8; // letters about a metre tall, less on a small fuselage
+  const zc = (f.row + 0.42) * f.r; const lean = Math.asin(Math.min(0.9, zc / f.r)); const R = f.r * 1.004; const yc = f.n0 - 2.2 / f.k - w * used / 2; // starting just behind the front door
+  const grp = new THREE.Group();
+  for (const sx of [-1, 1]) {
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+    const M = new THREE.Matrix4().makeBasis(new THREE.Vector3(0, sx, 0), new THREE.Vector3(-sx * Math.sin(lean), 0, Math.cos(lean)), new THREE.Vector3(sx * Math.cos(lean), 0, Math.sin(lean)));
+    M.setPosition(sx * R * Math.cos(lean), yc, R * Math.sin(lean) * f.sz); mesh.applyMatrix4(M); mesh.renderOrder = 2; grp.add(mesh);
+  }
+  grp.userData.dispose = () => { tex.dispose(); mat.dispose(); grp.children.forEach((x) => x.geometry.dispose()); };
+  return grp;
 }

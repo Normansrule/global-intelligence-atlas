@@ -16,7 +16,7 @@ def route(r):
 with sync_playwright() as p:
     b=p.chromium.launch(args=ARGS); ctx=b.new_context(viewport={'width':1280,'height':800}, service_workers='allow')
     ctx.route('**/*', route)
-    ctx.add_init_script("try{localStorage.setItem('global-intelligence-atlas-version','2.44')}catch(e){}")
+    ctx.add_init_script("try{localStorage.setItem('global-intelligence-atlas-version','2.62')}catch(e){}")
     pg=ctx.new_page(); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(URL, wait_until='commit'); pg.wait_for_timeout(10000)
     live=pg.evaluate("() => ({ q: gia.state.data.quakes?.length ?? 0, note: gia.state.lstatus.quakes })")
@@ -41,11 +41,16 @@ with sync_playwright() as p:
     pg.evaluate("() => gia.refreshLayer('quakes')"); pg.wait_for_timeout(800)
     n=pg.evaluate("() => gia.state.lstatus.quakes")
     check('the layer note reads “Offline: showing what this device saved …”', 'Offline: showing what this device saved' in (n.get('note') or ''), n)
-    pg.evaluate("() => document.querySelector('#offline-chip').click()"); pg.wait_for_timeout(1500)
+    pg.evaluate("() => document.querySelector('#offline-chip').click()")
+    try: pg.wait_for_function("() => document.querySelector('#notes-title')?.textContent === 'Offline kit' && document.querySelector('.ok-works li')", timeout=15000)  # v2.54: wait for it rather than a fixed 1.5 s (slow machines)
+    except Exception: pass
+    pg.wait_for_timeout(300)
     k=pg.evaluate("() => ({ t: document.querySelector('#notes-title')?.textContent, state: document.querySelector('.ok-state')?.innerText, works: document.querySelectorAll('.ok-works li').length, saved: document.querySelector('.ok-saved summary')?.innerText, list: [...document.querySelectorAll('.ok-list li span')].map((e) => e.textContent) })")
     check('the chip opens the Offline kit: offline state, what works, and the saved sources', k['t'] == 'Offline kit' and k['state'].startswith('Offline') and k['works'] >= 6 and any('Geological' in s or 'USGS' in s for s in k['list']), k)
     pg.evaluate("() => gia.globe.pointOfView({ lat: 48.86, lng: 2.35, altitude: 0.4 }, 0)"); pg.wait_for_timeout(400)
-    pg.evaluate("() => document.querySelector('[data-ok=view]').click()"); pg.wait_for_timeout(3000)
+    pg.evaluate("() => document.querySelector('[data-ok=view]').click()")
+    try: pg.wait_for_function("() => /Planets up/.test(document.querySelector('#ok-here')?.innerText ?? '')", timeout=20000)  # v2.53: wait for the answer (slower runners)
+    except Exception: pass
     h=pg.evaluate("() => document.querySelector('#ok-here')?.innerText ?? ''")
     check('Where am I, offline: position, nearest city and airport, Sun, Moon and planets', all(x in h for x in ['48.86', 'Paris', 'Airport', 'sunset', 'lit', 'Planets up']), h[:400])
     srch=pg.evaluate("""async () => { document.querySelector('#q').value = 'Zzyzxville'; document.querySelector('#search').dispatchEvent(new Event('submit', { cancelable: true })); await new Promise((r) => setTimeout(r, 1500)); return document.querySelector('#notes-body')?.innerText ?? '' }""")

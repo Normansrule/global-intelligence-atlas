@@ -52,7 +52,9 @@ with sync_playwright() as p:
     check('layer on', pg.evaluate("() => gia.state.on.has('declass') && gia.state.chan.declass.points.length > 0"))
     # archive search -> redaction inspector
     pg.fill('#intel-ia input[name=q]', 'memo'); pg.click('#intel-ia button'); pg.wait_for_timeout(800)
-    pg.click('[data-ia-inspect="test-memo"]'); pg.wait_for_timeout(12000)
+    pg.click('[data-ia-inspect="test-memo"]')
+    try: pg.wait_for_function("() => !/Checking page|Downloading|Loading|…/.test(document.querySelector('#redact-out')?.innerText || 'Loading')", timeout=60000)  # v2.56: wait for the verdict, not a fixed 12 s (slower software graphics since v2.52)
+    except Exception: pass
     body = pg.evaluate("() => document.querySelector('#redact-out')?.innerText || ''")
     check('inspector verdict', 'Not safely redacted' in body, body[:120].replace('\n', ' '))
     check('hidden text found', 'Dr. Imaginary Placeholder' in body)
