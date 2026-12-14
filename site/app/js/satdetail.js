@@ -13,6 +13,7 @@
 //   where next     the countries and seas it will fly over in its next orbit, with the minutes until each;
 //   its life       orbits flown and distance travelled since launch.
 // On the globe: its footprint circle, a line down to the ground and its next orbit, in one draw call.
+import { hwFor, hwSection } from './nasamedia.js'; // v2.64 NASA's own satellites: rendering, 3D model, photos
 import { getFeed } from './feeds.js';
 import { unitSvg } from './icons.js';
 import { R_EARTH_KM, haversineKm, smallCircle, solarElevation, fmtLat, fmtLng } from './astro.js';
@@ -165,6 +166,7 @@ export function satHtml(p) {
     <details class="qd-sec" open><summary><span>Where next</span><small id="sd-next-sum"></small></summary><div id="sd-next"></div></details>
     <details class="qd-sec"><summary><span>What it can see</span><small id="sd-see-sum"></small></summary><div id="sd-see"></div></details>
     <details class="qd-sec"><summary><span>Its record</span><small id="sd-rec-sum"></small></summary><div id="sd-rec"></div></details>
+    ${hwSection(hwFor(p.name), { open: false })}
   </div>`;
 }
 

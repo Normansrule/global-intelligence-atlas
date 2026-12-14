@@ -9,7 +9,7 @@ export const LEVELS = {
   ultra: { label: 'Ultra', dpr: 2.5, px: 9e6, pins: 220, pinsPerLayer: 60, cards: 16, labels: 200, columns: 60000, atmosphere: true, fx: 1.25 },
   high: { label: 'High', dpr: 1.75, px: 4.2e6, pins: 160, pinsPerLayer: 45, cards: 12, labels: 140, columns: 40000, atmosphere: true, fx: 1 },
   balanced: { label: 'Balanced', dpr: 1.25, px: 2.8e6, pins: 100, pinsPerLayer: 30, cards: 8, labels: 90, columns: 15000, atmosphere: true, fx: 1 },
-  fast: { label: 'Fast', dpr: 0.85, px: 1.6e6, pins: 50, pinsPerLayer: 15, cards: 5, labels: 50, columns: 6000, atmosphere: false, fx: 0 },
+  fast: { label: 'Fast', dpr: 1, px: 1.6e6, pins: 50, pinsPerLayer: 15, cards: 5, labels: 50, columns: 6000, atmosphere: false, fx: 0 },
 };
 const ORDER = ['ultra', 'high', 'balanced', 'fast'];
 
@@ -23,7 +23,9 @@ export function installPerformance({ globe, $, toast, onChange }) {
   function fitPixels() {
     const el = renderer.domElement; const w = el.clientWidth || innerWidth; const h = el.clientHeight || innerHeight;
     const budget = Math.sqrt((api.q.px ?? 4e6) / Math.max(1, w * h));
-    const r = Math.max(0.6, Math.min(devicePixelRatio, api.q.dpr, budget));
+    // v2.64 never below one drawn pixel per screen pixel: fewer than that is upscaled by the browser and looks blurry
+    // (Fast used to draw 0.85, and the pixel budget could push big screens below 1). Speed is saved elsewhere.
+    const r = Math.max(Math.min(1, devicePixelRatio), Math.min(devicePixelRatio, api.q.dpr, budget));
     if (Math.abs(renderer.getPixelRatio() - r) > 0.01) renderer.setPixelRatio(r);
   }
   let lowered = false; let restoreT = null; let slow = 0;

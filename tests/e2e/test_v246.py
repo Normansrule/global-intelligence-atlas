@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.62');localStorage.setItem('gia-theme','dark')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.64');localStorage.setItem('gia-theme','dark')}catch(e){}"
 AXE_PATHS=[os.environ.get('AXE_JS', ''), '/tmp/axe/node_modules/axe-core/axe.min.js', '/tmp/claude-0/axe/node_modules/axe-core/axe.min.js']
 AXE_SHA='b511cd9dec01c76f4b2ad1723b66b6db37d4c2eb4ed199076e1829d9ee7b75e3'
 AXE=next((open(p).read() for p in AXE_PATHS if p and os.path.exists(p)), None)
@@ -66,7 +66,7 @@ errors=[]
 with sync_playwright() as p:
     br=p.chromium.launch(args=ARGS)
     def page(ai=False, fresh=False):
-        ctx=br.new_context(viewport={'width':1440,'height':900}, bypass_csp=True); pg=ctx.new_page(); pg.route('**/*', handler); pg.add_init_script(INIT.replace("'2.62'", "'2.46'") if fresh else INIT)
+        ctx=br.new_context(viewport={'width':1440,'height':900}, bypass_csp=True); pg=ctx.new_page(); pg.route('**/*', handler); pg.add_init_script(INIT.replace("'2.64'", "'2.46'") if fresh else INIT)
         if ai: pg.add_init_script("window.__giaWhereAI = { MODELS: {}, photo: async (f, names, say) => { say('stand-in'); return { FR: 0.62, BE: 0.2, CH: 0.1, CA: 0.08 }; }, speech: async () => ({ text: 'la calle está cerrada por obras y no hay salida' }) };")
         pg.on('pageerror', lambda e: errors.append(str(e)))
         pg.goto('http://localhost:8765/app/#@20,0,2.4&l=', wait_until='commit')
@@ -82,7 +82,7 @@ with sync_playwright() as p:
     def ww(pg): return pg.evaluate("() => ({ conf: document.querySelector('#ww-out .ww-conf')?.textContent ?? '', text: document.querySelector('#ww-out')?.textContent ?? '', file: document.querySelector('#ww-file-out')?.textContent ?? '', pins: gia.state.tool.html.length, pov: gia.globe.pointOfView() })")
 
     pg = page()
-    check('version 2.62', pg.evaluate("() => gia.VERSION") == '2.62')
+    check('version 2.64', pg.evaluate("() => gia.VERSION") == '2.64')
     check('Intel tools offer "Where was this?"', open_tool(pg))
     pg.focus('#ww-file'); check('the file chooser can be reached with the keyboard', pg.evaluate("() => document.activeElement?.id === 'ww-file' && getComputedStyle(document.querySelector('#ww-drop')).outlineStyle !== 'none'"))
     check('v2.54: the web page offers the AI too, once a file is chosen', pg.evaluate("() => !!document.querySelector('.ww-ai') && !document.querySelector('[data-ww-ai]')"))

@@ -47,3 +47,19 @@ These 39 models are from the Flightradar24 3D view set, [github.com/Flightradar2
 | `q400.glb` | De Havilland Canada Dash 8-400 | [FGMEMBERS/Q400](https://github.com/FGMEMBERS/Q400) |
 
 Left out of the set: the Bombardier CS100 (its texture shows as noise once compressed; the A220-100 is drawn with the CS300 model at its own length), and two non-aircraft models (one is CC BY 4.0, the other under the 3D Warehouse licence).
+
+## Helicopters (v2.64)
+
+These 7 helicopter models were converted by `tools/build-heli-models.py` (v2.64, December 2026) straight from the FlightGear aircraft in the FGMEMBERS repositories below, each licensed under the **GNU General Public License version 2** (the `COPYING` file in each repository; the same licence text as [`LICENSES/fr24-3d-models-GPL-2.0.txt`](../../../../LICENSES/fr24-3d-models-GPL-2.0.txt)); that licence, not the atlas's AGPL-3.0, applies to these files.
+
+**Changes made:** the AC3D models and their XML sub-models (main and tail rotors, doors) were joined into one glTF 2.0 file; the cockpit interior, instruments, pilots, lights and effects were left out; flat shading; geometry quantized and textures re-encoded as WebP (at most 1,024 pixels, 512 for the H125, AW139 and Huey). Shapes and paint (each repository's default livery) are otherwise unchanged. The rotors do not turn.
+
+| File | Helicopter | FGMEMBERS source |
+|---|---|---|
+| `h-r44.glb` | Robinson R44 | [FGMEMBERS/R44](https://github.com/FGMEMBERS/R44) (commit 68543ec) |
+| `h-b206.glb` | Bell 206 JetRanger | [FGMEMBERS/Bell-206](https://github.com/FGMEMBERS/Bell-206) (commit 5d67c2b) |
+| `h-as350.glb` | Airbus H125 (AS350 Écureuil) | [FGMEMBERS/AS350](https://github.com/FGMEMBERS/AS350) (commit d52b1d8) |
+| `h-ec145.glb` | Airbus H145 (EC145) | [FGMEMBERS/EC145](https://github.com/FGMEMBERS/EC145) (commit 1bbb40f) |
+| `h-aw139.glb` | Leonardo AW139 | [FGMEMBERS/AW139](https://github.com/FGMEMBERS/AW139) (commit 2d281aa) |
+| `h-uh60.glb` | Sikorsky UH-60 Black Hawk | [FGMEMBERS/UH-60](https://github.com/FGMEMBERS/UH-60) (commit fb5d383) |
+| `h-uh1.glb` | Bell UH-1 Iroquois (Huey) | [FGMEMBERS/UH-1](https://github.com/FGMEMBERS/UH-1) (commit 8401740) |

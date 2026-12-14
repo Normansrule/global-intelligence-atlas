@@ -4,6 +4,24 @@ Release notes for Global Intelligence Atlas (GIA), newest first. Versions before
 
 ---
 
+## 🚁 v2.64: helicopters in detail, a plain map by default, a loading screen, and NASA's machines
+
+- **Helicopters like the planes:** a helicopter's card now shows a detailed 3D model of the real thing, from FlightGear's own helicopters: Robinson R44, Bell 206 JetRanger, Airbus H125 (AS350), Airbus H145 (EC145), Leonardo AW139, Sikorsky UH-60 Black Hawk and Bell UH-1 Huey, each with its rotors, skids or wheels, doors and paint. More than 40 helicopter type codes use them (an R66 or a Bell 407 shows its close relative and says so); a helicopter that sends no type is shown as the commonest one, the H125, and the card says that too.
+- **The plain map is the default:** coming down into a city the view now stays straight down like a normal map. Leaning over and the tilt-shift blur are only on when you tick them (Map → 3D cities), or when you ask for a city in 3D. The globe is never drawn with fewer pixels than the screen has (the Fast setting and big screens used to go below that, which looked blurry).
+- **No crosshair unless you want it:** the circle in the middle of the screen is off by default; turn it on with the tick box on the "world right now" card or X.
+- **A loading screen that waits for the Earth:** a small turning Earth, a bar and three steps (the atlas, the Earth's surface, the first picture). It stays until the Earth is actually drawn, never waits for the live data, offers Skip after 4 seconds and lets go by itself after 12. The Earth's two pictures now download alongside the program instead of after it.
+- **NASA's machines:** the rovers, landers, probes, telescopes and Earth satellites now have NASA's own full renderings and 3D models you can turn (Perseverance, Ingenuity, Curiosity, InSight, Spirit and Opportunity, Viking, the Apollo Lunar Module, the Lunar Reconnaissance Orbiter, the Mars Reconnaissance Orbiter, Juno, Cassini, Voyager, Parker Solar Probe, Dawn, OSIRIS-REx, Hubble, Webb, Landsat 8, Terra, Aqua and the relay satellites), how each one got there (the rocket, cruise stage, heat shield, parachute, sky crane…), and three rows of real NASA photographs: the machine being built and launched, the ride there, and the pictures it took. They are on the Mars and Moon pages (NASA's machines here), the landing sites, the spacecraft cards and the satellite cards.
+
+---
+
+## 🏙️ v2.63: a city closer to real life
+
+- **Buildings shade each other:** in a street close-up the Sun's shadows now fall on the walls and roofs of neighbouring buildings too, not only on the ground: a low roof beside a tower goes dark when the tower is between it and the Sun, the lower floors of a narrow street lose the sun first in the evening, and the Sun's glint leaves the windows in shadow. The shadows have soft edges about a metre wide, and are worked out again only when the Sun moves (the Sun clock, the time machine, or every ten seconds of real time). Fast quality uses a coarser map, High a finer one.
+- **The street sky follows the clock:** the sky over a tilted street now takes the Sun from the atlas's clock, so moving the Sun clock to noon or midnight turns the sky to day or night with the shadows.
+- **One click to the real city:** the city view's bar has **Real-life 3D…**, which opens Map → 3D cities with Google chosen, the steps to get a free key shown and the key box ready. With a key the buildings are Google's photographed 3D city (real facades, trees and street furniture), as on the sites that show cities in photoreal 3D; without one, the drawn city from open map data is shown, labelled Open map 3D.
+
+---
+
 ## ☀️ v2.62: shadows where the real Sun puts them, and a Sun clock
 
 - **Real shadows in the city close-ups:** every drawn building and every tree throws its shadow on the ground where the Sun is over that street right now: short at noon in summer, long and stretched towards the north-east on a winter afternoon, none at night or with the Sun below the horizon. Shadows are blue-grey (lit by the sky alone, as real ones are), fade into the distant haze, and where two shadows overlap the ground is darkened once, not twice. Tall buildings with a raised base (building:min_height) leave a gap under their shadow; pitched roofs count half their rise.

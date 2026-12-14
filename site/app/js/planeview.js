@@ -8,7 +8,7 @@
 // OpenStreetMap buildings, landscape.js) at the spot from which the plane is 30° above the horizon.
 import { THREE } from '../vendor/vendor.min.mjs';
 import { CLASSES, CLASS_TYPE, classOf, nameDecal, planeGeometry, typeModel } from './planes3d.js';
-import { realModel, loadRealModel } from './planemodels.js';
+import { realModel, loadRealModel, isHeliFile } from './planemodels.js';
 import { model as typeInfo, decodeCall } from './flightdb.js';
 import { solarElevation } from './astro.js';
 import { skyEnvironment, filmic, paint, contactShadow, apron } from './realism.js';
@@ -39,6 +39,7 @@ function typeNote(info, tm, airline, real = null) {
   const kind = { J: 'jet', T: 'turboprop', P: 'piston' }[info.engineKind] ?? '';
   const eng = tm.n ? `${WORDS[tm.n] ?? tm.n} ${kind} engine${tm.n === 1 ? '' : 's'} ${where}` : '';
   const fit = info.length ? `${info.length} m long, ${info.span} m wingspan` : `about ${Math.round(tm.L)} m long (typical of its class)`;
+  if (real && isHeliFile(real.file)) return `${info.name}, a detailed 3D model of the helicopter${real.as ? ` (its close relative the ${real.as}${info.length ? ', scaled to this type’s length' : ', at that model’s own size'})` : ''}, to scale: ${Math.round(real.L * 10) / 10} m long with the rotors turning, ${Math.round(real.H * 10) / 10} m tall. Shown in one owner’s colours, not this one’s. The orange figure is a 1.8 m person.`;
   if (real) return `${info.name}, a detailed 3D model of the type${real.as ? ` (its close relative the ${real.as}, scaled to this type’s length)` : ''}, to scale: ${info.length ? `${info.length} m long` : `${Math.round(real.L)} m long`}, ${Math.round(real.S * 10) / 10} m wingspan as drawn. Shown in the maker’s plain colours, not ${airline ? 'the airline’s' : 'an airline’s'} paint. The orange figure is a 1.8 m person.`;
   return `${info.name}, drawn to scale: ${fit}${eng ? `, ${eng}` : ''}${tm.tTail ? ', T-tail' : ''}.${tm.livery ? ' Tail in the airline’s colours.' : ''} The orange figure is a 1.8 m person.`;
 }
@@ -121,8 +122,10 @@ export function mountPlaneView(host, a) {
       gear.geometry = tm?.gear ?? new THREE.BufferGeometry();
       if (decal) { decal.removeFromParent(); decal.userData.dispose(); decal = null; }
       if (real) { real.group.removeFromParent(); real = null; } realErr = null;
-      const rm = a.type ? realModel(a.type) : null; realKey = rm ? key : null;
-      if (rm) loadRealModel(a.type, { length: info?.length ?? null, cls: c }).then((r) => { if (realKey !== key || !renderer) return; real = r; scene.add(r.group); setup(); })
+      // v2.64 a helicopter that sends no type is shown as the commonest one, the Airbus H125 (and the note says so)
+      const rType = a.type ?? (c === 'heli' ? 'AS50' : null);
+      const rm = rType ? realModel(rType) : null; realKey = rm ? key : null;
+      if (rm) loadRealModel(rType, { length: info?.length ?? null, cls: c }).then((r) => { if (realKey !== key || !renderer) return; real = r; scene.add(r.group); setup(); })
         .catch((e) => { realErr = String(e?.message ?? e); });
       decal = tm && !tm.generic ? nameDecal(tm, decodeCall(a.call)?.airline) : null; if (decal) plane.add(decal); // v2.48 the airline's name on the side
     }
@@ -155,7 +158,7 @@ export function mountPlaneView(host, a) {
       person.position.set(C.S * 0.25 + 3, C.L * 0.2, 0);
       ground.position.z = 0; grid.position.z = 0.01;
       cam.fov = 40; cam.near = 0.1; cam.far = 3000;
-      note.textContent = tm && info ? typeNote(info, tm, al, real) : `${C.label}${a._clsHow === 'type' ? '' : ' (best guess from ' + (a._clsHow === 'category' ? 'its broadcast size category' : 'its speed and height') + ')'} · drawn as a typical ${C.eg}: ${C.L} m long, ${C.S} m ${c === 'heli' ? 'rotor' : 'wingspan'}. The orange figure is a 1.8 m person.`;
+      note.textContent = tm && info ? typeNote(info, tm, al, real) : real && c === 'heli' ? `Helicopter${a._clsHow === 'type' ? '' : ' (best guess from ' + (a._clsHow === 'category' ? 'its broadcast size category' : 'its speed and height') + ')'} · it does not say which type, so this is the commonest one, an Airbus H125 (AS350), in detail: ${Math.round(real.L * 10) / 10} m long with the rotors turning. The orange figure is a 1.8 m person.` : `${C.label}${a._clsHow === 'type' ? '' : ' (best guess from ' + (a._clsHow === 'category' ? 'its broadcast size category' : 'its speed and height') + ')'} · drawn as a typical ${C.eg}: ${C.L} m long, ${C.S} m ${c === 'heli' ? 'rotor' : 'wingspan'}. The orange figure is a 1.8 m person.`;
     } else {
       scene.background = new THREE.Color(skyColor()); setSky(dayOf());
       // observer at the origin; the plane due north at the chosen elevation, flying its real heading

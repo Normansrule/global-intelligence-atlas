@@ -7,6 +7,7 @@
 import { THREE } from '../vendor/vendor.min.mjs';
 
 const KEY = 'gia-future';
+const CROSS_KEY = 'gia-crosshair';
 const GRID_VS = 'varying vec2 vUv; varying vec3 vN; varying vec3 vP; void main() { vUv = uv; vN = normalize((modelMatrix * vec4(normal, 0.0)).xyz); vP = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
 const GRID_FS = `
   uniform vec3 sunDir; uniform float uTime; uniform float amt; uniform float sweep;
@@ -37,6 +38,8 @@ const SIMS = [
 ];
 export function installHolo({ globe, R, state, $, sunDir, reduceMotion, wake, counts, toggleLayer }) {
   let on = true; try { on = localStorage.getItem(KEY) !== '0'; } catch (e) { /* storage blocked: on */ }
+  // v2.64 the crosshair in the middle of the screen is off unless you turn it on (the tick box on the card, or X)
+  let cross = false; try { cross = localStorage.getItem(CROSS_KEY) === '1'; } catch (e) { /* storage blocked: off */ }
   const group = new THREE.Group(); group.name = 'holo'; globe.scene().add(group);
   // 1. the grid shell, just above the clouds
   const gridMat = new THREE.ShaderMaterial({ uniforms: { sunDir, uTime: { value: 0 }, amt: { value: 1 }, sweep: { value: reduceMotion ? 0 : 1 } }, vertexShader: GRID_VS, fragmentShader: GRID_FS, extensions: { derivatives: true }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
@@ -76,9 +79,13 @@ export function installHolo({ globe, R, state, $, sunDir, reduceMotion, wake, co
   function renderCard() {
     const rows = counts().filter((r) => r.n != null);
     const html = `<h2><i class="live-dot"></i>The world right now</h2>${rows.map((r) => `<button class="fx-row${r.on ? '' : ' off'}" data-fx-layer="${r.id}" title="${r.on ? r.what : `Show ${r.what}`}"><b>${r.n.toLocaleString()}</b><span>${r.label}</span><small>${r.src}</small></button>`).join('')}
-      <h2 class="fx-sim-h">Simulate</h2><div class="fx-sims">${SIMS.filter((x) => !x.when || x.when()).map((x) => `<button class="fx-sim" ${x.attr} title="${x.title}">${x.label}</button>`).join('')}</div>`;
+      <h2 class="fx-sim-h">Simulate</h2><div class="fx-sims">${SIMS.filter((x) => !x.when || x.when()).map((x) => `<button class="fx-sim" ${x.attr} title="${x.title}">${x.label}</button>`).join('')}</div>
+      <label class="fx-cross"><input type="checkbox" data-fx-cross${cross ? ' checked' : ''} /> Crosshair <kbd>X</kbd></label>`;
     if (html !== lastHtml) { card.innerHTML = html; lastHtml = html; }
   }
+  card.addEventListener('change', (e) => { if (e.target.matches?.('[data-fx-cross]')) setCross(e.target.checked); });
+  function setCross(v) { cross = !!v; try { localStorage.setItem(CROSS_KEY, cross ? '1' : '0'); } catch (e) { /* fine */ } hud.classList.toggle('no-cross', !cross); const t = card.querySelector('[data-fx-cross]'); if (t) t.checked = cross; lastHtml = ''; }
+  addEventListener('keydown', (e) => { if ((e.key === 'x' || e.key === 'X') && on && !e.metaKey && !e.ctrlKey && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && !e.target.isContentEditable) setCross(!cross); });
   card.addEventListener('click', (e) => { const b = e.target.closest('[data-fx-layer]'); if (b && b.classList.contains('off')) toggleLayer(b.dataset.fxLayer, true); });
   // the Future view button under the map controls
   const btn = document.createElement('button'); btn.id = 'future'; btn.title = 'Future view: the heads-up layer over the Earth (U)'; btn.setAttribute('aria-label', 'Future view'); btn.setAttribute('aria-pressed', String(on));
@@ -105,6 +112,7 @@ export function installHolo({ globe, R, state, $, sunDir, reduceMotion, wake, co
     place(viewMark, state.pov?.lng ?? 0); term.visible = !state.on.has('sun') && k > 0.02; // the Day and night layer draws its own; none down in a city
   };
   setInterval(() => { if (on) renderCard(); }, 2000);
+  hud.classList.toggle('no-cross', !cross);
   updateSun(); sync(); renderCard();
-  return { show: set, sync, get on() { return on; }, stats: () => ({ on, visible: group.visible, sunLng, rows: counts().filter((r) => r.n != null).length, card: !card.hidden }) };
+  return { show: set, sync, crosshair: setCross, get on() { return on; }, stats: () => ({ on, crosshair: cross && on, visible: group.visible, sunLng, rows: counts().filter((r) => r.n != null).length, card: !card.hidden }) };
 }

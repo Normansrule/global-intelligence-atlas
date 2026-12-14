@@ -18,6 +18,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Jost:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/atlas.css" />
+  <!-- v2.64 the Earth first: its two pictures start downloading with the page, alongside the program, instead of after it -->
+  <link rel="preload" as="image" href="textures/earth-blue-marble-2k.jpg" crossorigin="anonymous" fetchpriority="high" />
+  <link rel="preload" as="image" href="textures/earth-night-2k.jpg" crossorigin="anonymous" />
   <!-- Browser tuning: fetch the globe engine and every start-up module in parallel with the page, instead of one level of imports at a time.
        The list is written by tools/build-preload.mjs (v2.16); do not edit it by hand. -->
   <!-- preload:start -->
@@ -66,6 +69,8 @@
   <link rel="modulepreload" href="js/networks.js" />
   <link rel="modulepreload" href="js/hud.js" />
   <link rel="modulepreload" href="js/earthfx.js" />
+  <link rel="modulepreload" href="js/loadscreen.js" />
+  <link rel="modulepreload" href="js/nasamedia.js" />
   <link rel="modulepreload" href="js/holo.js" />
   <link rel="modulepreload" href="js/citymode.js" />
   <link rel="modulepreload" href="js/markers.js" />
@@ -155,7 +160,7 @@
   <header class="topbar">
     <a class="brand" href="#" id="brand" title="Back to the whole Earth">
       <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" /><path d="M5 32h54M32 5c11 9 11 45 0 54M32 5c-11 9-11 45 0 54" /></svg>
-      <span>Global Intelligence Atlas</span><small class="ver">v2.62</small>
+      <span>Global Intelligence Atlas</span><small class="ver">v2.64</small>
     </a>
     <form class="search" id="search" role="search">
       <label class="sr" for="q">Search places and layers</label>
@@ -255,7 +260,13 @@
       <button id="zout" title="Zoom out (−)" aria-label="Zoom out"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
       <div class="scalebar" id="scalebar" aria-hidden="true"><i></i><span></span></div>
     </div>
-    <div class="loading" id="loading"><div class="ring"></div><p>Loading the Earth…</p></div>
+    <div class="loading" id="loading" role="status" aria-live="polite">
+      <div class="ld-earth" aria-hidden="true"><i></i></div>
+      <p class="ld-msg">Loading the Earth…</p>
+      <div class="ld-bar" aria-hidden="true"><i></i></div>
+      <ol class="ld-steps"><li data-ld="code">The atlas</li><li data-ld="earth">The Earth’s surface</li><li data-ld="draw">First picture</li></ol>
+      <button type="button" class="ld-skip" hidden>Skip</button>
+    </div>
   </main>
 
   <aside class="panel notes" id="notes" aria-live="polite" aria-label="Details">

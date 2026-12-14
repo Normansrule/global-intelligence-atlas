@@ -216,7 +216,7 @@ function vehicleGeometry(L, W, H, kind) {
  * Installs the close-ups on a globe.gl globe. `ships()` returns the live ships array (or null) each time it is called.
  * Returns { update(pov), active(), stats() }; call update from the camera handler, and it animates itself while active.
  */
-export function installCloseup({ globe, R = 100, ships = () => null, onBusy = () => {}, note = () => {}, now = () => new Date(), isLive = () => true }) {
+export function installCloseup({ globe, R = 100, ships = () => null, onBusy = () => {}, note = () => {}, now = () => new Date(), isLive = () => true, shadowSize = () => 2048 }) {
   const scene = globe.scene();
   const root = new THREE.Group(); root.name = 'closeups'; root.matrixAutoUpdate = false; scene.add(root);
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -316,6 +316,8 @@ export function installCloseup({ globe, R = 100, ships = () => null, onBusy = ()
         net.sunAt = now; const when = sunWhen(); const el = solarElevation(net.lat, net.lng, when); net.night = Math.max(0, Math.min(1, (2 - el) / 8)); net.when = when;
         const s = subsolarPoint(when); const phi = (90 - s.lat) * D2R; const th = (90 - s.lng) * D2R;
         net.sun = sunLocal(new THREE.Vector3(Math.sin(phi) * Math.cos(th), Math.cos(phi), Math.sin(phi) * Math.sin(th)), net.frame);
+        // v2.63 the buildings' shadows on each other, drawn again only when the Sun has moved (about 0.1°) or the city changed
+        if (net.bakedFor !== net.world || !net.bakedSun || net.bakedSun.angleTo(net.sun) > 0.002) { try { net.world.bakeShadows?.(globe.renderer(), net.sun, shadowSize()); } catch { /* the ground shadows still show */ } net.bakedFor = net.world; net.bakedSun = net.sun.clone(); }
       }
       inv.copy(street.matrixWorld).invert(); camL.copy(globe.camera().position).applyMatrix4(inv);
       net.world.update({ night: net.night, t: simClock, camLocal: camL, sunLocal: net.sun, haze: 9000, hour: ((net.when ?? new Date()).getUTCHours() + (net.when ?? new Date()).getUTCMinutes() / 60 + net.lng / 15 + 48) % 24 });

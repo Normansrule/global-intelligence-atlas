@@ -168,6 +168,21 @@ a:hover { color: var(--ink); }
 .loading.gone { opacity: 0; pointer-events: none; }
 .loading .ring { width: 56px; height: 56px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--accent); animation: spin 1s linear infinite; }
 .loading p { color: var(--ink-2); margin: 0; }
+/* v2.64 the loading screen: a small Earth turning (its real picture, the same file the globe uses, so nothing extra to
+   download), a bar and three steps. It stays until the Earth itself is drawn, not just until the program has started. */
+.loading { background: radial-gradient(circle at 50% 42%, #12355a, #050b16 68%); color: #dfe8f2; }
+.loading .ld-earth { width: 132px; height: 132px; border-radius: 50%; position: relative; overflow: hidden; background: #0d2a4a url(../textures/earth-blue-marble-2k.jpg) 0 50% / auto 100% repeat-x; animation: ld-turn 18s linear infinite; box-shadow: 0 0 40px 6px rgba(110, 180, 255, .28); }
+.loading .ld-earth i { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 35% 32%, rgba(255,255,255,.18), transparent 42%), radial-gradient(circle at 50% 50%, transparent 55%, rgba(2,8,20,.75) 100%); box-shadow: inset -26px -10px 40px rgba(0,0,0,.65), inset 0 0 0 1px rgba(150,200,255,.25); }
+@keyframes ld-turn { to { background-position: -264px 50%; } }
+.loading .ld-msg { color: #dfe8f2; font-weight: 600; letter-spacing: .01em; }
+.loading .ld-bar { width: 220px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.14); overflow: hidden; }
+.loading .ld-bar i { display: block; height: 100%; width: calc(var(--ld, .08) * 100%); background: linear-gradient(90deg, #6fc3ff, #b6f1ff); border-radius: 2px; transition: width .45s ease; }
+.loading .ld-steps { list-style: none; display: flex; gap: 14px; padding: 0; margin: 2px 0 0; font-size: 12px; color: rgba(223,232,242,.55); }
+.loading .ld-steps li::before { content: '○ '; }
+.loading .ld-steps li.done { color: rgba(223,232,242,.92); }
+.loading .ld-steps li.done::before { content: '✓ '; color: #8fe3a8; }
+.loading .ld-skip { margin-top: 6px; background: transparent; color: #dfe8f2; border: 1px solid rgba(223,232,242,.35); border-radius: 6px; padding: 4px 12px; font: inherit; font-size: 12px; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .ld-earth { animation: none; } .ld-bar i { transition: none; } }
 .noscript { position: fixed; inset: 0; display: grid; place-content: center; }
 
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -1599,6 +1614,9 @@ body.in-space .pinx, body.in-space .hovertip { visibility: hidden; pointer-event
 .fx-c.br { bottom: 10px; right: 10px; border-bottom-width: 2px; border-right-width: 2px; }
 .fx-reticle { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; opacity: 0.45; }
 .fx-reticle svg { width: 100%; height: 100%; fill: none; stroke: var(--fx); stroke-width: 1; }
+.fx-hud.no-cross .fx-reticle { display: none; } /* v2.64 off unless you ask for it */
+.fx-cross { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; opacity: .85; cursor: pointer; }
+.fx-cross kbd { font-size: 10px; padding: 0 4px; border: 1px solid currentColor; border-radius: 3px; opacity: .7; }
 .fx-reticle .fx-spin { transform-origin: 60px 60px; animation: fx-spin 24s linear infinite; }
 @keyframes fx-spin { to { transform: rotate(360deg); } }
 .fx-scan { position: absolute; inset: 0; background: repeating-linear-gradient(180deg, rgba(111, 231, 255, 0.035) 0 1px, transparent 1px 4px); mix-blend-mode: screen; }
@@ -1704,3 +1722,29 @@ body:not([data-scene="globe"]) :is(#detect, #trackfx, #trackbar, #hud, #crumbs, 
 #sunclock [data-sun-clock] { font-variant-numeric: tabular-nums; min-width: 3.2em; }
 #sunclock .sc-say { flex-basis: 100%; text-align: center; color: var(--ink-2); }
 #sunclock .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* v2.63 from the drawn city to the photographed one */
+.city-hud .city-real { cursor: pointer; font: inherit; font-size: 12px; border-color: color-mix(in srgb, #ffb347 60%, var(--line)); }
+.city-hud .city-real:hover, .city-hud .city-real:focus-visible { background: color-mix(in srgb, #ffb347 22%, var(--panel)); }
+.city-hud > [hidden] { display: none; }
+
+/* v2.64 NASA's machines (nasamedia.js): rendering or 3D model, the ride there, and rows of NASA photos */
+.hw-hero { margin: 4px 0 10px; }
+.hw-stage { position: relative; border-radius: 10px; overflow: hidden; background: radial-gradient(circle at 50% 40%, #1b2638, #05070c 75%); aspect-ratio: 1.6; display: grid; place-items: center; }
+.hw-stage img { width: 100%; height: 100%; object-fit: contain; }
+.hw-stage.busy::after { content: ''; position: absolute; width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255,255,255,.25); border-top-color: #fff; animation: spin 1s linear infinite; }
+.hw-canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+.hw-canvas:active { cursor: grabbing; }
+.hw-hero figcaption { font-size: var(--fs-caption); color: var(--ink-2); margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.hw-h { margin: 12px 0 6px; font-size: 13px; }
+.hw-h small { color: var(--ink-2); font-weight: 400; }
+.hw-ride { margin: 0; padding-left: 18px; font-size: 13px; }
+.hw-ride li { margin: 3px 0; }
+.hw-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.hw-strip a { display: grid; gap: 2px; color: inherit; text-decoration: none; font-size: 11.5px; line-height: 1.25; }
+.hw-strip img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; background: var(--sunk); }
+.hw-strip span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.hw-strip small { color: var(--ink-2); }
+.hw-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.hw-chip { display: grid; gap: 4px; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: inherit; font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
+.hw-chip img { width: 100%; aspect-ratio: 1.4; object-fit: contain; background: #05070c; border-radius: 5px; }
+.hw-chip:hover { border-color: var(--accent); }

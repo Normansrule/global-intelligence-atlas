@@ -8,6 +8,57 @@ Every release adds a section at the top. `tests/docs/check_release.py` fails if 
 
 ---
 
+## v2.64: helicopters in detail, a plain map by default, a loading screen, and NASA's machines
+
+Alek (14 December 2026): "make sure helicopters have a detailed model just like the planes … the tilted angle thing make that not the default … the normal map zoom should be the normal thing … do not have it be blurry … add a temporary loading zone primarily focusing on rendering the earth … do not have the cross hair thing unless it is enabled … for places like mars … include pictures and renderings of the equipment used by the nasa teams to get there and of the rovers and the actual images … and so on for everything including the many satellites", then "optimize the loading". Built on v2.63 (not yet published).
+
+**Overlap check:** helicopters had one real model since v2.50 (`heli.glb`, the EC135, type EC35) and otherwise the drawn class model; this adds seven more and keeps the EC135. Photos of named things by name (v2.42, `photos.js`) already searched Wikimedia Commons for satellites; the new machine section adds NASA's own renderings, models, the ride there and the NASA library, and reuses `photos.js` for the fallback. A loading screen already existed (v2.0) but left as soon as the globe engine started.
+
+**Helicopters** (`tools/build-heli-models.py`, `planemodels.js`):
+
+- **Assumption:** each FlightGear model is at true size in metres (FlightGear flies them at real size); the test checks an R44 comes out about 11.8 m long with its rotors (real: 11.66 m) and a Black Hawk about 20 m (real: 19.76 m).
+- **Approximation:** close relatives stand in for types with no model (R22 and R66 as the R44; Bell 407 and 505 as the 206; H130 as the H125; BK117 as the H145; AW169, AW189, A109, S-76, H160, H175, EC175 as the AW139; S-92 and NH90 as the Black Hawk; Bell 212 and 412 as the Huey), at the relative's own size because the type table has no helicopter lengths; the card names the relative.
+- **Judgement:** a helicopter that sends no type is shown as the Airbus H125 (AS350), the most built light turbine helicopter, and its card says so.
+- **Approximation:** the rotors are drawn standing still, in the position each FlightGear model rests them; the cockpit inside, instruments, pilots and lights are left out.
+
+**The plain map by default** (`citymode.js`, `perf.js`, `holo.js`):
+
+- **Judgement:** leaning in and the tilt-shift lens (the blur at the top and bottom of the screen) were on by default since v2.53; they are now off. Saved settings from before v2.64 had them stored as on without anyone choosing it (every saved setting was written whole), so those two are reset once; settings made from v2.64 on are kept as chosen.
+- **Judgement:** "City in 3D" (the world-right-now card, What's new) still leans over, because asking for a city in 3D is asking for the tilt.
+- **Judgement:** the globe is drawn with at least one pixel per screen pixel (Fast used 0.85, and the pixel budget could push large screens below 1); speed is saved by the other quality settings instead.
+
+**The loading screen** (`loadscreen.js`):
+
+- **Judgement:** it waits for the engine, the Earth's picture (2,048 × 1,024, 320 kB) and two frames, not for live data. It gives up after 12 seconds whatever happens and offers Skip after 4, so a slow or blocked picture never traps anyone. With a map-tile style the shaded Earth shows under the tiles, so the engine alone counts.
+- **Assumption:** a preloaded picture (`<link rel="preload" crossorigin="anonymous">`) is reused by three.js's image loader, which asks with the same anonymous mode.
+
+**NASA's machines** (`nasamedia.js`):
+
+- **Assumption:** NASA 3D Resources says its models and renderings are "free and without copyright"; NASA's media guidelines apply, and nothing here suggests NASA endorses the atlas.
+- **Not verified:** NASA's Image and Video Library (images-api.nasa.gov) could not be reached from the build machine; its answer format is from its public documentation and was tested with made-up answers of that shape. If it does not answer, Wikimedia Commons (which holds NASA's public-domain pictures) is searched instead, and a row with nothing says so.
+- **Approximation:** the photo rows are keyword searches (for example "Perseverance Mastcam-Z", "Mars 2020 launch Atlas V"), so a row can include a picture of a test model or a related mission; each picture links to its NASA page with its own caption.
+- **Assumption:** the facts in "How it got there" (rockets, launch dates, parachute and heat-shield figures) are from NASA's mission pages, typed here and not re-checked automatically.
+- **Approximation:** Terra has NASA's rendering but no 3D model here (its glTF file in the collection points at textures that are not there); Curiosity and Spirit and Opportunity are published only as Blender files, so they have renderings only.
+
+---
+
+## v2.63: a city closer to real life
+
+Alek (13 December 2026): "keep going … I would also want the atlas to be like that website I mentioned where the buildings are super detailed and almost like real life as well" (the site is argosatlas.com/map, named on 2 December). Built on the unpublished combined v2.45–v2.62 push and shipped with it as one push.
+
+**Overlap check:** photographed 3D buildings already exist since v2.53 (`citytiles.js`: Google Photorealistic 3D Tiles, Cesium ion or any 3D Tiles address, with the viewer's own key), and the drawn city has had real-Sun lighting (v2.19), roof shapes (v2.58), mapped colours (v2.60) and ground shadows (v2.62). Nothing shaded one building from another, the tilted street's sky read the computer's clock, and the way to the photographed city was buried in Map → 3D cities.
+
+- **Not verified:** how argosatlas.com draws its cities: the site could not be reached from the build machine. Buildings that look "almost like real life" on such sites are photographed 3D tiles (photogrammetry); the atlas offers the same through Google's Map Tiles API with the viewer's own key, because a shared key in the published site would be public and billed to its owner, and Google's terms tie the key to its owner.
+- **Assumption:** Google's free no-card "Maps Demo Key" (2026) is not listed for the Map Tiles API, so the steps still point to a normal key restricted to the site's address.
+
+**Buildings shading each other** (`site/app/js/world.js`):
+
+- **Approximation:** a shadow map (Williams, 1978): the city's depth seen from the Sun, 2,048 points square on Balanced (1,024 on Fast, 4,096 on High) over the whole drawn area, about 0.6 to 0.8 m a point for a typical close-up, filtered at nine points (Reeves et al., 1987) so edges are soft over about a metre. Smaller things (balconies, rooftop plant) cast blurred shadows or none; the ground keeps the exact outline shadows of v2.62.
+- **Judgement:** the map is drawn again only when the Sun has moved by about 0.1° or the city changed, not every frame, because the city does not move; between real-time updates (every ten seconds) a shadow lags the Sun by at most about 0.04°.
+- **Approximation:** roofs taken from the aerial photograph (v2.53) keep the shadows that were in the photograph and are not darkened again.
+
+---
+
 ## v2.62: shadows where the real Sun puts them, and a Sun clock
 
 Alek (12 December 2026): "keep going", after "I like the ultra realism you are going towards keep going in that direction" (9 December). Built on the unpublished combined v2.45–v2.61 push and shipped with it as one push.

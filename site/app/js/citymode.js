@@ -46,8 +46,11 @@ export function pickScreens(list, max = 8, gap = 150) {
 
 export function installCity({ globe, R, state, $, api, reduceMotion, wake = () => {}, loadTilt, quality, closeup = () => null }) {
   const stage = $('#stage'); const globeEl = $('#globe');
-  let prefs = { lean: true, lens: true, cams: true, src: null };
-  try { prefs = { ...prefs, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { /* private mode: defaults */ }
+  // v2.64 the plain, straight-down map is the default everywhere: the lean-in and the tilt-shift lens (the blur at the
+  // top and bottom of the screen) are only on when you tick them. Saved settings from before v2.64 had them on without
+  // anyone choosing it, so those two are reset once (p: 2 marks settings made from v2.64 on).
+  let prefs = { lean: false, lens: false, cams: true, src: null, p: 2 };
+  try { const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}'); if (saved.p !== 2) { delete saved.lean; delete saved.lens; } prefs = { ...prefs, ...saved, p: 2 }; } catch { /* private mode: defaults */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch { /* fine */ } };
 
   // ------------------------------------------------------------------ settings (Map → 3D cities)
@@ -90,7 +93,7 @@ export function installCity({ globe, R, state, $, api, reduceMotion, wake = () =
   // ------------------------------------------------------------------ the photoreal tiles
   const credit = document.createElement('div'); credit.className = 'city-credit'; credit.hidden = true; stage.append(credit);
   const tiles = installCityTiles({ globe, R, state, wake, quality, onCover: (v) => closeup()?.setPhotoreal?.(v),
-    onStatus: (s) => { status.textContent = s.state === 'off' ? 'Showing the open map city.' : s.state === 'loading' ? `Starting ${s.label}…` : s.state === 'error' ? `${s.label}: ${s.error}` : `${s.label} is ready: zoom in below about 190 km.`; hud.querySelector('.city-src-tag').textContent = s.state === 'ready' ? 'Photoreal 3D' : 'Open map 3D'; },
+    onStatus: (s) => { status.textContent = s.state === 'off' ? 'Showing the open map city.' : s.state === 'loading' ? `Starting ${s.label}…` : s.state === 'error' ? `${s.label}: ${s.error}` : `${s.label} is ready: zoom in below about 190 km.`; hud.querySelector('.city-src-tag').textContent = s.state === 'ready' ? 'Photoreal 3D' : 'Open map 3D'; hud.querySelector('[data-city-real]').hidden = s.state === 'ready' || s.state === 'loading'; },
     onCredits: (c) => {
       credit.hidden = !c; if (!c) return;
       // Google's rule: their brand mark, then the data credits on one line, most common first, kept apart from other credits
@@ -120,8 +123,13 @@ export function installCity({ globe, R, state, $, api, reduceMotion, wake = () =
 
   // ------------------------------------------------------------------ the city bar
   const hud = document.createElement('div'); hud.className = 'city-hud'; hud.hidden = true; hud.setAttribute('role', 'group'); hud.setAttribute('aria-label', 'City view');
-  hud.innerHTML = '<span class="city-src-tag">Open map 3D</span><span class="city-scale"></span><button type="button" class="city-cam-n" data-city-cams hidden></button>';
+  hud.innerHTML = '<span class="city-src-tag">Open map 3D</span><button type="button" class="city-real" data-city-real title="Real photographed 3D buildings: add your own free key">Real-life 3D…</button><span class="city-scale"></span><button type="button" class="city-cam-n" data-city-cams hidden></button>';
   stage.append(hud);
+  // v2.63 one click from the drawn city to the photographed one: open Map → 3D cities with Google chosen and its steps shown
+  hud.querySelector('[data-city-real]').addEventListener('click', () => {
+    document.getElementById('view-btn')?.click();
+    setTimeout(() => { box.scrollIntoView?.({ block: 'center' }); if (!kind.value) { kind.value = 'google'; kind.dispatchEvent(new Event('change')); } keyIn.focus(); }, 250);
+  });
   hud.querySelector('[data-city-cams]').addEventListener('click', () => { prefs.cams = !prefs.cams; save(); syncForm(); refreshCams(true); });
 
   // ------------------------------------------------------------------ live camera screens
@@ -213,6 +221,8 @@ export function installCity({ globe, R, state, $, api, reduceMotion, wake = () =
     const b = e.target.closest?.('[data-try-city]'); if (!b) return;
     const c = nearestCity(state.pov.lat, state.pov.lng); manual = false;
     globe.pointOfView({ lat: c.la, lng: c.lo, altitude: 0.0008 }, reduceMotion ? 0 : 4200); api.toast?.(`${c.n} at its real size`);
+    // v2.64 asking for a city in 3D is asking for the tilt, so this one leans over even though leaning in is off by default
+    if (!prefs.lean) setTimeout(async () => { tilter ??= await loadTilt(); tilter.set(55); }, reduceMotion ? 50 : 4300);
   });
   syncForm();
   // your own source if you gave one, else the open map city

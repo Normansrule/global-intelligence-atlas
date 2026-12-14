@@ -21,9 +21,19 @@ export const REAL = {
   E170: ['e170'], E75L: ['e170', 'Embraer 170'], E75S: ['e170', 'Embraer 170'], E190: ['e190'], E195: ['e190', 'Embraer 190'],
   AT43: ['atr42'], AT45: ['atr42'], AT46: ['atr42'], AT72: ['atr42', 'ATR 42'], AT75: ['atr42', 'ATR 42'], AT76: ['atr42', 'ATR 42'], DH8D: ['q400'], B461: ['bae146'], B462: ['bae146'], B463: ['bae146'], RJ85: ['bae146', 'BAe 146-200'], RJ1H: ['bae146', 'BAe 146-300'],
   C550: ['citation'], C551: ['citation'], P28A: ['pa28'], P28B: ['pa28'], P28R: ['pa28'], AS21: ['ask21'], EC35: ['heli'],
+  // v2.64 Helicopters, from FlightGear's own models (FGMEMBERS, GPL-2.0) by tools/build-heli-models.py.
+  R44: ['h-r44'], R22: ['h-r44', 'Robinson R44'], R66: ['h-r44', 'Robinson R44'],
+  B06: ['h-b206'], B06T: ['h-b206', 'Bell 206'], B407: ['h-b206', 'Bell 206'], B505: ['h-b206', 'Bell 206'],
+  AS50: ['h-as350'], AS55: ['h-as350', 'AS350'], AS3B: ['h-as350', 'AS350'], EC30: ['h-as350', 'AS350'], H125: ['h-as350'], H130: ['h-as350', 'AS350'],
+  EC45: ['h-ec145'], BK17: ['h-ec145', 'EC145'], H145: ['h-ec145'], EC55: ['h-ec145', 'EC145'], EC75: ['h-aw139', 'AW139'], H160: ['h-aw139', 'AW139'], H175: ['h-aw139', 'AW139'],
+  A139: ['h-aw139'], A169: ['h-aw139', 'AW139'], A189: ['h-aw139', 'AW139'], S76: ['h-aw139', 'AW139'], A109: ['h-aw139', 'AW139'],
+  H60: ['h-uh60'], S70: ['h-uh60'], UH60: ['h-uh60'], S92: ['h-uh60', 'UH-60 Black Hawk'], NH90: ['h-uh60', 'UH-60 Black Hawk'],
+  UH1: ['h-uh1'], UH1N: ['h-uh1', 'UH-1 Huey'], UH1Y: ['h-uh1', 'UH-1 Huey'], B212: ['h-uh1', 'UH-1 Huey'], B412: ['h-uh1', 'UH-1 Huey'], HUEY: ['h-uh1'],
 };
+/** v2.64 Is this model file a helicopter? (Its highest point is the rotor mast, not a tail fin.) */
+export const isHeliFile = (f) => f === 'heli' || /^h-/.test(String(f));
 /** Models that carry their own wheels or skids (light aircraft, the glider, the helicopter): no gear is added. */
-const OWN_GEAR = new Set(['citation', 'pa28', 'ask21', 'heli']);
+const OWN_GEAR = new Set(['citation', 'pa28', 'ask21', 'heli', 'h-r44', 'h-b206', 'h-as350', 'h-ec145', 'h-aw139', 'h-uh60', 'h-uh1']);
 const BASE = new URL('../models/aircraft/', import.meta.url);
 /** The model file for a type, or null: { file, url, as } (as = the related type drawn, when not exact). */
 export function realModel(type) {
@@ -49,7 +59,8 @@ export async function loadRealModel(type, { length = null, cls = 'narrow' } = {}
   // glTF: +Y up and the fuselage along Z (these models fly towards −Z). Atlas: +Y forward, +Z up, +X the right wing.
   inner.applyMatrix4(new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1));
   // Check which way the nose points from the fin: the highest point of an airliner is the top of its tail.
-  { const top = topPoint(inner); const b = new THREE.Box3().setFromObject(inner); if (top.y > (b.min.y + b.max.y) / 2) inner.applyMatrix4(new THREE.Matrix4().makeRotationZ(Math.PI)); }
+  // A helicopter's highest point is its rotor mast, so its files are already the right way round (tools/build-heli-models.py).
+  if (!isHeliFile(m.file)) { const top = topPoint(inner); const b = new THREE.Box3().setFromObject(inner); if (top.y > (b.min.y + b.max.y) / 2) inner.applyMatrix4(new THREE.Matrix4().makeRotationZ(Math.PI)); }
   const box0 = new THREE.Box3().setFromObject(inner); const size0 = box0.getSize(new THREE.Vector3());
   const s = length ? length / size0.y : 1; inner.scale.multiplyScalar(s); inner.position.multiplyScalar(s);
   const box = new THREE.Box3().setFromObject(inner); const c = box.getCenter(new THREE.Vector3());

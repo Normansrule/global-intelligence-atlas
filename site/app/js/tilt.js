@@ -40,7 +40,7 @@ void main() {
  * Installs tilt on a globe.gl globe of radius R. Returns { set(deg), get(), effective(), toggle(), dispose() }.
  * `onChange(deg)` is called when the chosen tilt changes (for the button and the address bar).
  */
-export function installTilt(globe, { R = 100, onChange = () => {}, onFrame = () => {}, reduceMotion = false } = {}) {
+export function installTilt(globe, { R = 100, onChange = () => {}, onFrame = () => {}, reduceMotion = false, now: clockNow = () => new Date() } = {}) {
   const controls = globe.controls(); const cam = globe.camera(); const scene = globe.scene();
   let want = 0; let cur = 0; let last = performance.now(); let lastK = -1;
   const base = { pos: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0) }; const tiltedPos = new THREE.Vector3(); let tilted = false;
@@ -77,7 +77,7 @@ export function installTilt(globe, { R = 100, onChange = () => {}, onFrame = () 
     // the sky shell: centred on the Earth, a little larger than the camera's distance
     const r = cam.position.length() * 1.02 + 2; sky.scale.setScalar(r); sky.updateMatrixWorld();
     sky.material.uniforms.uCam.value.copy(cam.position); sky.material.uniforms.uK.value = k;
-    if (now - sunAt > 5000) { sunAt = now; const s = subsolarPoint(new Date()); sky.material.uniforms.uSun.value.copy(vec(s.lat, s.lng)); }
+    if (now - sunAt > 1000) { sunAt = now; const s = subsolarPoint(clockNow()); /* v2.63 the app clock, so the sky agrees with the Sun clock and the time machine */ sky.material.uniforms.uSun.value.copy(vec(s.lat, s.lng)); }
   }
   const origUpdate = controls.update.bind(controls);
   controls.update = (...a) => { restore(); const r = origUpdate(...a); apply(); return r; };
@@ -95,7 +95,7 @@ export function installTilt(globe, { R = 100, onChange = () => {}, onFrame = () 
     /** The tilt actually applied now (degrees), after fading with altitude and the height limit. */
     effective() { const alt = (tilted ? base.pos : cam.position).length() / R - 1; return tilted ? Math.min(cur * tiltFactor(alt), tiltLimit(alt * 6_371_000)) : 0; },
     toggle() { return api.set(want > 0 ? 0 : 60); },
-    sky: () => ({ visible: sky.visible, k: sky.material.uniforms.uK.value }),
+    sky: () => ({ visible: sky.visible, k: sky.material.uniforms.uK.value, sun: sky.material.uniforms.uSun.value.toArray() }),
     dispose() { controls.update = origUpdate; globe.pointOfView = origPov; restore(); scene.remove(sky); sky.geometry.dispose(); sky.material.dispose(); },
   };
   return api;

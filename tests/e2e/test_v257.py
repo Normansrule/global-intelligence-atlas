@@ -10,7 +10,7 @@ res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
 ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.62');localStorage.setItem('gia-theme','dark')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.64');localStorage.setItem('gia-theme','dark')}catch(e){}"
 # ---------------------------------------------------------------- no inline handlers left in the app's own HTML
 inline=[f for f in glob.glob(os.path.join(ROOT, 'site/**/*.js'), recursive=True) if not f.endswith('guard.js') and re.search(r' on(error|load|click)="', open(f, encoding='utf-8').read())]
 check('no app script writes inline onerror/onload/onclick attributes', not inline, inline)
@@ -22,7 +22,7 @@ with sync_playwright() as p:
     pg.on('console', lambda m: csp.append(m.text[:160]) if 'Content Security Policy' in m.text and 'inline event handler' in m.text else None)
     pg.goto('http://localhost:8765/app/#@20,80,3.2&l=', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.globe", timeout=60000); pg.wait_for_timeout(1500)
-    check('version 2.62', pg.evaluate("() => gia.VERSION")=='2.62')
+    check('version 2.64', pg.evaluate("() => gia.VERSION")=='2.64')
     # ---- landing gear per type
     g=pg.evaluate("""async () => { const pm = await import('/app/js/planemodels.js'); const out = {};
       for (const t of ['A320', 'B738', 'B744', 'A388', 'B77W', 'A346', 'A343', 'B789', 'A225', 'CRJ9']) { const m = await pm.loadRealModel(t, {}); out[t] = { wheels: m.gear.userData.wheels, table: pm.gearWheels(pm.gearOf(t)), below: m.wheelZ <= m.box.min.z }; }

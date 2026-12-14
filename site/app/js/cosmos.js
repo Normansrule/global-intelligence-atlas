@@ -23,6 +23,7 @@ import { ui } from './uicons.js';
 import { THREE } from '../vendor/vendor.min.mjs';
 import { BODIES, BODY } from './bodies.js';
 import { LANDINGS } from './landings.js';
+import { hwFor, hwSection, hwListSection } from './nasamedia.js'; // v2.64 the machines: NASA's renderings, 3D models and photos
 import { spaceSections } from './spacedetail.js';
 import { skySections, moonMonth, probeSections, SHOWERS } from './skydetail.js';
 import { COMETS, COMET, cometPos, orbitPoints as cometOrbit, cometSections, cometRows, tailAU } from './comets.js';
@@ -1041,6 +1042,7 @@ export function installCosmos({ globe, now, earthMaterial, eclipse, watchEclipse
       <h3 class="withglyph"><span class="space-glyph" style="--c:#ffd27a">⚑</span><span>${esc(x.name)}</span></h3><p class="sub">Landed on ${esc(BODY[id].name === 'Moon' ? 'the Moon' : BODY[id].name)} · ${esc(fmtDay(`${x.date}T12:00:00Z`))}</p>
       ${factsHtml([['Who', x.who], ...(x.crew ? [['Crew', x.crew]] : []), ['Where', fmtLatLng(x.lat, x.lng)]])}
       <p>${esc(x.what)}</p>
+      ${hwSection(hwFor(x.name))}
       <div class="quick"><button class="btn ghost" data-space-card="1">About ${esc(BODY[id].name === 'Moon' ? 'the Moon' : BODY[id].name)}</button><button class="btn ghost" data-space="earth">Back to Earth</button></div>
       <details class="more"><summary>Where the position comes from</summary>
         <p class="small">Planetocentric latitude and longitude (east positive), placed on the map with the International Astronomical Union’s rotation elements. The map itself is about 2 km a pixel on the Moon, so the pin marks the place, not the spacecraft.</p>
@@ -1147,7 +1149,7 @@ export function installCosmos({ globe, now, earthMaterial, eclipse, watchEclipse
   function sections(id) {
     if (!st.obs) { try { const pv = globe.pointOfView(); st.obs = { lat: pv.lat, lng: pv.lng, place: placeName?.(pv.lat, pv.lng) }; } catch { st.obs = null; } }
     let extra = ''; if (id === 'moon') { try { extra = moonMonth(A, now()); } catch { extra = ''; } } // v2.31 the Moon's phases ahead
-    try { return extra + spaceSections(id, { A, date: now(), obs: st.obs, def: BODY[id], hostName: BODY[hostOf(id)]?.name }); } catch (e) { console.warn('space page', e); return ''; }
+    try { return extra + spaceSections(id, { A, date: now(), obs: st.obs, def: BODY[id], hostName: BODY[hostOf(id)]?.name }) + hwListSection(id); } catch (e) { console.warn('space page', e); return ''; }
   }
   function card(id) {
     const d = BODY[id];
@@ -1235,6 +1237,7 @@ export function installCosmos({ globe, now, earthMaterial, eclipse, watchEclipse
     openNotes('Space', `
       <h3 class="withglyph"><span class="space-glyph" style="--c:${pl.dot}">✦</span><span>${esc(c.name)}</span></h3><p class="sub">Spacecraft · ${esc(pl.name)} · launched ${c.launched}</p>
       ${body}
+      ${hwSection(hwFor(c.name))}
       <div class="quick"><button class="btn ghost" data-space="system">The solar system</button>${c.place === 'mars' ? '<button class="btn ghost" data-space="mars">Fly to Mars</button>' : ''}</div>
       <details class="more"><summary>Where this comes from</summary><p class="small">L1 and L2 are given at their mean distance from the Earth (the spacecraft circle them on orbits up to several hundred thousand km wide); the Mars fleet's distance is Mars's, from Astronomy Engine; Parker Solar Probe's distance from the Sun follows a fixed 88-day ellipse timed from its 24 December 2024 close pass. Mission facts from the agencies' own pages, as of mid-2025 and not re-checked here.</p>${refsHtml([c.ref, 'astronomyengine'])}</details>`, `space:craft-${id}`);
   }

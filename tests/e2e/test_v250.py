@@ -10,7 +10,7 @@ res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
 ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.62');localStorage.setItem('gia-theme','dark')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.64');localStorage.setItem('gia-theme','dark')}catch(e){}"
 MOUNT="""async ([t, c, ground]) => { const fdb = await import('/app/js/flightdb.js'); await fdb.loadFlightDb(); window.__v250?.remove();
   const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:0;top:0;width:900px;z-index:9999;background:#000'; document.body.append(box); window.__v250 = box;
   const pv = await import('/app/js/planeview.js'); const P = pv.mountPlaneView(box, { lat: 51.47, lng: -0.45, altFt: ground ? 0 : 3000, ground, gs: 0, trk: 90, call: c, type: t });
@@ -22,7 +22,7 @@ credits=open(os.path.join(ROOT, 'site/app/models/aircraft/CREDITS.md')).read()
 models=sorted(f[:-4] for f in os.listdir(os.path.join(ROOT, 'site/app/models/aircraft')) if f.endswith('.glb'))
 check('every model file is credited with its FlightGear source', all(f'`{m}.glb`' in credits for m in models) and len(models) >= 35, (len(models), [m for m in models if f'`{m}.glb`' not in credits]))
 check('the models’ own licence (GPL-2.0) is in LICENSES', 'GNU GENERAL PUBLIC LICENSE' in open(os.path.join(ROOT, 'LICENSES/fr24-3d-models-GPL-2.0.txt')).read() and 'Version 2' in open(os.path.join(ROOT, 'LICENSES/fr24-3d-models-GPL-2.0.txt')).read())
-check('the set stays small enough to serve (under 40 MB, none over 4 MB)', sum(os.path.getsize(os.path.join(ROOT, 'site/app/models/aircraft', m + '.glb')) for m in models) < 40e6 and max(os.path.getsize(os.path.join(ROOT, 'site/app/models/aircraft', m + '.glb')) for m in models) < 4e6)
+check('the set stays small enough to serve (under 45 MB with the v2.64 helicopters, none over 4 MB)', sum(os.path.getsize(os.path.join(ROOT, 'site/app/models/aircraft', m + '.glb')) for m in models) < 45e6 and max(os.path.getsize(os.path.join(ROOT, 'site/app/models/aircraft', m + '.glb')) for m in models) < 4e6)
 with sync_playwright() as p:
     b=p.chromium.launch(args=ARGS)
     ctx=b.new_context(viewport={'width':1440,'height':900}); pg=ctx.new_page(); pg.route('**/*', handler); pg.add_init_script(INIT)
@@ -30,7 +30,7 @@ with sync_playwright() as p:
     pg.on('console', lambda m: csp.append(m.text) if 'Content Security Policy' in m.text and ('WebAssembly' in m.text or 'eval' in m.text) else None)
     pg.goto('http://localhost:8765/app/#@20,80,3.2&l=', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.globe", timeout=60000)
-    check('version 2.62', pg.evaluate("() => gia.VERSION")=='2.62')
+    check('version 2.64', pg.evaluate("() => gia.VERSION")=='2.64')
     t=pg.evaluate("""async () => { const pm = await import('/app/js/planemodels.js'); const files = [...new Set(Object.values(pm.REAL).map((r) => r[0]))];
       const ok = await Promise.all(files.map((f) => fetch(pm.realModel(Object.keys(pm.REAL).find((k) => pm.REAL[k][0] === f)).url, { method: 'HEAD' }).then((r) => r.ok, () => false)));
       return { missing: files.filter((f, i) => !ok[i]), n: Object.keys(pm.REAL).length, w: pm.realModel('b77w'), a: pm.realModel('A320'), none: pm.realModel('B712') }; }""")
@@ -54,7 +54,7 @@ with sync_playwright() as p:
     pg.evaluate("() => window.__v250?.remove()")
     ctx.close()
     # ---------------------------------------------------------------- What's new
-    ctx=b.new_context(viewport={'width':1440,'height':900}, bypass_csp=True); pg=ctx.new_page(); pg.route('**/*', handler); pg.add_init_script(INIT.replace("'2.62'", "'2.49'"))
+    ctx=b.new_context(viewport={'width':1440,'height':900}, bypass_csp=True); pg=ctx.new_page(); pg.route('**/*', handler); pg.add_init_script(INIT.replace("'2.64'", "'2.49'"))
     pg.on('pageerror', lambda e: errors.append(str(e)))
     pg.goto('http://localhost:8765/app/#@20,80,3.2&l=', wait_until='commit'); pg.wait_for_function("() => /What’s new in v2\.[5-9][0-9]/.test(document.querySelector('#notes')?.textContent ?? '')", timeout=60000)
     check('What’s new leads with real 3D aircraft', pg.evaluate("() => /Real 3D aircraft/.test(document.querySelector('#notes')?.textContent ?? '')"))

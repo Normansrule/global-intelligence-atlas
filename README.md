@@ -17,7 +17,7 @@
 
 <sub><a href="https://normansrule.github.io/global-intelligence-atlas/">Website</a> · <a href="#-get-the-app">Install it from the browser, or which download to pick</a></sub>
 
-[![Version](https://img.shields.io/badge/version-2.62.0-1f4e9c)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.64.0-1f4e9c)](CHANGELOG.md)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 [![Deploy to Pages](https://github.com/Normansrule/global-intelligence-atlas/actions/workflows/pages.yml/badge.svg)](https://github.com/Normansrule/global-intelligence-atlas/actions/workflows/pages.yml)
 [![Tests](https://github.com/Normansrule/global-intelligence-atlas/actions/workflows/tests.yml/badge.svg)](https://github.com/Normansrule/global-intelligence-atlas/actions/workflows/tests.yml)
@@ -49,7 +49,21 @@
 
 ---
 
-## ☀️ New in v2.62: shadows where the real Sun puts them, and a Sun clock
+## 🚁 New in v2.64: helicopters in detail, a plain map by default, and NASA's machines
+
+<p align="center"><img src="site/docs-media/v264-heli-rover.jpg" alt="Left: an Airbus H145 helicopter in blue and white paint on the apron, a detailed 3D model with its rotors, skids, windows and doors, a 1.8 m person beside it for scale. Right: NASA's own rendering of the Perseverance rover, with its wheels, mast and robotic arm." width="900">
+<p align="center"><sub>Left: the aircraft card for a helicopter, rendered in the build machine's software graphics (FlightGear's H145 model). Right: NASA's rendering of Perseverance from NASA 3D Resources, as shown on its card.</sub></p>
+
+**Helicopters like the planes:** seven real helicopter models (R44, Bell 206, H125, H145, AW139, Black Hawk, Huey) for more than 40 type codes. **The plain map is the default:** no automatic lean-over, no tilt-shift blur, never drawn below the screen's sharpness, and no crosshair unless you turn it on (X). **A loading screen** with a turning Earth that waits until the Earth is drawn. **NASA's machines:** the rovers, landers, probes, telescopes and satellites with NASA's own renderings and 3D models to turn, the rocket and hardware that got each one there, and rows of real NASA photographs, including the pictures they took.
+
+## 🏙️ Also new in v2.63: a city closer to real life
+
+<p align="center"><img src="site/docs-media/v263-city.jpg" alt="A drawn city block on a June evening, the Sun 18 degrees up in the west: long shadows stretch east across the ground and fall on the walls of the buildings behind, while the west-facing walls glow warm in the low sunlight." width="900"></p>
+<p align="center"><sub>Rendered in the build machine's software graphics on made-up test buildings (no aerial photograph). With your own key, Real-life 3D shows Google's photographed city instead.</sub></p>
+
+**Buildings shade each other:** the Sun's shadows now fall on neighbouring walls and roofs, not just the ground, with soft edges. **The street sky follows the Sun clock.** **Real-life 3D…** in the city view takes you straight to the free key that turns the drawn city into the real photographed one.
+
+## ☀️ Also new in v2.62: shadows where the real Sun puts them, and a Sun clock
 
 <p align="center"><img src="site/docs-media/v262-shadows.jpg" alt="The same block of a city close-up twice. Left: a June morning, the Sun 46° up in the east, short shadows falling west from each building and a long one from a tower. Right: a December afternoon, the Sun 7° up in the south-west, long shadows stretching far to the north-east across the ground, with the Sun clock bar below." width="900"></p>
 <p align="center"><sub>Rendered in the build machine's software graphics on made-up test buildings. The shadows come from where the Sun is at that place and moment.</sub></p>
@@ -111,7 +125,7 @@
 
 ## 🏙️ Also new in v2.53: fly into a city at its real size
 
-**Snow-globe view:** zoom down into any city and the view leans over by itself while a tilt-shift lens keeps the middle sharp and softens the edges, like a tilt-shift photograph of a real city. **Photoreal 3D cities:** with your own Google Map Tiles key (or a Cesium ion token, or any 3D Tiles address) under Map → 3D cities, the photographed city streams into the globe at true scale, lit by the real Sun. Without a key, the open map city's roofs now come from the real aerial photograph. **Live cameras in the city:** the public cameras around you float over their spots as small live screens; click one to watch it. About 2,500 more US traffic cameras join the camera layer. **What's new → Take me to a city** flies you in.
+**Snow-globe view:** zoom down into any city and the view can lean over while a tilt-shift lens keeps the middle sharp and softens the edges, like a tilt-shift photograph of a real city (from v2.64 both are off until you tick them under Map → 3D cities). **Photoreal 3D cities:** with your own Google Map Tiles key (or a Cesium ion token, or any 3D Tiles address) under Map → 3D cities, the photographed city streams into the globe at true scale, lit by the real Sun. Without a key, the open map city's roofs now come from the real aerial photograph. **Live cameras in the city:** the public cameras around you float over their spots as small live screens; click one to watch it. About 2,500 more US traffic cameras join the camera layer. **What's new → Take me to a city** flies you in.
 
 ## 🌍 Also new in v2.52: a photoreal Earth, and the world right now
 
@@ -859,7 +873,9 @@ Fifteen lessons on the [Learn page](https://normansrule.github.io/global-intelli
 | v2.10 | The Global Intelligence Atlas (GIA) repository launch: this README, browser tuning, release branding |
 | v2.11 | Cameras from 22 more agencies and Osiris's worldwide webcam list, the rest of World Monitor's map datasets, markers that share a spot, economy, property and industry |
 | v2.12 | A News tab: headlines from 16 publishers' own feeds around the world and free live news channels from broadcasters' official streams |
-| **v2.62** | **Shadows where the real Sun puts them in the city close-ups, golden low-Sun light, and a Sun clock that moves the Sun through the day and the year** |
+| **v2.64** | **Helicopters as detailed 3D models, the plain map by default (no automatic tilt, blur or crosshair), a loading screen that waits for the Earth, NASA's machines with their renderings, 3D models and real photos** |
+| v2.63 | A city closer to real life: buildings shade each other, the street sky follows the Sun clock, one click to the real photographed 3D city |
+| v2.62 | Shadows where the real Sun puts them in the city close-ups, golden low-Sun light, and a Sun clock that moves the Sun through the day and the year |
 | v2.61 | Each view keeps its own overlays (nothing from the globe over space), Where was this? turns away files with no place clue and reads the echoes, ships under a real sky |
 | v2.60 | Where was this? from the home page (drop, paste, W), the photo AI looking for road, writing and land clues, ships under way with their wake, real building colours |
 | v2.59 | Planes in flight (wheels up, climb attitude, working lights, contrails), a where-am-I trail that flies you back out, balconies on blocks of flats |

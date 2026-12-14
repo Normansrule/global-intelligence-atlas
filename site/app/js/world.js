@@ -79,7 +79,18 @@ const COMMON = `uniform float uNight; uniform float uLit; uniform float uT; unif
 // v2.53 the aerial photograph of this spot (0 outside it): roofs are taken from it, so from above the city is the real one
 vec4 photoAt(vec2 xy) { vec2 uv = xy / (2.0 * uPhotoHalf) + 0.5; float inside = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0); float edge = smoothstep(0.0, 0.06, min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y))); return vec4(texture2D(uPhoto, uv).rgb, uPhotoOn * inside * edge); }
 vec3 haze(vec3 c, vec3 p) { float d = length(uCam - p); float f = 1.0 - exp(-d / uHaze); vec3 hz = mix(vec3(0.70, 0.79, 0.88), vec3(0.025, 0.035, 0.07), uNight); return mix(c, hz, f * 0.85); }
-float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }`;
+float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+// v2.63 how much of the Sun reaches this point past the neighbouring buildings and trees: the depth seen from the Sun
+// (bakeShadows) compared at nine points around it, so the edge of a shadow is soft over about a metre
+uniform sampler2D uShadowMap; uniform mat4 uShadowMat; uniform float uShadowMapOn; uniform float uShadowTexel;
+float sunVis(vec3 p, vec3 n) {
+  if (uShadowMapOn < 0.5) return 1.0;
+  vec4 q = uShadowMat * vec4(p + n * 0.35, 1.0); vec3 c = q.xyz / q.w * 0.5 + 0.5;
+  if (c.x < 0.0 || c.x > 1.0 || c.y < 0.0 || c.y > 1.0 || c.z > 1.0) return 1.0;
+  float v = 0.0;
+  for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) v += step(c.z - 0.0012, texture2D(uShadowMap, c.xy + vec2(float(i), float(j)) * uShadowTexel).r);
+  return v / 9.0;
+}`;
 const BLD_VS = `attribute vec4 aFac; attribute vec3 aInfo; attribute vec3 aCol; varying vec4 vFac; varying vec3 vInfo; varying vec3 vCol; varying vec3 vN; varying vec3 vP;
 void main() { vFac = aFac; vInfo = aInfo; vCol = aCol; vN = normal; vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 const BLD_FS = `${COMMON}
@@ -87,10 +98,12 @@ varying vec4 vFac; varying vec3 vInfo; varying vec3 vCol; varying vec3 vN; varyi
 float box(float x, float a, float b, float w) { return smoothstep(a - w, a + w, x) * (1.0 - smoothstep(b - w, b + w, x)); }
 void main() {
   vec3 n = normalize(vN); float sunUp = max(0.0, uSun.z);
-  float lam = 0.38 + 0.62 * max(0.0, dot(n, uSun)) * smoothstep(-0.05, 0.12, uSun.z) + 0.12 * n.z;
+  float vis = dot(n, uSun) > 0.0 ? sunVis(vP, n) : 1.0; // v2.63 in a neighbour's shadow?
+  float direct = 0.62 * max(0.0, dot(n, uSun)) * smoothstep(-0.05, 0.12, uSun.z) * vis;
+  float lam = 0.38 + direct + 0.12 * n.z;
   // v2.62 a low Sun shines through more air, which takes out the blue: golden light on the walls facing it
   vec3 sunC = mix(vec3(1.0, 0.66, 0.40), vec3(1.0), smoothstep(0.03, 0.35, uSun.z));
-  vec3 lamC = vec3(lam) + 0.62 * max(0.0, dot(n, uSun)) * smoothstep(-0.05, 0.12, uSun.z) * (sunC - vec3(1.0));
+  vec3 lamC = vec3(lam) + direct * (sunC - vec3(1.0));
   // v2.47 sky light: shaded sides take the blue of the open sky, with a warm bounce from the street below; walls darken
   // towards the street, where the neighbours hide most of the sky (ambient occlusion), and roofs are not one flat colour
   vec3 amb = mix(vec3(1.06, 0.98, 0.90), vec3(0.88, 0.95, 1.10), 0.5 + 0.5 * n.z);
@@ -128,7 +141,7 @@ void main() {
     float share = (style == 3 ? 0.12 : style == 1 ? 0.40 : 0.32) * uLit;
     float lit = step(h1, share);
     vec3 lamp = mix(vec3(1.0, 0.78, 0.48), vec3(0.82, 0.88, 1.0), step(0.72, h2)) * (0.65 + 0.5 * h2);
-    vec3 hv = normalize(view + uSun); glass += vec3(1.0, 0.94, 0.84) * pow(max(dot(n, hv), 0.0), style == 1 ? 120.0 : 60.0) * (style == 1 ? 1.6 : 0.6) * smoothstep(0.0, 0.15, uSun.z) * (1.0 - uNight); // v2.47 the Sun caught in the glass
+    vec3 hv = normalize(view + uSun); glass += vec3(1.0, 0.94, 0.84) * pow(max(dot(n, hv), 0.0), style == 1 ? 120.0 : 60.0) * (style == 1 ? 1.6 : 0.6) * smoothstep(0.0, 0.15, uSun.z) * (1.0 - uNight) * vis; // v2.47 the Sun caught in the glass (v2.63 not in shadow)
     vec3 win = mix(glass, mix(glass, lamp, lit), uNight);
     win = mix(win, mix(glass, lamp, share * 0.9), far * uNight);
     c = mix(base, win, w);
@@ -434,7 +447,7 @@ const roadHalf = (w) => (w.oneway ? w.lanes : w.lanes * 2) * 1.75 + 0.6;
  */
 export function buildWorld(elements, lat0, lng0, roads, { americas = lng0 < -30, maxTrees = 7000 } = {}) {
   const group = new THREE.Group(); group.name = 'world';
-  const uniforms = { uNight: { value: 0 }, uLit: { value: 1 }, uT: { value: 0 }, uSun: { value: new THREE.Vector3(0.3, 0.3, 0.9) }, uCam: { value: new THREE.Vector3(0, 0, 2000) }, uHaze: { value: 9000 }, uPhoto: { value: null }, uPhotoOn: { value: 0 }, uPhotoHalf: { value: 1000 }, uGreenA: { value: 0.22 }, uShadow: { value: 0.42 } };
+  const uniforms = { uNight: { value: 0 }, uLit: { value: 1 }, uT: { value: 0 }, uSun: { value: new THREE.Vector3(0.3, 0.3, 0.9) }, uCam: { value: new THREE.Vector3(0, 0, 2000) }, uHaze: { value: 9000 }, uPhoto: { value: null }, uPhotoOn: { value: 0 }, uPhotoHalf: { value: 1000 }, uGreenA: { value: 0.22 }, uShadow: { value: 0.42 }, uShadowMap: { value: null }, uShadowMat: { value: new THREE.Matrix4() }, uShadowMapOn: { value: 0 }, uShadowTexel: { value: 1 / 2048 } };
   const bldMat = new THREE.ShaderMaterial({ uniforms, vertexShader: BLD_VS, fragmentShader: BLD_FS, side: THREE.DoubleSide });
   const gndMat = new THREE.ShaderMaterial({ uniforms, vertexShader: GND_VS, fragmentShader: GND_FS, transparent: true, depthWrite: false, side: THREE.DoubleSide });
   const R = seeded(Math.round(lat0 * 1000) * 7919 + Math.round(lng0 * 1000));
@@ -559,6 +572,7 @@ export function buildWorld(elements, lat0, lng0, roads, { americas = lng0 < -30,
   tsg.setAttribute('aAt', new THREE.InstancedBufferAttribute(TA, 3)); tsg.instanceCount = nT;
   const treeShade = new THREE.Mesh(tsg, shadowMaterial(uniforms, TREESHADE_VS, TREESHADE_FS)); treeShade.name = 'tree-shadows'; treeShade.frustumCulled = false; treeShade.renderOrder = 1.5; treeShade.visible = nT > 0; group.add(treeShade);
 
+  let bake = null; let bakes = 0; // v2.63
   const counts = { parks: areas.filter((a) => a.kind === 'green').length, woods: areas.filter((a) => a.kind === 'wood').length, water: areas.filter((a) => a.kind === 'water').length + rivers.length, trees: nT, mappedTrees: treesAt.filter((t) => t[2] === 1).length, lamps: lampsAt.length, buildings: city.count, glass: city.glass, homes: city.homes, pitched: city.pitched, plant: city.plant, wallsTagged: city.wallsTagged, roofsTagged: city.roofsTagged, shadowTris: city.shadow.H.length / 3, marks: (marks.length + (marks.yellow?.length ?? 0) + zebra.length) / 18 };
   return {
     group, buildings: city.count ? city.mesh : null, uniforms,
@@ -566,10 +580,34 @@ export function buildWorld(elements, lat0, lng0, roads, { americas = lng0 < -30,
       uniforms.uNight.value = night; uniforms.uLit.value = windowsLit(hour); uniforms.uT.value = t; if (camLocal) uniforms.uCam.value.copy(camLocal); if (sunLocal) uniforms.uSun.value.copy(sunLocal).normalize();
       if (haze) uniforms.uHaze.value = haze; treeMat.color.setScalar(1 - night * 0.82); pools.visible = night > 0.05; heads.visible = night > 0.3; heads.material.opacity = night;
     },
+    /**
+     * v2.63 the shadows buildings and trees throw on each other: the depth of everything seen from the Sun, drawn
+     * once each time the Sun moves (the city does not), then read by the buildings' shader. `renderer` is the page's
+     * WebGL renderer; `sun` the Sun's direction in local east, north, up. Returns false when there is nothing to do.
+     */
+    bakeShadows(renderer, sun, size = 2048) {
+      const s = sun?.clone?.().normalize(); if (!renderer || !s || s.z <= 0.02 || !city.count) { uniforms.uShadowMapOn.value = 0; return false; }
+      const sh = bake ??= (() => {
+        const rt = new THREE.WebGLRenderTarget(size, size, { depthBuffer: true }); rt.depthTexture = new THREE.DepthTexture(size, size); rt.depthTexture.type = THREE.UnsignedIntType;
+        const scene = new THREE.Scene(); const depth = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
+        scene.add(new THREE.Mesh(city.mesh.geometry, depth));
+        if (nT) { const t = new THREE.InstancedMesh(treeGeo, depth, nT); t.instanceMatrix = trees.instanceMatrix; t.count = nT; t.frustumCulled = false; scene.add(t); }
+        city.mesh.geometry.computeBoundingBox(); const bb = city.mesh.geometry.boundingBox; const ctr = bb.getCenter(new THREE.Vector3()); const r = bb.getSize(new THREE.Vector3()).length() / 2 + 10;
+        const cam = new THREE.OrthographicCamera(-r, r, r, -r, 1, 4 * r + 10);
+        return { rt, scene, depth, cam, ctr, r };
+      })();
+      const { cam, ctr, r } = sh; cam.up.set(0, 0, 1); if (Math.abs(s.z) > 0.995) cam.up.set(0, 1, 0);
+      cam.position.copy(ctr).addScaledVector(s, 2 * r); cam.lookAt(ctr); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+      const prev = renderer.getRenderTarget(); const ac = renderer.autoClear; renderer.autoClear = true;
+      renderer.setRenderTarget(sh.rt); renderer.clear(true, true, false); renderer.render(sh.scene, cam); renderer.setRenderTarget(prev); renderer.autoClear = ac;
+      uniforms.uShadowMap.value = sh.rt.depthTexture; uniforms.uShadowMat.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+      uniforms.uShadowTexel.value = 1 / size; uniforms.uShadowMapOn.value = 1; bakes++;
+      return true;
+    },
     /** v2.53 the aerial photograph (aerialPhoto()) to take the roofs from, or null. */
     setPhoto(p) { uniforms.uPhoto.value?.dispose?.(); uniforms.uPhoto.value = p ? p.texture : null; uniforms.uPhotoOn.value = p ? 1 : 0; if (p) uniforms.uPhotoHalf.value = p.half; },
-    stats: () => ({ ...counts, shadows: shadows.visible && uniforms.uShadow.value > 0, shadow: shadowReach(uniforms.uSun.value), night: uniforms.uNight.value, lampsOn: pools.visible, windowsLit: uniforms.uLit.value, photo: uniforms.uPhotoOn.value === 1 ? { half: uniforms.uPhotoHalf.value } : null }),
-    dispose() { uniforms.uPhoto.value?.dispose?.(); group.traverse((o) => { o.geometry?.dispose(); }); for (const m of [bldMat, gndMat, treeMat, pools.material, heads.material, shadows.material, treeShade.material]) m.dispose(); group.removeFromParent(); },
+    stats: () => ({ ...counts, shadows: shadows.visible && uniforms.uShadow.value > 0, shadowMap: uniforms.uShadowMapOn.value === 1, bakes, shadow: shadowReach(uniforms.uSun.value), night: uniforms.uNight.value, lampsOn: pools.visible, windowsLit: uniforms.uLit.value, photo: uniforms.uPhotoOn.value === 1 ? { half: uniforms.uPhotoHalf.value } : null }),
+    dispose() { uniforms.uPhoto.value?.dispose?.(); if (bake) { bake.rt.depthTexture?.dispose(); bake.rt.dispose(); bake.depth.dispose(); } group.traverse((o) => { o.geometry?.dispose(); }); for (const m of [bldMat, gndMat, treeMat, pools.material, heads.material, shadows.material, treeShade.material]) m.dispose(); group.removeFromParent(); },
   };
 }
 

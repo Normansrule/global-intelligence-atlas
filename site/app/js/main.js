@@ -49,6 +49,8 @@ import { webcamsLayer } from './worldcams.js';
 import { powerLayer, internetLayer, radioLayer, shipsLayer, shipState, overlayLayer } from './networks.js';
 import { installHud } from './hud.js';
 import { ATMO_GLSL, AIR_FS, atmoUniforms, installEarthFx } from './earthfx.js'; // v2.52 physical air and live clouds
+import { installLoadScreen } from './loadscreen.js';
+import { installNasaMedia } from './nasamedia.js'; // v2.64 NASA's machines: renderings, 3D models, photos // v2.64 the loading screen waits for the Earth
 import { installHolo } from './holo.js'; // v2.52 the far-future heads-up layer
 import { installCity } from './citymode.js'; // v2.53 the city view: lean in, tilt-shift lens, photoreal 3D tiles, live camera screens
 import { MarkerRenderer, GeoIndex, MultiIndex, iconsReady } from './markers.js';
@@ -75,7 +77,7 @@ import { isOffline, servedSince } from './lastknown.js'; // offline mode
 import { isDesktop, feedsReady, appConfig } from './feeds.js';
 import { REGISTRY, EXTRA_GROUPS, EDITIONS, editionOf, manifest, validateLayer, pluginNames } from './registry.js';
 import { DATASET_MODES, OPEN_DATA, WM_ONLY, datasetMode, setDatasetMode, infraData, origins } from './opendata.js';
-export const VERSION = '2.62';
+export const VERSION = '2.64';
 const NEW_VERSION = (() => { try { return localStorage.getItem('global-intelligence-atlas-version') !== VERSION; } catch { return false; } })();
 
 import { glyphSvg, unitSvg } from './icons.js';
@@ -139,6 +141,7 @@ const globe = new Globe($('#globe'), { rendererConfig: { antialias: true, powerP
 globe.renderer().debug.checkShaderErrors = new URLSearchParams(location.search).has('debug');
 const defaultMaterial = globe.globeMaterial();
 const loader = new THREE.TextureLoader();
+const boot = installLoadScreen(document.getElementById('loading')); boot.step('code'); // v2.64
 // The Moon's shadow during an eclipse of the Sun: cosmos.js fills these in from Astronomy Engine (the Moon's place,
 // its radius, the Sun's direction and angular radius) and switches them on only while the Moon is near the Sun.
 const eclipse = { moonPos: { value: new THREE.Vector3(0, 0, 1e4) }, moonR: { value: 27.27 }, sunAt: { value: new THREE.Vector4(1, 0, 0, 0.00465) }, eclOn: { value: 0 } };
@@ -173,7 +176,7 @@ function waveTexture(N = 256) {
 const dayNightMaterial = new THREE.ShaderMaterial({
   uniforms: {
     ...eclipse,
-    dayTexture: { value: loader.load('textures/earth-blue-marble-2k.jpg') },
+    dayTexture: { value: loader.load('textures/earth-blue-marble-2k.jpg', () => earthIn(), undefined, () => earthIn()) }, // v2.64 the loading screen waits for this
     nightTexture: { value: loader.load('textures/earth-night-2k.jpg') },
     // Relief and water: the elevation map three-globe ships (earth-topology.png) shades the mountains from the real
     // Sun direction, and its water mask (earth-water.png) gives the oceans the Sun's glint.
@@ -385,8 +388,15 @@ globe
   // surface clicks + camera
   .onGlobeClick(({ lat, lng }) => surfaceClick(lat, lng, state.on.has('borders') ? countryAt(lat, lng) : null))
   .onZoom((pov) => onCamera(pov))
-  .onGlobeReady(() => { $('#loading').classList.add('gone'); tileBackdrop(!!(TILE[state.base] ?? (state.detailTiles && TILE[state.detailTiles]))); intro(); });
-setTimeout(() => $('#loading').classList.add('gone'), 8000);
+  .onGlobeReady(() => { globeIn(); tileBackdrop(!!(TILE[state.base] ?? (state.detailTiles && TILE[state.detailTiles]))); intro(); });
+// v2.64 the loading screen goes once the Earth is drawn: the engine ready, the Earth's picture in (or map tiles, which
+// show the shaded Earth under them until they arrive), then two frames so the first full picture is on screen.
+function earthIn() { earthIn.ok = true; firstPicture(); }
+function globeIn() { globeIn.ok = true; if (TILE[state.base]) earthIn.ok = true; firstPicture(); }
+function firstPicture() {
+  if (!earthIn.ok || !globeIn.ok || firstPicture.ran) return; firstPicture.ran = true; boot.step('earth');
+  requestAnimationFrame(() => requestAnimationFrame(() => boot.step('draw')));
+}
 
 restylePolygons();
 zkAlt = state.pov.altitude; applyZoomScale(true);
@@ -405,7 +415,7 @@ const nav = installNavigation({ globe, R, $, reduceMotion, onLocate: (lat, lng) 
 // v2.19 tilt: look across a city instead of straight down (tilt.js, loaded the first time it is used)
 let tilter = null; let tiltLoading = null;
 function loadTilt() {
-  return (tiltLoading ??= import('./tilt.js').then((m) => (tilter = m.installTilt(globe, { R, reduceMotion, onFrame: tiltFrame, onChange: (d) => { state.tilt = d; dispatchEvent(new CustomEvent('gia-tilt', { detail: { deg: d } })); $('#tilt')?.setAttribute('aria-pressed', d > 0 && !city?.leaning?.() ? 'true' : 'false'); writeHash(); } }))));
+  return (tiltLoading ??= import('./tilt.js').then((m) => (tilter = m.installTilt(globe, { R, reduceMotion, now: () => clock.date(), onFrame: tiltFrame, onChange: (d) => { state.tilt = d; dispatchEvent(new CustomEvent('gia-tilt', { detail: { deg: d } })); $('#tilt')?.setAttribute('aria-pressed', d > 0 && !city?.leaning?.() ? 'true' : 'false'); writeHash(); } }))));
 }
 // Tilted near the ground the sky dome takes over from the air seen from space, and lines drawn kilometres above the
 // ground (country borders) would hang in the sky, so they step aside.
@@ -1032,6 +1042,7 @@ function openNotes(title, html, key = null) {
   if (!key?.startsWith('flight:')) { flightState.selected = null; flightState.follow = false; }
   $('#notes-title').textContent = title;
   $('#notes-body').innerHTML = html;
+  nasaMedia?.fill($('#notes-body')); // v2.64 the NASA photo rows on a machine's card
   $('#notes').classList.add('open'); document.body.classList.add('right-open');
   // Back history: each card remembers how to reopen itself (a fresh copy, so live numbers stay live).
   const reopen = state.reopen ?? (() => openNotes(title, html, key)); state.reopen = null;
@@ -1703,7 +1714,7 @@ function closeups(pov) {
   if (closeupLoading || pov.altitude > 0.0065 || $('#closeups')?.checked === false) return;
   closeupLoading = true;
   import('./closeup.js').then((m) => {
-    closeup = m.installCloseup({ globe, R, ships: () => (state.on.has('ships') ? state.data.ships : null), now: () => clock.date(), isLive: () => clock.isLive(),
+    closeup = m.installCloseup({ globe, R, ships: () => (state.on.has('ships') ? state.data.ships : null), now: () => clock.date(), isLive: () => clock.isLive(), shadowSize: () => ({ Fast: 1024, Balanced: 2048, High: 4096 }[perf.q.label] ?? 2048),
       note: (t) => { if (t === closeNote.text) return; closeNote.text = t; const a = $('#attribution'); if (a) { a.querySelector('.close-note')?.nextSibling?.remove(); a.querySelector('.close-note')?.remove(); if (t) a.insertAdjacentHTML('afterbegin', `<b class="close-note">${esc(t)}</b> · `); } if (t && !closeNote.told) { closeNote.told = true; toast('Close-up: the roads and buildings are real; the cars are a simulated representation of traffic, and ships are typical models at their real size.'); } } });
     closeup.update(state.pov);
   }).catch(() => { closeupLoading = false; });
@@ -2213,6 +2224,7 @@ const FX_ROWS = [
 ];
 // v2.53 the city view (citymode.js): lean in as you zoom, the tilt-shift lens, photoreal 3D tiles, live camera screens
 var city = installCity({ globe, R, state, $, api, reduceMotion, wake: (ms) => gov?.wake(ms), loadTilt, quality: () => ({ Fast: 0, Balanced: 1, High: 2 }[perf.q.label] ?? 1), closeup: () => closeup });
+var nasaMedia = installNasaMedia({ openNotes: (t, h, k) => openNotes(t, h, k), reduceMotion }); // v2.64
 var holo = installHolo({ globe, R, state, $, sunDir: dayNightMaterial.uniforms.sunDir, reduceMotion, wake: (ms) => gov?.wake(ms), toggleLayer,
   counts: () => FX_ROWS.map(([id, many, src, f, one]) => { const d = state.data[id]; const n = d ? f(d) : null; const label = n === 1 ? one : many; return { id, label, src, n: typeof n === 'number' ? n : null, on: state.on.has(id), what: layerById[id]?.label ?? many }; }) });
 if (state.look === 'hud') hud.show(true);
@@ -2261,7 +2273,19 @@ function layerName(label) {
 }
 function whatsNew() {
   const g = (n, c) => glyphSvg(n, c, 26);
-  openNotes(`What’s new in v${VERSION}`, `<h3>Shadows where the real Sun puts them, and a Sun clock</h3>
+  openNotes(`What’s new in v${VERSION}`, `<h3>Helicopters in detail, a plain map, and NASA’s machines</h3>
+    <div class="newlist">
+      <span>${g('plane', '#7ee0b0')}<b>Helicopters like the planes:</b> open a helicopter and its card shows a detailed 3D model of the real type: R44, Bell 206, H125, H145, AW139, Black Hawk or Huey (a close relative for the rest, named).</span>
+      <span>${g('eye', '#9fd0ff')}<b>A plain, sharp map:</b> zooming into a city keeps the normal straight-down view; leaning over and the tilt-shift blur are only on if you tick them (Map → 3D cities), and the crosshair only if you turn it on (X).</span>
+      <span>${g('rocket', '#ffb347')}<b>NASA’s machines:</b> rovers, landers, probes, telescopes and satellites with NASA’s own renderings and 3D models to turn, the rocket and hardware that got them there, and real NASA photos, including the ones they took. <button class="btn ghost" data-hw="perseverance">Show me Perseverance</button></span>
+      <span>${g('clock', '#ffcf7a')}<b>Loading screen:</b> a small turning Earth while the real one is drawn; the Earth’s pictures now download with the page.</span>
+    </div>
+    <h4>From v2.63: a city closer to real life</h4>
+    <div class="newlist">
+      <span>${g('city', '#ffcf7a')}<b>Buildings shade each other:</b> in a street close-up the Sun’s shadows fall on the neighbours’ walls and roofs too, with soft edges, and move with the Sun clock.</span>
+      <span>${g('camera', '#9fd0ff')}<b>One click to the real city:</b> Real-life 3D… in the city view opens the steps for your own free key, which turns the drawn city into Google’s photographed one.</span>
+    </div>
+    <h4>From v2.62: shadows where the real Sun puts them, and a Sun clock</h4>
     <div class="newlist">
       <span>${g('city', '#ffcf7a')}<b>Real shadows in the city:</b> zoom into a street and every building and tree throws its shadow where the Sun really is there now: short at a summer noon, long on a winter afternoon, none at night. A low Sun turns the light golden.</span>
       <span>${g('sun', '#ffb347')}<b>The Sun clock:</b> in a street close-up, drag the bar at the foot of the view to move the Sun through the day, or pick 21 June, 20 March or 21 December, and watch the shadows swing round; the whole globe follows. Now brings it back.</span>
@@ -2781,7 +2805,7 @@ if (window.__TAURI_INTERNALS__) {
     if (a && new URL(a.href).origin !== location.origin) { e.preventDefault(); window.__TAURI_INTERNALS__.invoke('plugin:opener|open_url', { url: a.href }); }
   });
 }
-window.gia = { crumbs, scenes, sunclock, cosmos, layerManifest, loadPlugins, applyEdition, health, watch, planeCounts, lightCount, gov: () => gov, extras: () => extras, tracer: () => tracer, markers, pickAt: (x, y) => pickAt(x, y), live, applyPending, preset, VERSION, globe, state, setBase, toggleLayer, startTour, setMode, select, closeup: () => closeup, tilt: (d) => setTilt(d).then((t) => t.effective()), tilter: () => tilter, gev: () => gev, tracker: () => tracker, analyst: () => analyst, view: () => viewOf(state.pov), openHill: () => openHill(), showLearn, surfaceClick, countryAt, setLook, refreshLayer, flightState, clock, earthfx: () => earthfx, holo: () => holo, city: () => city }; // for tinkering in the console
+window.gia = { boot, nasaMedia: () => nasaMedia, crumbs, scenes, sunclock, cosmos, layerManifest, loadPlugins, applyEdition, health, watch, planeCounts, lightCount, gov: () => gov, extras: () => extras, tracer: () => tracer, markers, pickAt: (x, y) => pickAt(x, y), live, applyPending, preset, VERSION, globe, state, setBase, toggleLayer, startTour, setMode, select, closeup: () => closeup, tilt: (d) => setTilt(d).then((t) => t.effective()), tilter: () => tilter, gev: () => gev, tracker: () => tracker, analyst: () => analyst, view: () => viewOf(state.pov), openHill: () => openHill(), showLearn, surfaceClick, countryAt, setLook, refreshLayer, flightState, clock, earthfx: () => earthfx, holo: () => holo, city: () => city }; // for tinkering in the console
 
 // Fewer words on screen: long explanatory lines in the section drawer fold to one line ending in "…"; click or
 // press Enter on one to read it all. Short notes and status lines are left as they are.

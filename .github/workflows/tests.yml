@@ -33,6 +33,16 @@ jobs:
           node tests/hilltop/test-hillmath.mjs
           AXE_JS=/tmp/axe/node_modules/axe-core/axe.min.js bash tests/e2e/run.sh test_v240.py | tee v240.log
           grep -q "SUMMARY 32 / 32" v240.log
+      - name: v2.64 helicopters in detail, the plain map by default, a loading screen that waits for the Earth, NASA's machines (renderings, 3D models, real photos)
+        shell: bash
+        run: |
+          bash tests/e2e/run.sh test_v264.py | tee v264.log
+          grep -q "SUMMARY 37 / 37" v264.log
+      - name: v2.63 a city closer to real life (buildings shade each other with a shadow map baked when the Sun moves, street sky follows the clock, Real-life 3D button)
+        shell: bash
+        run: |
+          bash tests/e2e/run.sh test_v263.py | tee v263.log
+          grep -q "SUMMARY 13 / 13" v263.log
       - name: v2.62 shadows where the real Sun puts them, and a Sun clock (building and tree shadows drawn once per pixel, golden low Sun, Sun clock moves the time machine, hidden in space)
         shell: bash
         run: |

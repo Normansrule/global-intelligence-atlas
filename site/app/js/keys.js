@@ -23,6 +23,7 @@ export const KEYS = [
     [['A'], 'Ask the Analyst about what is in view'],
     [['G'], 'Global context: what is happening around the view'],
     [['U'], 'Future view: the next hours and days over the globe'],
+    [['X'], 'Crosshair in the middle of the screen (off until you turn it on)'],
     [['?'], 'This list of keys'],
   ]],
   ['Tools', [

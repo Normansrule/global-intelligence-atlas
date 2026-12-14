@@ -256,6 +256,8 @@ Fedkiw, R., Stam, J., & Jensen, H. W. (2001). Visual simulation of smoke. In *Pr
 
 FGMEMBERS. (n.d.). *FlightGear aircraft* [3D models]. GitHub. Retrieved December 2, 2026, from https://github.com/FGMEMBERS
 
+FGMEMBERS. (n.d.). *FlightGear aircraft: R44, Bell-206, AS350, EC145, AW139, UH-60 and UH-1* [3D models; GPL-2.0]. GitHub. Retrieved December 14, 2026, from https://github.com/FGMEMBERS
+
 Fintraffic. (n.d.). *Digitraffic: Marine AIS and road weather camera APIs* [Data set]. https://www.digitraffic.fi/en/
 
 Flightradar24. (n.d.). *fr24-3d-models* [3D models]. GitHub. Retrieved December 2, 2026, from https://github.com/Flightradar24/fr24-3d-models
@@ -502,17 +504,19 @@ Nash, D. (n.d.). *The HYG database* (Version 3.8) [Data set]. GitHub. https://gi
 
 National Aeronautics and Space Administration. (n.d.-a). *Earth Observatory Natural Event Tracker (EONET), version 3* [Data set]. Retrieved October 14, 2026, from https://eonet.gsfc.nasa.gov/docs/v3
 
+National Aeronautics and Space Administration. (n.d.-a). *NASA 3D Resources* [3D models and renderings]. GitHub. Retrieved December 14, 2026, from https://github.com/nasa/NASA-3D-Resources
+
 National Aeronautics and Space Administration. (n.d.-b). *Global Imagery Browse Services (GIBS): VIIRS SNPP corrected reflectance, true color* [Data set]. Earth Science Data and Information System. Retrieved October 14, 2026, from https://nasa-gibs.github.io/gibs-api-docs/
 
 National Aeronautics and Space Administration. (n.d.-b). *James Webb Space Telescope*. https://science.nasa.gov/mission/webb/
+
+National Aeronautics and Space Administration. (n.d.-b). *NASA Image and Video Library* [Image archive and application programming interface]. Retrieved December 14, 2026, from https://images.nasa.gov
 
 National Aeronautics and Space Administration. (n.d.-c). *Fire Information for Resource Management System (FIRMS): VIIRS NOAA-20 375 m active fire product, near real time* [Data set]. Land, Atmosphere Near real-time Capability for EOS (LANCE). Retrieved October 14, 2026, from https://firms.modaps.eosdis.nasa.gov/active_fire/
 
 National Aeronautics and Space Administration. (n.d.-c). *Parker Solar Probe*. https://science.nasa.gov/mission/parker-solar-probe/
 
 National Aeronautics and Space Administration. (n.d.-d). *Mars exploration: Missions*. https://science.nasa.gov/planetary-science/programs/mars-exploration/
-
-National Aeronautics and Space Administration. (n.d.-d). *NASA 3D resources: Images and textures* [Image collection]. GitHub. https://github.com/nasa/NASA-3D-Resources
 
 National Aeronautics and Space Administration. (n.d.-e). *EPIC: Earth Polychromatic Imaging Camera*. https://epic.gsfc.nasa.gov/
 
@@ -675,6 +679,8 @@ Radford, A., Kim, J. W., Xu, T., Brockman, G., McLeavey, C., & Sutskever, I. (20
 Radio Browser. (n.d.). *Radio Browser: Community driven database of internet radio stations* [Data set]. https://www.radio-browser.info/
 
 RainViewer. (n.d.). *Weather maps API: Global radar mosaic* [Data set]. Retrieved October 14, 2026, from https://www.rainviewer.com/api.html
+
+Reeves, W. T., Salesin, D. H., & Cook, R. L. (1987). Rendering antialiased shadows with depth maps. *ACM SIGGRAPH Computer Graphics, 21*(4), 283–291. https://doi.org/10.1145/37402.37435
 
 Remotion. (n.d.). *Remotion* [Computer software]. GitHub. https://github.com/remotion-dev/remotion
 
@@ -867,6 +873,8 @@ Wikimedia Foundation. (n.d.-e). *Wikipedia REST API: Page summaries* [Data set].
 Williams, D. R. (n.d.). *Planetary fact sheets*. NASA Space Science Data Coordinated Archive. https://nssdc.gsfc.nasa.gov/planetary/factsheet/
 
 Williams, E. (n.d.). *Aviation formulary* (Version 1.47). https://edwilliams.org/avform147.htm
+
+Williams, L. (1978). Casting curved shadows on curved surfaces. *ACM SIGGRAPH Computer Graphics, 12*(3), 270–274. https://doi.org/10.1145/965139.807402
 
 Wilson Center. (n.d.). *Wilson Center digital archive: International history declassified* [Data set]. Retrieved October 14, 2026, from https://digitalarchive.wilsoncenter.org/
 
@@ -1066,7 +1074,7 @@ Zippenfenig, P. (2023). *Open-Meteo.com weather API* [Computer software]. Zenodo
 | (Cross, 2023) | Positions of the Sun, Moon, planets, Pluto and Jupiter’s four big moons, and which way each one faces, computed in the browser from the atlas clock. | MIT |
 | (Archinal et al., 2018) | The poles and prime meridians that turn the Moon and planets the way they really face (used through Astronomy Engine). | Published formulae |
 | (Solar System Scope, n.d.) | Global maps of the Sun, Mercury, Venus (clouds and radar surface), the Moon, Mars, Jupiter, Saturn and its rings, Uranus, Neptune and Pluto, made from NASA mission imagery. Copied from the PyVista vtk-data mirror (github.com/pyvista/vtk-data). | CC BY 4.0 |
-| (NASA, n.d.-d) | Global maps of Io, Europa, Ganymede and Callisto, and the Tycho star map with the Milky Way behind the globe. | Public domain (NASA media guidelines) |
+| (NASA, n.d.-a) | v2.64: NASA’s own full renderings and 3D models of the rovers, landers, probes, telescopes and satellites on the machine cards. | Free and without copyright (NASA media guidelines) |
 | (NASA, n.d.-e) | Full-resolution global mosaics (Lunar Reconnaissance Orbiter Wide Angle Camera, Viking colour, MESSENGER enhanced colour) loaded when you fly close to the Moon, Mars or Mercury. | Public domain (NASA) |
 | (D. R. Williams, n.d.) | Sizes, day and year lengths, gravity, temperatures and moon counts on the space cards. v2.30: gravity, escape speed, day, year, tilt, temperature and air for the “standing there” and “its air” sections. | Public domain (NASA) |
 | (Davies & Colvin, 2000) | Latitude and longitude of the six Apollo lunar modules, pinned on the Moon. | Published paper (facts cited) |
@@ -1169,6 +1177,10 @@ Zippenfenig, P. (2023). *Open-Meteo.com weather API* [Computer software]. Zenodo
 | (Schroeder, 1965) | v2.61: how long the echo in an uploaded sound takes to fade (reverberation time), which tells an open place from a room or a hall. | Cited for method only |
 | (IUCN, 2024) | v2.61: where the kookaburra, howler monkeys and cicadas that the sound locator listens for live. | Cited for ranges only |
 | (Kasten & Young, 1989) | v2.62: how much more air the light of a low Sun crosses (about 10 times at 5 degrees up, 38 at the horizon), which is why it turns golden; the city close-up warms the sunlight below about 20 degrees. | Cited for method only |
+| (Williams, 1978) | v2.63: the shadow map: the city seen from the Sun, its depth kept, so each wall and roof knows whether a neighbour stands between it and the Sun. | Cited for method only |
+| (Reeves et al., 1987) | v2.63: percentage-closer filtering, the nine-point test that softens the edge of a shadow. | Cited for method only |
+| (FGMEMBERS, n.d.) | v2.64: the seven helicopter models on the aircraft card, converted by tools/build-heli-models.py. | GPL-2.0 (each repository) |
+| (NASA, n.d.-b) | v2.64: the real photographs on a machine’s card: the machine, the ride there and the pictures it took. | NASA pictures are not copyrighted in the US (NASA media guidelines) |
 | (OpenStreetMap Wiki contributors, n.d.) | v2.58: what each roof:shape value means (gabled, hipped, pyramidal, skillion and the others), and how roof:height is measured, for the roofs in the drawn city close-ups. | CC BY-SA 2.0 (wiki text); the tags themselves are ODbL map data |
 | (International Maritime Organization, 1972) | v2.58: the sidelights on the 3D ships: green on the starboard (right) side, red on the port (left) side, with a masthead light. | International convention (facts used: light colours and places) |
 | (AeroDataBox, n.d.) | v2.55: flight status: the timetable, revised and runway times, terminal, gate, check-in desk and baggage belt, the aircraft’s flights of the day and the flight number’s past week. | Commercial API with a free plan; used only with the viewer’s own key, kept in their browser |
