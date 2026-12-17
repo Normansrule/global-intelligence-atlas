@@ -58,7 +58,7 @@ export const COMET = Object.fromEntries(COMETS.map((c) => [c.id, c]));
 /** Semi-major axis (AU), period (days), aphelion (AU) and the last perihelion (Julian day) of comet c. */
 export function orbitOf(c) {
   const a = c.q / (1 - c.e); const n = K_DEG / a ** 1.5; // degrees a day
-  return { a, n, periodD: 360 / n, years: 360 / n / YEAR_D, Q: a * (1 + c.e), tpJd: jdOf(Date.parse(`${c.tp}T00:00:00Z`)) };
+  return { a, n, periodD: 360 / n, years: 360 / n / YEAR_D, Q: a * (1 + c.e), tpJd: c.tpJd ?? jdOf(Date.parse(`${c.tp}T00:00:00Z`)) }; // v2.67: tpJd (to the fraction of a day) when JPL gives it
 }
 
 /** Comet c at Julian day jd: [x, y, z] in AU from the Sun, EQJ. */

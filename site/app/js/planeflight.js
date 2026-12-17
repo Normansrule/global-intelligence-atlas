@@ -9,6 +9,12 @@ import { THREE } from '../vendor/vendor.min.mjs';
 
 const D2R = Math.PI / 180;
 /** Nose angle from the live data: the flight path angle (climb over ground speed) plus a typical 2.5° cruise angle of attack. */
+/** Which flashing lights are lit at time `now` (ms): strobes double-flash every 1.2 s, the red beacon flashes every 1 s, each flash 0.08–0.1 s. */
+export function lightsAt(now) {
+  const t = (now / 1000) % 1.2;
+  return { strobe: t < 0.08 || (t > 0.2 && t < 0.28), beacon: (now / 1000) % 1 < 0.1 };
+}
+
 export function flightPose(a = {}) {
   const fpm = Number.isFinite(a.vs) ? a.vs : 0; const kt = Math.max(120, a.kt ?? 450);
   const g = Math.atan2(fpm * 0.3048 / 60, kt * 0.514444) / D2R; // climb in m/s over ground speed in m/s
@@ -81,10 +87,11 @@ export function flightScene(scene) {
   }
   function hide(obj) { group.visible = false; obj?.remove(lights); obj?.remove(trails); state = null; }
   /** Called each frame: strobes double-flash every 1.2 s, beacons flash every 1 s, each flash 0.08 s. */
+  let tickAt = null;
   function tick(now) {
     if (!group.visible) return;
-    const t = (now / 1000) % 1.2; const st = t < 0.08 || (t > 0.2 && t < 0.28); const b = (now / 1000) % 1 < 0.1;
+    tickAt = now; const { strobe: st, beacon: b } = lightsAt(now);
     for (const p of strobes) p.visible = st; for (const p of beacons) p.visible = b;
   }
-  return { group, show, hide, tick, state: () => state, strobeOn: () => strobes[0].visible, dispose() { glow.dispose(); deck.geometry.dispose(); deck.material.map.dispose(); deck.material.dispose(); trailMat.map.dispose(); trailMat.dispose(); } };
+  return { group, show, hide, tick, state: () => state, strobeOn: () => strobes[0].visible, tickAt: () => tickAt, dispose() { glow.dispose(); deck.geometry.dispose(); deck.material.map.dispose(); deck.material.dispose(); trailMat.map.dispose(); trailMat.dispose(); } };
 }

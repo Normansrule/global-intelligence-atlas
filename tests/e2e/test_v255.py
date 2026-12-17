@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.64');localStorage.setItem('gia-theme','dark');localStorage.removeItem('gia-aerodatabox')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.68');localStorage.setItem('gia-theme','dark');localStorage.removeItem('gia-aerodatabox')}catch(e){}"
 FS="/app/js/flightstatus.js"
 KEY='test-key-123'
 NOW=time.time()
@@ -56,7 +56,7 @@ with sync_playwright() as p:
     pg.on('console', lambda m: csp.append(m.text) if 'Content Security Policy' in m.text else None)
     pg.goto('http://localhost:8765/app/#@45,-30,2.2&l=aircraft', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.globe && (gia.state.data.aircraft?.ac?.length ?? 0) > 0", timeout=90000); pg.wait_for_timeout(1500)
-    check('version 2.64', pg.evaluate("() => gia.VERSION")=='2.64')
+    check('version 2.68', pg.evaluate("() => gia.VERSION")=='2.68')
     pg.evaluate(ROUTE); hx=pg.evaluate(PICK); STATE['hex']=hx
     try: pg.wait_for_selector('#deck-status .fs .fs-line li', timeout=20000); ok=True
     except Exception: ok=False
@@ -124,7 +124,7 @@ with sync_playwright() as p:
     w=pg.evaluate("() => { const f = document.querySelector('#deck-status .fs'); return f && { sw: f.scrollWidth, cw: f.clientWidth, right: f.getBoundingClientRect().right }; }")
     check('on a phone the panel fits without sideways scrolling', ok and w and w['sw'] <= w['cw'] + 1 and w['right'] <= 391, w)
     ctx.close()
-    ctx=b.new_context(viewport={'width':1440,'height':900}); pg=ctx.new_page(); pg.route('**/*', handler); pg.add_init_script(INIT.replace("'2.64'", "'2.49'"))
+    ctx=b.new_context(viewport={'width':1440,'height':900}); pg=ctx.new_page(); pg.route('**/*', handler); pg.add_init_script(INIT.replace("'2.68'", "'2.49'"))
     pg.on('pageerror', lambda e: errors.append(str(e)))
     pg.goto('http://localhost:8765/app/#@20,80,3.2&l=', wait_until='commit')
     try: pg.wait_for_function("() => /What’s new in v2\.[5-9][0-9]/.test(document.querySelector('#notes')?.textContent ?? '')", timeout=60000); ok=True

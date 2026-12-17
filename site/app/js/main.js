@@ -6,6 +6,8 @@
 import { ui } from './uicons.js';
 import { Globe, THREE } from '../vendor/vendor.min.mjs';
 import { LAYERS, GROUPS, layerById, worldMonitorData, plateLabel } from './layers.js';
+import { fitView } from './fitmath.js';
+import { cardIn, pop, titleIn, setMotion, motionLevel, motionStats } from './motion.js'; // v2.66 motion after anime.js
 import { quakeClose } from './quakedetail.js';
 import { cityClose } from './citydetail.js';
 import { eventClose } from './eventdetail.js';
@@ -77,7 +79,7 @@ import { isOffline, servedSince } from './lastknown.js'; // offline mode
 import { isDesktop, feedsReady, appConfig } from './feeds.js';
 import { REGISTRY, EXTRA_GROUPS, EDITIONS, editionOf, manifest, validateLayer, pluginNames } from './registry.js';
 import { DATASET_MODES, OPEN_DATA, WM_ONLY, datasetMode, setDatasetMode, infraData, origins } from './opendata.js';
-export const VERSION = '2.64';
+export const VERSION = '2.68';
 const NEW_VERSION = (() => { try { return localStorage.getItem('global-intelligence-atlas-version') !== VERSION; } catch { return false; } })();
 
 import { glyphSvg, unitSvg } from './icons.js';
@@ -344,7 +346,7 @@ globe
   // points
   .pointLat('lat').pointLng('lng').pointAltitude('alt').pointRadius('r').pointColor('color').pointLabel('tip')
   .pointResolution(10).pointsMerge(false).pointsTransitionDuration(0)
-  .onPointClick((d) => d.ref && select(d.ref))
+  .onPointClick((d) => d.ref && pickSelect(d.ref, null, [d.lat, d.lng]))
   // rings
   .ringLat('lat').ringLng('lng').ringMaxRadius('maxR').ringPropagationSpeed('speed').ringRepeatPeriod('period')
   .ringColor((d) => { const [r, g, b] = hex2rgb(d.color); return (t) => `rgba(${r},${g},${b},${1 - t})`; })
@@ -354,23 +356,23 @@ globe
   .pathDashLength((d) => (d.dash ? d.dash[0] : d.animate ? 0.12 : 1))
   .pathDashGap((d) => (d.dash ? d.dash[1] : d.animate ? 0.015 : 0))
   .pathDashAnimateTime((d) => (reduceMotion ? 0 : d.animate ? 40000 : d.animMs ?? 0))
-  .onPathClick((d, e, c) => (d.ref && !d.passive ? select(d.ref) : groundClick(e, c)))
+  .onPathClick((d, e, c) => (d.ref && !d.passive ? pickSelect(d.ref, d) : groundClick(e, c)))
   // arcs
   .arcStartLat('sLat').arcStartLng('sLng').arcEndLat('eLat').arcEndLng('eLng').arcColor('color').arcStroke('stroke')
   .arcAltitude((d) => d.alt ?? null).arcDashLength((d) => d.dashLen ?? 1).arcDashGap((d) => d.dashGap ?? 0)
   .arcDashAnimateTime((d) => (reduceMotion ? 0 : d.animMs ?? 0)).arcLabel((d) => d.tip ?? '').arcsTransitionDuration(0)
-  .onArcClick((d, e, c) => (d.ref ? select(d.ref) : groundClick(e, c)))
+  .onArcClick((d, e, c) => (d.ref ? pickSelect(d.ref, { pts: [[d.sLat, d.sLng], [d.eLat, d.eLng]] }) : groundClick(e, c)))
   // polygons
   .polygonGeoJsonGeometry('geometry').polygonAltitude('alt').polygonLabel((d) => d.tip ?? '')
   .polygonSideColor('side').polygonsTransitionDuration(0)
   .onPolygonClick((d, _e, at) => {
-    if (d.ref && !d.passive && !d.country) return select(d.ref);
+    if (d.ref && !d.passive && !d.country) return pickSelect(d.ref, d);
     surfaceClick(at.lat, at.lng, d.country ?? null);
   })
   // labels
   .labelLat('lat').labelLng('lng').labelAltitude((d) => d.alt ?? 0.004).labelText('text').labelSize('size')
   .labelColor('color').labelDotRadius('dot').labelResolution(2).labelsTransitionDuration(0)
-  .onLabelClick((d) => d.ref && select(d.ref))
+  .onLabelClick((d) => d.ref && pickSelect(d.ref, null, [d.lat, d.lng]))
   // particles (satellites, aurora)
   .particlesList('pts').particleLat('lat').particleLng('lng').particleAltitude('alt')
   .particlesColor('color').particlesSize('size').particlesSizeAttenuation(false).particleLabel(() => '').customLayerLabel(() => '')
@@ -989,7 +991,7 @@ function preset(i) {
 }
 function toast(msg, ms = 4200) {
   if (!msg) return;
-  const t = $('#toast'); t.textContent = msg; t.hidden = false; t.classList.remove('out');
+  const t = $('#toast'); const showing = !t.hidden && !t.classList.contains('out'); t.textContent = msg; t.hidden = false; t.classList.remove('out'); if (!showing) pop(t); // v2.66 springs in
   clearTimeout(toast.t); toast.t = setTimeout(() => { t.classList.add('out'); setTimeout(() => { t.hidden = true; }, 400); }, ms);
 }
 function optionHtml(l, o) {
@@ -1043,7 +1045,9 @@ function openNotes(title, html, key = null) {
   $('#notes-title').textContent = title;
   $('#notes-body').innerHTML = html;
   nasaMedia?.fill($('#notes-body')); // v2.64 the NASA photo rows on a machine's card
+  const fresh = !$('#notes').classList.contains('open') || openNotes.key !== (key ?? title); openNotes.key = key ?? title;
   $('#notes').classList.add('open'); document.body.classList.add('right-open');
+  if (fresh) requestAnimationFrame(() => cardIn($('#notes-body'))); // v2.66 the card assembles itself (motion.js); a card refreshing itself stays still
   // Back history: each card remembers how to reopen itself (a fresh copy, so live numbers stay live).
   const reopen = state.reopen ?? (() => openNotes(title, html, key)); state.reopen = null;
   if (state.histNav) state.histNav = false;
@@ -1163,6 +1167,19 @@ document.addEventListener('click', (e) => {
   nav.zoomTo(+lat, +lng, level);
 });
 
+// v2.65 Click a thing, see that thing: clicks by hand (not cards, tours or links) move the camera to fit what was clicked,
+// its whole shape where it has one, else its real size (fitmath.js). Off with Settings → "Zoom to what I click".
+const fitClick = { on: true, last: null };
+try { fitClick.on = localStorage.getItem('gia-fit-click') !== 'off'; } catch { /* private mode */ }
+function fitTo(ref, shape = null, at = null) {
+  if (!fitClick.on || !ref?.d || inSpace() || ['measure', 'quiz', 'trace'].includes(state.mode)) return null;
+  const v = fitView(ref.layer, ref.d, { shape, at, fovDeg: globe.camera().fov });
+  if (!v) return null;
+  fitClick.last = { layer: ref.layer, ...v, t: Date.now() };
+  nav.cancel?.(); globe.pointOfView({ lat: v.lat, lng: v.lng, altitude: v.altitude }, reduceMotion ? 0 : 1300);
+  return v;
+}
+function pickSelect(ref, shape = null, at = null) { select(ref); fitTo(ref, shape, at); }
 function select(ref) {
   const l = layerById[ref.layer];
   if (l?.open) return l.open(ref.d);
@@ -1294,7 +1311,7 @@ document.addEventListener('click', (e) => {
   if (t.id === 'quiz-start' || t.id === 'quiz-again') startQuiz();
   if (t.id === 'quiz-next') nextQuestion();
   if (t.dataset.fly) { const [a, b, c] = t.dataset.fly.split(',').map(Number); fly(a, b, c); }
-  if (t.dataset.here) { const p = state.here?.[Number(t.dataset.here)]; if (p?.ref) select(p.ref); }
+  if (t.dataset.here) { const p = state.here?.[Number(t.dataset.here)]; if (p?.ref) pickSelect(p.ref, null, Number.isFinite(p.lat) ? [p.lat, p.lng] : null); }
   if (t.dataset.action) runAction(t.dataset.action);
   if (t.dataset.board) extras?.flightsBoard();
   if (t.dataset.share) shareLink();
@@ -1778,7 +1795,7 @@ $('#globe').addEventListener('pointerup', (e) => {
   const rect = $('#globe').getBoundingClientRect(); const x = e.clientX - rect.left; const y = e.clientY - rect.top;
   const hit = pickAt(x, y);
   if (hit?.zoom) { state.hitAt = performance.now(); state.clickConsumed = true; openHere(hit); return; }
-  if (hit) { state.hitAt = performance.now(); state.clickConsumed = true; select(hit.ref); }
+  if (hit) { state.hitAt = performance.now(); state.clickConsumed = true; pickSelect(hit.ref, null, Number.isFinite(hit.lat) ? [hit.lat, hit.lng] : null); }
 }, true);
 // v2.11: a "+N" badge opens a list of everything folded into it, so markers that share a spot are always reachable.
 function openHere(hit) {
@@ -1852,6 +1869,10 @@ $('#globe').addEventListener('pointermove', (e) => {
   if (!hoverQueued) { hoverQueued = true; requestAnimationFrame(() => { hoverQueued = false; setHover(cursor && state.on.has('borders') ? countryAt(cursor.lat, cursor.lng) : null); }); }
 });
 let hoverQueued = false;
+$('#calm-motion')?.addEventListener('change', (e) => setMotion(e.target.checked ? 'calm' : 'full')); // v2.66
+if ($('#calm-motion')) { $('#calm-motion').checked = motionLevel() !== 'full'; $('#calm-motion').disabled = motionLevel() === 'off'; }
+$('#fit-click')?.addEventListener('change', (e) => { fitClick.on = e.target.checked; try { localStorage.setItem('gia-fit-click', e.target.checked ? 'on' : 'off'); } catch { /* private mode */ } });
+if ($('#fit-click')) $('#fit-click').checked = fitClick.on;
 $('#closeups')?.addEventListener('change', (e) => { if (closeup) closeup.setEnabled(e.target.checked); else if (e.target.checked) closeups(state.pov); try { localStorage.setItem('global-intelligence-atlas-closeups', e.target.checked ? 'on' : 'off'); } catch { /* private mode */ } });
 try { if (localStorage.getItem('global-intelligence-atlas-closeups') === 'off' && $('#closeups')) $('#closeups').checked = false; } catch { /* private mode */ }
 $('#autodetail').addEventListener('change', (e) => { state.autoDetail = e.target.checked; if (!state.autoDetail && state.detailTiles) { state.detailTiles = null; applyBase(); } });
@@ -2273,7 +2294,33 @@ function layerName(label) {
 }
 function whatsNew() {
   const g = (n, c) => glyphSvg(n, c, 26);
-  openNotes(`What’s new in v${VERSION}`, `<h3>Helicopters in detail, a plain map, and NASA’s machines</h3>
+  openNotes(`What’s new in v${VERSION}`, `<h3>Where was this? now gives a radius you can defend, with the evidence for and against it</h3>
+    <div class="newlist">
+      <span>${g('pin', '#5fe3ff')}<b>A radius, not just a country:</b> “within 325 km of the middle of Japan”: the smallest circle that holds 80 % of the clues’ weight, drawn on the globe as a dashed ring. A city the photo AI is sure of shrinks it to the city; a position in the file, to about 50 m.</span>
+      <span>${g('eye', '#9fd0ff')}<b>The evidence:</b> every clue with what it says, how many countries it leaves, and a ✓ or ✗ for whether it fits the answer. A clue against the answer is shown, not hidden.</span>
+      <span>${g('alert', '#ffcf7a')}<b>Honest when it can’t:</b> one weak clue says so and draws no circle, and asks for another clue instead.</span>
+    </div>
+    <p class="row"><button class="btn" data-try-where="1">Where was this?</button></p>
+    <h4>From v2.67: NASA’s data in three tools: asteroids passing the Earth, planets round other stars, a week of fires</h4>
+    <div class="newlist">
+      <span>${g('rocket', '#ffb35a')}<b>Asteroid tracker:</b> in the space view’s solar system card, every asteroid NASA JPL says will pass within 0.05 AU of the Earth in the next 60 days, drawn on their orbits.</span>
+      <span>${g('sun', '#ffd27a')}<b>Exoplanet hunter:</b> every planet found round another star on a map of the sky, each system with its habitable zone, and a hunt for a planet in its star’s light.</span>
+      <span>${g('flame', '#ff6a3c')}<b>NASA fire map:</b> any of the last 7 days with NASA’s satellite picture, its fire detections and the named wildfires.</span>
+    </div>
+    <p class="row"><button class="btn ghost" data-space="system">Asteroid tracker</button><button class="btn ghost" data-tool="exoplanets">Exoplanet hunter</button><button class="btn ghost" data-tool="firemap">NASA fire map</button></p>
+    <h4>From v2.66: motion: cards, lists and the front page that move like anime.js</h4>
+    <div class="newlist">
+      <span>${g('eye', '#9fd0ff')}<b>Cards that assemble themselves:</b> open anything and its picture settles, the title rises, the figures arrive as a staggered grid on a spring and the buttons follow, in under a second. A card updating itself stays still.</span>
+      <span>${g('pin', '#ffcf7a')}<b>The front page moves:</b> a field of dots behind the headline ripples out from wherever you click, the orbit lines draw themselves round the globe, and the numbers count up.</span>
+      <span>${g('clock', '#7ee0b0')}<b>Calm when you want it:</b> Settings → Calm motion keeps everything still, and so does your system’s reduce-motion setting.</span>
+    </div>
+    <h4>From v2.65: transit routes, the whole network, and a click that zooms to the thing</h4>
+    <div class="newlist">
+      <span>${g('bus', '#ffcf6b')}<b>Where a bus is going:</b> click a bus, tram or train in Boston or Toronto (Live transit) and its whole line is drawn in its own colour with every stop and the next ones ahead. <b>Whole network</b> draws every line in the city; click a line for its page.</span>
+      <span>${g('pin', '#9fd0ff')}<b>Click a thing, see that thing:</b> the camera comes to what you click, framed to its size: close for a landmark, a whole cable or conflict area, a city by its people. Off in Settings → Zoom to what I click.</span>
+      <span>${g('plane', '#7ee0b0')}<b>Landing gear to scale:</b> the Boeing 737s and the A330 no longer stand on stilts.</span>
+    </div>
+    <h4>From v2.64: helicopters in detail, a plain map, and NASA’s machines</h4>
     <div class="newlist">
       <span>${g('plane', '#7ee0b0')}<b>Helicopters like the planes:</b> open a helicopter and its card shows a detailed 3D model of the real type: R44, Bell 206, H125, H145, AW139, Black Hawk or Huey (a close relative for the rest, named).</span>
       <span>${g('eye', '#9fd0ff')}<b>A plain, sharp map:</b> zooming into a city keeps the normal straight-down view; leaning over and the tilt-shift blur are only on if you tick them (Map → 3D cities), and the crosshair only if you turn it on (X).</span>
@@ -2753,6 +2800,7 @@ function whatsNew() {
       <button class="tour-card" data-start="live"><b>Live tour</b><span>Sit back while the globe flies from event to event.</span></button>
     </div>
     <h4>Also new</h4><p>An <b>Apply</b> button for layer changes, quick presets, live counts next to every layer, flight emergency alerts, licence-plate readers, city names, airports, and navigation that slows down as you zoom in.</p>`, 'whatsnew');
+  titleIn(document.querySelector('#notes-body > h3')); // v2.66 the title rises letter by letter (motion.js)
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-start]'); if (!b) return;
@@ -2805,7 +2853,7 @@ if (window.__TAURI_INTERNALS__) {
     if (a && new URL(a.href).origin !== location.origin) { e.preventDefault(); window.__TAURI_INTERNALS__.invoke('plugin:opener|open_url', { url: a.href }); }
   });
 }
-window.gia = { boot, nasaMedia: () => nasaMedia, crumbs, scenes, sunclock, cosmos, layerManifest, loadPlugins, applyEdition, health, watch, planeCounts, lightCount, gov: () => gov, extras: () => extras, tracer: () => tracer, markers, pickAt: (x, y) => pickAt(x, y), live, applyPending, preset, VERSION, globe, state, setBase, toggleLayer, startTour, setMode, select, closeup: () => closeup, tilt: (d) => setTilt(d).then((t) => t.effective()), tilter: () => tilter, gev: () => gev, tracker: () => tracker, analyst: () => analyst, view: () => viewOf(state.pov), openHill: () => openHill(), showLearn, surfaceClick, countryAt, setLook, refreshLayer, flightState, clock, earthfx: () => earthfx, holo: () => holo, city: () => city }; // for tinkering in the console
+window.gia = { boot, motion: { stats: () => motionStats(), level: () => motionLevel(), set: (l) => setMotion(l) }, fit: { to: (ref, shape, at) => fitTo(ref, shape, at), pick: (ref, shape, at) => pickSelect(ref, shape, at), last: () => fitClick.last, get on() { return fitClick.on; } }, nasaMedia: () => nasaMedia, crumbs, scenes, sunclock, cosmos, layerManifest, loadPlugins, applyEdition, health, watch, planeCounts, lightCount, gov: () => gov, extras: () => extras, tracer: () => tracer, markers, pickAt: (x, y) => pickAt(x, y), live, applyPending, preset, VERSION, globe, state, setBase, toggleLayer, startTour, setMode, select, closeup: () => closeup, tilt: (d) => setTilt(d).then((t) => t.effective()), tilter: () => tilter, gev: () => gev, tracker: () => tracker, analyst: () => analyst, view: () => viewOf(state.pov), openHill: () => openHill(), showLearn, surfaceClick, countryAt, setLook, refreshLayer, flightState, clock, earthfx: () => earthfx, holo: () => holo, city: () => city }; // for tinkering in the console
 
 // Fewer words on screen: long explanatory lines in the section drawer fold to one line ending in "…"; click or
 // press Enter on one to read it all. Short notes and status lines are left as they are.

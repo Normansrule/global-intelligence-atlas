@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.64');localStorage.setItem('gia-theme','dark');localStorage.setItem('global-intelligence-atlas-quality','high')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.68');localStorage.setItem('gia-theme','dark');localStorage.setItem('global-intelligence-atlas-quality','high')}catch(e){}"
 errors=[]
 with sync_playwright() as p:
     b=p.chromium.launch(args=ARGS)
@@ -17,7 +17,7 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: errors.append(str(e)))
     pg.goto('http://localhost:8765/app/#@20,80,3.2&l=', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.globe", timeout=60000)
-    check('version 2.64', pg.evaluate("() => gia.VERSION")=='2.64')
+    check('version 2.68', pg.evaluate("() => gia.VERSION")=='2.68')
     m=pg.evaluate("""async () => { const p3 = await import('/app/js/planes3d.js');
       const box = (g) => { g.computeBoundingBox(); const b = g.boundingBox; return [b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z]; };
       const w = p3.typeModel('B77W', { length: 73.9, span: 64.8, engineCount: 2 }, 'BAW'); const at = p3.typeModel('AT76', { length: 27.2, span: 27.1, engineCount: 2, engineKind: 'T' }, 'FIN');
@@ -39,7 +39,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(800); pg.screenshot(path=os.path.join(SHOTS, 'v248-plane.png'), clip={'x':0,'y':0,'width':900,'height':700})
     pg.evaluate("() => window.__v248.remove()")
     ctx.close()
-    ctx=b.new_context(viewport={'width':1440,'height':900}, bypass_csp=True); pg=ctx.new_page(); pg.route('**/*', handler); pg.add_init_script(INIT.replace("'2.64'", "'2.47'"))
+    ctx=b.new_context(viewport={'width':1440,'height':900}, bypass_csp=True); pg=ctx.new_page(); pg.route('**/*', handler); pg.add_init_script(INIT.replace("'2.68'", "'2.47'"))
     pg.on('pageerror', lambda e: errors.append(str(e)))
     pg.goto('http://localhost:8765/app/#@20,80,3.2&l=', wait_until='commit'); pg.wait_for_function("() => /What’s new in v2.(4[89]|5[0-9]|[6-9][0-9])/.test(document.querySelector('#notes')?.textContent ?? '')", timeout=60000)
     check('What’s new leads with aircraft that look like real ones', pg.evaluate("() => /look like real ones/.test(document.querySelector('#notes')?.textContent ?? '')"))

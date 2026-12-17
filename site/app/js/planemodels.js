@@ -56,6 +56,9 @@ export async function loadRealModel(type, { length = null, cls = 'narrow' } = {}
   if (!files.has(m.file)) files.set(m.file, loader().then((l) => l.loadAsync(m.url)).then((g) => g.scene));
   let src; try { src = await files.get(m.file); } catch (e) { files.delete(m.file); throw e; }
   const inner = src.clone(true);
+  // v2.65 a few files carry stray line drawings (the 737-600, -700 and -900 have a line set 5 m under the belly) that
+  // are not part of the aircraft; measured with the rest they stretched the landing gear down to them, 6.5 m long.
+  { const stray = []; inner.traverse((o) => { if (o.isLine || o.isLineSegments || o.isPoints) stray.push(o); }); stray.forEach((o) => o.removeFromParent()); }
   // glTF: +Y up and the fuselage along Z (these models fly towards −Z). Atlas: +Y forward, +Z up, +X the right wing.
   inner.applyMatrix4(new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1));
   // Check which way the nose points from the fin: the highest point of an airliner is the top of its tail.

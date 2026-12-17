@@ -76,7 +76,7 @@ document.querySelectorAll('[data-repo]').forEach((a) => { a.href = repoUrl() + (
   for (const el of els) { const n = seen.get(el.parentElement) ?? 0; seen.set(el.parentElement, n + 1); el.dataset.reveal = ''; el.style.setProperty('--d', String(Math.min(n, 12))); }
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const countUp = (b) => {
-    const m = b.textContent.trim().match(/^([\d,]+)(.*)$/); if (!m || still) return;
+    const m = b.textContent.trim().match(/^([\d,]+)(.*)$/); if (!m || still || document.documentElement.classList.contains('motion-full')) return; // v2.66 motion-home.js counts these with anime.js
     const to = Number(m[1].replace(/,/g, '')); const t0 = performance.now(); const dur = 1100;
     const step = (t) => { const k = Math.min(1, (t - t0) / dur); const e = 1 - Math.pow(1 - k, 4);
       b.textContent = Math.round(to * e).toLocaleString() + m[2]; if (k < 1) requestAnimationFrame(step); };

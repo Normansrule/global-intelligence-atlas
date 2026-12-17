@@ -1748,3 +1748,38 @@ body:not([data-scene="globe"]) :is(#detect, #trackfx, #trackbar, #hud, #crumbs, 
 .hw-chip { display: grid; gap: 4px; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: inherit; font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
 .hw-chip img { width: 100%; aspect-ratio: 1.4; object-fit: contain; background: #05070c; border-radius: 5px; }
 .hw-chip:hover { border-color: var(--accent); }
+
+/* v2.67 the asteroid tracker, the exoplanet hunter and the NASA fire map */
+.neo-table td small { color: var(--ink-2); }
+.neo-band { display: inline-block; margin: 4px 0 8px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--c); color: var(--c); font-size: 12px; }
+.exo-lede, .fm-lede { margin: 4px 0 8px; }
+.exo-sky, .exo-curve { display: block; width: 100%; height: auto; border-radius: 8px; cursor: crosshair; background: #050b16; touch-action: manipulation; }
+.exo-legend { list-style: none; padding: 0; margin: 6px 0; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11.5px; color: var(--ink-2); }
+.exo-legend i, .exo-star i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); margin-right: 5px; vertical-align: 0; }
+.exo-star { margin: 4px 0 8px; }
+.exo-sys { display: block; width: min(100%, 300px); margin: 6px auto; }
+.sys-table tr.exo-hz td { background: rgba(62, 207, 122, 0.10); }
+.exo-bars { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 6px; }
+.exo-bars li { display: grid; grid-template-columns: 8.5em 1fr auto; gap: 2px 8px; align-items: center; font-size: 12.5px; }
+.exo-bars b { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--c) var(--w), rgba(255, 255, 255, 0.08) var(--w)); }
+.exo-bars small { grid-column: 1 / -1; color: var(--ink-2); font-size: 11px; }
+.exo-verdict { min-height: 1.4em; font-weight: 600; margin: 6px 0; }
+.exo-found { padding: 8px 10px; border-radius: 8px; background: rgba(62, 207, 122, 0.12); border: 1px solid rgba(62, 207, 122, 0.4); }
+.fm-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 8px 0; }
+.fm-day { display: grid; grid-template-rows: 64px auto auto; justify-items: center; gap: 2px; min-height: 44px; padding: 4px 2px; border-radius: 8px; border: 1px solid transparent; background: rgba(255, 255, 255, 0.04); color: var(--ink); font: inherit; font-size: 11px; cursor: pointer; }
+.fm-day b { align-self: end; width: 60%; height: var(--h); min-height: 2px; border-radius: 3px 3px 0 0; background: linear-gradient(#ffcf6b, #ff5a36); }
+.fm-day small { color: var(--ink-2); }
+.fm-day.on { border-color: #ff9a3c; background: rgba(255, 154, 60, 0.14); }
+.fm-day:focus-visible { outline: 2px solid #ffcf6b; outline-offset: 2px; }
+.fm-named { list-style: none; padding: 0; margin: 4px 0; display: grid; gap: 6px; }
+.fm-named li small { display: block; color: var(--ink-2); }
+
+/* v2.68 Where was this?: the radius and the evidence behind it */
+.ww-radius { margin: 8px 0; padding: 8px 10px; border-radius: var(--r-ctl, 8px); background: rgba(95, 227, 255, 0.07); border: 1px dashed rgba(95, 227, 255, 0.45); }
+.ww-radius-line { margin: 0 0 6px; }
+.ww-evidence { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; font-size: 12.5px; }
+.ww-evidence li { display: grid; grid-template-columns: 1.2em 1fr; column-gap: 4px; }
+.ww-evidence .ww-ev-mark { font-weight: 700; }
+.ww-evidence li.for > .ww-ev-mark { color: var(--ok, #2e7d4f); }
+.ww-evidence li.against > .ww-ev-mark { color: var(--red, #c0533f); }
+.ww-evidence small { display: block; color: var(--ink-2); }

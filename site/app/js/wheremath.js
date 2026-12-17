@@ -340,3 +340,86 @@ export function acoustics(x, rate) {
   const say = { outdoors: 'outdoors, with wind on the microphone', hall: 'a large hard space (a church, a hall, a station or a cave)', room: 'indoors, in an ordinary room', open: 'outdoors or in a small soft space (echoes die almost at once)' }[setting] ?? null;
   return { rt60, floor, peak, wind, setting, say };
 }
+
+// v2.68 ---------------------------------------------------------------------------------------------------------------
+// A radius you can defend: instead of only "Portugal 72 %", "within 140 km of this point, on the clues' own weights",
+// with each clue listed as for or against. The idea follows visual-intelligence tools that report an image's place as
+// a radius with its evidence (Revern, 2026), built here from the same clues as the country list. Every candidate is a
+// disk: a country is a disk as big as the country (wherewas.json `r`) at its middle, the city the photo AI picked is
+// a disk of CITY_KM, a position from the file is a disk of its accuracy. The radius is the smallest circle, round one
+// of the candidates' middles, that holds TARGET of the weight. The weights are the clues' own scores, not a measured
+// success rate: see docs/ASSUMPTIONS.md (v2.68).
+const R_EARTH = 6371.0088;
+export const TARGET = 0.8; export const CITY_KM = 25; export const WIDE_KM = 2500;
+/** Great-circle distance in km. */
+export function gcKm(a, b) {
+  const r = Math.PI / 180; const dLat = (b[0] - a[0]) * r; const dLng = (b[1] - a[1]) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLng / 2) ** 2;
+  return 2 * R_EARTH * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+/** The share of a disk (radius s, its middle d km away) inside a circle of radius R round a point: the lens area. */
+export function diskShare(d, s, R) {
+  if (s <= 0) return d <= R ? 1 : 0;
+  if (R <= 0) return 0; if (d + s <= R) return 1; if (d >= R + s) return 0; if (d + R <= s) return (R * R) / (s * s);
+  const a = s * s * Math.acos((d * d + s * s - R * R) / (2 * d * s)) + R * R * Math.acos((d * d + R * R - s * s) / (2 * d * R)) - 0.5 * Math.sqrt((-d + s + R) * (d + s - R) * (d - s + R) * (d + s + R));
+  return Math.max(0, Math.min(1, a / (Math.PI * s * s)));
+}
+/** The weight inside radius R round `at`. */
+export const weightWithin = (parts, at, R) => parts.reduce((a, q) => a + q.w * diskShare(gcKm(at, q.at), q.km, R), 0);
+/** Smallest R round `at` holding `target` of the weight (bisection, metres-precise enough). */
+export function radiusFor(parts, at, target = TARGET) {
+  let lo = 0; let hi = 20100; if (weightWithin(parts, at, hi) < target - 1e-9) return Infinity;
+  for (let k = 0; k < 50; k++) { const m = (lo + hi) / 2; if (weightWithin(parts, at, m) >= target) hi = m; else lo = m; }
+  return hi;
+}
+/**
+ * The candidates as disks from the country ranking, the city the photo AI picked (with its share of its country) or a
+ * position from the file. Returns [{ at: [lat, lng], km, w, label, kind }], weights summing to 1.
+ */
+export function candidateDisks(C, ranked, { place = null, placeShare = 0, exact = null, used = null } = {}) {
+  if (exact) return [{ at: [exact.lat, exact.lng], km: Math.max(0.01, exact.acc ?? 0.05), w: 1, label: 'the position in the file', kind: 'exact' }];
+  // With `used`, the circle is for the case that the clues you can check yourself are right: only the countries that
+  // fit every one of them stay (the ranking keeps the others at 1/25 a miss so a wrong clue cannot zero the answer,
+  // but a radius drawn round them would only say "somewhere in Asia"). If no country fits them all, all stay.
+  const hard = (used ?? []).filter((u) => !SOFT.has(u));
+  const fitAll = hard.length ? ranked.filter((r) => hard.every((u) => r.why.includes(u))) : [];
+  const pool = fitAll.length ? fitAll : ranked;
+  const parts = [];
+  for (const r of pool) {
+    if (r.p < 0.002) continue; const c = C[r.cc]; if (!c) continue;
+    const share = place && place.cc === r.cc ? Math.max(0, Math.min(1, placeShare)) : 0;
+    if (share > 0) parts.push({ at: [+place.lat, +place.lng], km: CITY_KM, w: r.p * share, label: place.name, kind: 'city' });
+    if (share < 1) parts.push({ at: c.c ?? c.p, km: c.r ?? 300, w: r.p * (1 - share), label: c.n, kind: 'country' });
+  }
+  const tot = parts.reduce((a, q) => a + q.w, 0) || 1; for (const q of parts) q.w /= tot;
+  return parts;
+}
+/**
+ * The circle to report: round whichever of the heaviest candidates' middles gives the smallest radius holding TARGET
+ * of the weight. { at, km, target, wide (too big to be a useful place), parts }.
+ */
+export function defensibleRadius(parts, target = TARGET) {
+  if (!parts.length) return null;
+  const heads = [...parts].sort((a, b) => b.w - a.w).slice(0, 4);
+  let best = null;
+  for (const h of heads) { const km = radiusFor(parts, h.at, target); if (!best || km < best.km) best = { at: h.at, km, around: h.label, kind: h.kind }; }
+  return { ...best, target, wide: !(best.km < WIDE_KM), parts };
+}
+/** A radius in words: "within 140 km", rounded to what the clues can support. */
+export function radiusWords(km) {
+  if (!Number.isFinite(km)) return 'not narrowed to one part of the world';
+  if (km < 0.1) return `within ${Math.max(5, Math.round(km * 1000 / 5) * 5)} m`;
+  if (km < 10) return `within ${km < 2 ? km.toFixed(1) : Math.round(km)} km`;
+  const step = km < 100 ? 5 : km < 1000 ? 25 : 100; return `within ${(Math.ceil(km / step) * step).toLocaleString('en-GB')} km`;
+}
+/** What each clue says, how many countries it leaves, and whether the answer fits it: the evidence behind the circle. */
+export const CLUE_WORDS = { drive: 'Side of the road', hz: 'Mains hum', tz: 'Camera clock', script: 'Writing', lang: 'Language', scene: 'Sounds the AI heard', look: 'What the AI saw', ai: 'The picture AI' };
+export const SOFT = new Set(['scene', 'look', 'ai']);
+export function evidence(ranked, used, clues = {}) {
+  const top = ranked[0]; const n = ranked.length;
+  const value = { drive: clues.drive === 'L' ? 'traffic on the left' : clues.drive === 'R' ? 'traffic on the right' : '', hz: clues.hz ? `${clues.hz} Hz` : '', tz: Number.isFinite(clues.tz) ? `UTC${clues.tz >= 0 ? '+' : '−'}${Math.abs(clues.tz)}` : '', script: (clues.scripts ?? []).join(', '), lang: (clues.langs ?? []).join(', '), ai: '', scene: '', look: '' };
+  return [...new Set(used)].map((u) => {
+    const fit = ranked.filter((r) => r.why.includes(u)).length;
+    return { clue: u, name: CLUE_WORDS[u] ?? u, value: value[u] ?? '', fits: fit, of: n, agrees: !!top?.why.includes(u), soft: SOFT.has(u) };
+  }).sort((a, b) => (a.soft - b.soft) || (a.fits - b.fits));
+}

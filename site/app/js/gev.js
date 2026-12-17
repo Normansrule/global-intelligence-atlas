@@ -232,6 +232,81 @@ export function remember(hist, vehicles, keep = 12) {
   return hist;
 }
 
+// ------------------------------------------------------------------ v2.65 transit lines: the route a vehicle runs and the whole network
+// Boston: the MBTA V3 API's route patterns, each with its representative trip's shape (a Google encoded polyline) and stops.
+// Toronto: Umo's routeConfig, which gives each route's drawn path pieces, its stops and its colour.
+const MBTA_API = 'https://api-v3.mbta.com';
+const enc = (s) => encodeURIComponent(s);
+const MBTA_PATTERN_FIELDS = 'include=representative_trip.shape,route&fields%5Broute_pattern%5D=name,direction_id,typicality&fields%5Btrip%5D=headsign&fields%5Bshape%5D=polyline&fields%5Broute%5D=short_name,long_name,color,type';
+/** One MBTA route (or several, comma-separated) with its typical patterns and their shapes. */
+export const mbtaLineUrl = (routes) => `${MBTA_API}/route_patterns?filter%5Broute%5D=${[].concat(routes).map(enc).join(',')}&${MBTA_PATTERN_FIELDS}`;
+export const mbtaStopsUrl = (route) => `${MBTA_API}/stops?filter%5Broute%5D=${enc(route)}&fields%5Bstop%5D=name,latitude,longitude`;
+export const umoLineUrl = (op, route) => `https://retro.umoiq.com/service/publicJSONFeed?command=routeConfig&a=${enc(op)}&r=${enc(route)}`;
+/** Subway and light-rail lines are always part of Boston's network map, whether or not a train is reporting. */
+export const MBTA_RAPID = ['Red', 'Mattapan', 'Orange', 'Blue', 'Green-B', 'Green-C', 'Green-D', 'Green-E'];
+export const lineKey = (op, route) => `${op}:${route}`;
+
+/** Google's encoded polyline (precision 5) → [[lat, lng], …]. */
+export function decodePolyline(str) {
+  const out = []; let i = 0; let lat = 0; let lng = 0; const s = String(str ?? '');
+  const next = () => { let r = 0; let sh = 0; let b; do { b = s.charCodeAt(i++) - 63; r |= (b & 0x1f) << sh; sh += 5; } while (b >= 0x20 && i < s.length + 1); return r & 1 ? ~(r >> 1) : r >> 1; };
+  while (i < s.length) { lat += next(); if (i > s.length) break; lng += next(); out.push([lat / 1e5, lng / 1e5]); }
+  return out;
+}
+const hex = (c, fb) => (/^[0-9a-f]{6}$/i.test(String(c ?? '')) ? `#${String(c).toLowerCase()}` : fb);
+const MBTA_TYPE = { 0: 'tram', 1: 'subway', 2: 'rail', 3: 'bus', 4: 'ferry' };
+
+/** MBTA route_patterns (JSON:API, with included trips, shapes and routes) → lines, one per route, typical patterns only. */
+export function parseMbtaLines(j) {
+  const inc = new Map((j?.included ?? []).map((x) => [`${x.type}:${x.id}`, x]));
+  const by = new Map();
+  for (const p of j?.data ?? []) {
+    const route = p.relationships?.route?.data?.id; if (!route) continue;
+    const trip = inc.get(`trip:${p.relationships?.representative_trip?.data?.id}`);
+    const shape = inc.get(`shape:${trip?.relationships?.shape?.data?.id}`);
+    const pts = decodePolyline(shape?.attributes?.polyline); if (pts.length < 2) continue;
+    const r = inc.get(`route:${route}`)?.attributes ?? {};
+    const L = by.get(route) ?? { key: lineKey('mbta', route), op: 'mbta', route, name: r.long_name || r.short_name || route, short: r.short_name || '', mode: MBTA_TYPE[r.type] ?? mbtaMode(route), colour: hex(r.color, MODE_COLOUR[mbtaMode(route)]), patterns: [] };
+    L.patterns.push({ typ: Number(p.attributes?.typicality ?? 1), dir: Number(p.attributes?.direction_id ?? 0), head: trip?.attributes?.headsign ?? p.attributes?.name ?? '', shapeId: shape.id, pts });
+    by.set(route, L);
+  }
+  return [...by.values()].map((L) => {
+    const best = Math.min(...L.patterns.map((p) => p.typ)); const seen = new Set();
+    const keep = L.patterns.filter((p) => p.typ === best && !seen.has(p.shapeId) && seen.add(p.shapeId));
+    const dirs = [...new Set(keep.map((p) => p.dir))];
+    const km = dirs.length ? dirs.map((d) => Math.max(...keep.filter((p) => p.dir === d).map((p) => pathKm(p.pts)))).reduce((a, b) => a + b, 0) / dirs.length : 0;
+    return { key: L.key, op: 'mbta', route: L.route, name: L.name, short: L.short, mode: L.mode, colour: L.colour, paths: keep.map((p) => p.pts), heads: [...new Set(keep.map((p) => p.head).filter(Boolean))], km, stops: [] };
+  });
+}
+/** MBTA stops on one route → [{ name, lat, lng }]. */
+export function parseMbtaStops(j) {
+  return (j?.data ?? []).map((s) => ({ name: s.attributes?.name ?? s.id, lat: Number(s.attributes?.latitude), lng: Number(s.attributes?.longitude) })).filter((s) => Number.isFinite(s.lat) && Number.isFinite(s.lng));
+}
+const arr = (x) => (Array.isArray(x) ? x : x ? [x] : []);
+/** Umo routeConfig → one line (its path pieces, stops, colour and directions). */
+export function parseUmoLine(j, op = 'ttc') {
+  const r = arr(j?.route)[0]; if (!r) return null;
+  const paths = arr(r.path).map((p) => arr(p.point).map((q) => [Number(q.lat), Number(q.lon)]).filter(([a, b]) => Number.isFinite(a) && Number.isFinite(b))).filter((p) => p.length > 1);
+  const stops = arr(r.stop).map((s) => ({ name: s.title ?? s.tag, lat: Number(s.lat), lng: Number(s.lon) })).filter((s) => Number.isFinite(s.lat) && Number.isFinite(s.lng));
+  const mode = ttcMode(r.tag);
+  return { key: lineKey(op, r.tag), op, route: String(r.tag), name: String(r.title ?? r.tag).replace(/^\d+-/, ''), short: String(r.tag), mode, colour: hex(r.color, MODE_COLOUR[mode]),
+    paths, stops, heads: arr(r.direction).map((d) => d.title).filter(Boolean), km: paths.reduce((k, p) => k + pathKm(p), 0) / 2 }; // pieces cover both directions
+}
+/**
+ * The stops a vehicle is heading for: stops on its line within 4 km that lie ahead of it (within 75° of its heading),
+ * nearest first. An approximation: it does not follow the line's turns.
+ */
+export function stopsAhead(line, v, n = 3) {
+  if (!line?.stops?.length || !Number.isFinite(v?.hdg)) return [];
+  return line.stops.map((s) => ({ ...s, km: distKm(v.lat, v.lng, s.lat, s.lng), off: Math.abs(((bearing(v.lat, v.lng, s.lat, s.lng) - v.hdg + 540) % 360) - 180) }))
+    .filter((s) => s.km > 0.03 && s.km < 4 && s.off < 75).sort((a, b) => a.km - b.km).slice(0, n);
+}
+/** The routes that make up a city's network map: every route with a vehicle out now, and Boston's subway and light rail always. */
+export function networkRoutes(op, vehicles) {
+  const live = [...new Set((vehicles ?? []).filter((v) => v.op === op && v.route).map((v) => String(v.route)))];
+  return op === 'mbta' ? [...new Set([...MBTA_RAPID, ...live])] : live.sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+}
+
 // ------------------------------------------------------------------ bike share (GBFS)
 const lyft = (sys) => `https://gbfs.lyft.com/gbfs/2.3/${sys}/en/`;
 export const BIKES = {

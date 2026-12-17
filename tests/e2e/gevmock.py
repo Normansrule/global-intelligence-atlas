@@ -86,6 +86,51 @@ WRECKS = {'head': {'vars': ['w']}, 'results': {'bindings': [
     _wreck('Q900010', 'Kyrenia ship', 35.34, 33.32, '-0300-01-01T00:00:00Z'),
 ]}}
 
+
+# ---- v2.65 transit lines: MBTA route patterns with their shapes (Google encoded polylines) and stops, and Umo routeConfig
+def _enc(pts):
+    out = []; plat = plng = 0
+    for lat, lng in pts:
+        for v, pv in ((round(lat * 1e5), plat), (round(lng * 1e5), plng)):
+            d = v - pv; d = ~(d << 1) if d < 0 else d << 1
+            while d >= 0x20: out.append(chr((0x20 | (d & 0x1f)) + 63)); d >>= 5
+            out.append(chr(d + 63))
+        plat, plng = round(lat * 1e5), round(lng * 1e5)
+    return ''.join(out)
+MBTA_COL = {'Red': 'DA291C', 'Orange': 'ED8B00', 'Blue': '003DA5', 'Mattapan': 'DA291C', '39': 'FFC72C', '1': 'FFC72C', 'CR-Worcester': '80276C', 'Boat-F1': '008EAA'}
+def _mbta_line(route, k):
+    lng = -71.09 + (k % 8) * 0.008
+    return [(42.33 + i * 0.004, lng + (i % 3) * 0.001) for i in range(14)]
+def mbta_patterns(u):
+    import urllib.parse as up
+    q = up.parse_qs(up.urlparse(u).query); routes = q.get('filter[route]', [''])[0].split(',')
+    data = []; inc = []
+    for k, r in enumerate(routes):
+        if not r: continue
+        t = 0 if r.startswith('Green') or r == 'Mattapan' else 1 if r in ('Red', 'Orange', 'Blue') else 2 if r.startswith('CR-') else 4 if r.startswith('Boat') else 3
+        inc.append({'type': 'route', 'id': r, 'attributes': {'short_name': '' if t < 3 else r, 'long_name': f'{r} Line' if t < 2 else f'{r} test route', 'color': MBTA_COL.get(r, '00843D'), 'type': t}})
+        pts = _mbta_line(r, k)
+        for d, typ, pp in ((0, 1, pts), (1, 1, pts[::-1]), (0, 3, pts[:5])):
+            pid = f'{r}-{d}-{typ}'
+            data.append({'type': 'route_pattern', 'id': pid, 'attributes': {'name': f'{r} {d}', 'direction_id': d, 'typicality': typ},
+                         'relationships': {'route': {'data': {'type': 'route', 'id': r}}, 'representative_trip': {'data': {'type': 'trip', 'id': 't' + pid}}}})
+            inc.append({'type': 'trip', 'id': 't' + pid, 'attributes': {'headsign': ('Alewife' if d else 'Ashmont') if r == 'Red' else f'End {d}'}, 'relationships': {'shape': {'data': {'type': 'shape', 'id': 's' + pid}}}})
+            inc.append({'type': 'shape', 'id': 's' + pid, 'attributes': {'polyline': _enc(pp)}})
+    return {'data': data, 'included': inc, 'jsonapi': {'version': '1.0'}}
+def mbta_stops(u):
+    import urllib.parse as up
+    r = up.parse_qs(up.urlparse(u).query).get('filter[route]', [''])[0]
+    pts = _mbta_line(r, 0)
+    return {'data': [{'type': 'stop', 'id': f'{r}-s{i}', 'attributes': {'name': f'{r} Stop {i}', 'latitude': lat, 'longitude': lng}} for i, (lat, lng) in enumerate(pts) if i % 2 == 0]}
+def umo_route(u):
+    import urllib.parse as up
+    r = up.parse_qs(up.urlparse(u).query).get('r', ['504'])[0]
+    pts = [(43.635 + i * 0.002, -79.42 + i * 0.006) for i in range(12)]
+    return {'route': {'tag': r, 'title': f'{r}-King' if r == '504' else f'{r}-Dufferin', 'color': 'ff0000' if r == '504' else '0000ff',
+                      'stop': [{'tag': str(i), 'title': f'Stop {r}-{i}', 'lat': f'{la:.5f}', 'lon': f'{ln:.5f}'} for i, (la, ln) in enumerate(pts) if i % 3 == 0],
+                      'direction': [{'title': 'East'}, {'title': 'West'}], 'path': [{'point': [{'lat': f'{la:.5f}', 'lon': f'{ln:.5f}'} for la, ln in pts[:7]]}, {'point': [{'lat': f'{la:.5f}', 'lon': f'{ln:.5f}'} for la, ln in pts[6:]]}]}}
+TRANSIT_CALLS = {'patterns': 0, 'stops': 0, 'umo': 0}
+
 def route(u):
     """(status, body, content type) for a v2.41 request, or None."""
     js = lambda o: (200, json.dumps(o), 'application/json')
@@ -96,6 +141,9 @@ def route(u):
     if 'streams.example.org' in u: return (404, '', 'text/plain')
     if 'routing.openstreetmap.de/routed-' in u: return js(osrm(u))
     if 'api-v3.mbta.com/vehicles' in u: return js(mbta())
+    if 'api-v3.mbta.com/route_patterns' in u: TRANSIT_CALLS['patterns'] += 1; return js(mbta_patterns(u))
+    if 'api-v3.mbta.com/stops' in u: TRANSIT_CALLS['stops'] += 1; return js(mbta_stops(u))
+    if 'retro.umoiq.com/service/publicJSONFeed' in u and 'command=routeConfig' in u: TRANSIT_CALLS['umo'] += 1; return js(umo_route(u))
     if 'retro.umoiq.com/service/publicJSONFeed' in u: return js(umo())
     if 'gbfs.lyft.com/gbfs/' in u or 'velib-metropole-opendata' in u or 'tor.publicbikesystem.net' in u: return js(gbfs(u))
     if 'api.planespotters.net/pub/photos/' in u: return js(PLANESPOTTERS)

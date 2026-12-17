@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.64');localStorage.setItem('gia-theme','dark');localStorage.setItem('global-intelligence-atlas-quality','high')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.68');localStorage.setItem('gia-theme','dark');localStorage.setItem('global-intelligence-atlas-quality','high')}catch(e){}"
 errors=[]
 with sync_playwright() as p:
     b=p.chromium.launch(args=ARGS)
@@ -16,7 +16,7 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: errors.append(str(e)))
     pg.goto('http://localhost:8765/app/#@10,100,2.4', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.globe && gia.earthfx && gia.earthfx()", timeout=60000)
-    check('version 2.64', pg.evaluate("() => gia.VERSION")=='2.64')
+    check('version 2.68', pg.evaluate("() => gia.VERSION")=='2.68')
     # ---------------------------------------------------------------- the air
     u=pg.evaluate("""() => { const m = gia.globe.globeMaterial(); const s = m.fragmentShader; return { on: m.uniforms.atmoOn?.value, n: m.uniforms.atmoN?.value, gain: m.uniforms.atmoGain?.value, march: /atmScatter\\(cameraPosition/.test(s), beta: /ATM_BR = vec3\\(0\\.24\\d+, 0\\.57\\d+, 1\\.40\\d+\\)/.test(s) }; }""")
     check('the Earth shader marches the light scattered by the air (Rayleigh coefficients per scene unit, 1.5× thicker air)', u['on'] == 1 and u['march'] and u['beta'] and u['n'] == 16, u)
@@ -63,7 +63,7 @@ with sync_playwright() as p:
     check('…and comes back on the Earth', pg.evaluate("() => gia.holo().stats().visible"))
     ctx.close()
     # ---------------------------------------------------------------- What's new
-    ctx=b.new_context(viewport={'width':1440,'height':900}, bypass_csp=True); pg=ctx.new_page(); pg.route('**/*', handler); pg.add_init_script(INIT.replace("'2.64'", "'2.49'"))
+    ctx=b.new_context(viewport={'width':1440,'height':900}, bypass_csp=True); pg=ctx.new_page(); pg.route('**/*', handler); pg.add_init_script(INIT.replace("'2.68'", "'2.49'"))
     pg.on('pageerror', lambda e: errors.append(str(e)))
     pg.goto('http://localhost:8765/app/#@20,80,3.2&l=', wait_until='commit'); pg.wait_for_function("() => /What’s new in v2\.[5-9][0-9]/.test(document.querySelector('#notes')?.textContent ?? '')", timeout=60000)
     check('What’s new has the photoreal Earth', pg.evaluate("() => /photoreal Earth/.test(document.querySelector('#notes')?.textContent ?? '')"))

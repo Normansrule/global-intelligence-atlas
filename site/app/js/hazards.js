@@ -47,6 +47,9 @@ export async function loadFireRows() {
   return { rows: j.rows, src: j.src, at: Date.parse(j.generatedAt) };
 }
 
+/** v2.67 the NASA fire map's chosen day (firemap.js): its hot spots replace the live 24 hours until cleared. */
+export const fireDay = { day: null, rows: null, src: '' };
+
 export function firesLayer() {
   return {
     id: 'fires', group: 'live', label: 'Fire hotspots (NASA FIRMS)', swatch: '#ff7a3c', on: false, refresh: 15 * 60_000, viewDependent: true, pin: 'flame',
@@ -54,10 +57,10 @@ export function firesLayer() {
     options: [{ id: 'conf', label: 'Confidence', choices: [['1', 'Nominal and high'], ['2', 'High only'], ['0', 'All detections']], value: '1' },
       { id: 'colour', label: 'Colour by', choices: [['age', 'How long ago (the spread)'], ['frp', 'How hot it burns']], value: 'age' }], // v2.39
     async load(o) {
-      const { rows, src, at } = await loadFireRows();
+      const { rows, src, at } = fireDay.rows ? { rows: fireDay.rows, src: fireDay.src, at: Date.now() } : await loadFireRows();
       const min = Number(o.conf);
       const fires = rows.filter((r) => r[3] >= min);
-      return { rows: fires, total: rows.length, src, at, colour: o.colour ?? 'age', statusNote: `${fires.length.toLocaleString()} hotspots in the last 24 hours · ${src}${isDesktop ? '' : ` · saved ${ago(Date.now() - at)}`}` };
+      return { rows: fires, total: rows.length, src, at, colour: o.colour ?? 'age', statusNote: `${fires.length.toLocaleString()} hotspots ${fireDay.day ? `on ${fireDay.day} (NASA fire map)` : 'in the last 24 hours'} · ${src}${isDesktop ? '' : ` · saved ${ago(Date.now() - at)}`}` };
     },
     channels(d, ctx) {
       const v = ctx.view;

@@ -10,7 +10,7 @@ res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.64');localStorage.setItem('gia-theme','dark')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.68');localStorage.setItem('gia-theme','dark')}catch(e){}"
 spec = importlib.util.spec_from_file_location('fwe', os.path.join(ROOT, 'tools', 'fetch-where-examples.py')); fwe = importlib.util.module_from_spec(spec); spec.loader.exec_module(fwe)
 PIC = fwe.strip_app_segments(open(os.path.join(ROOT, 'site', 'docs-media', 'download.jpg'), 'rb').read())
 TMP = os.path.join(SHOTS, 'v261-files'); os.makedirs(TMP, exist_ok=True)
@@ -27,8 +27,13 @@ def claps(t):  # three claps in a room whose echo dies in about 0.8 s, and faint
 ROOM = wav('room-claps.wav', 4, claps)
 TONE = wav('test-tone.wav', 3, lambda t: 0.3 * math.sin(2 * math.pi * 1000 * t))
 SHORT = wav('blip.wav', 0.8, lambda t: random.uniform(-0.2, 0.2))
-from PIL import Image
-PLAIN = os.path.join(TMP, 'plain.png'); Image.new('RGB', (400, 300), (120, 150, 200)).save(PLAIN)
+def plain_png(path, w, h, rgb):
+    # A flat-colour PNG written by hand (zlib + crc32), so the test needs no Pillow: the GitHub runner has none.
+    import zlib, struct
+    def chunk(t, d): return struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)
+    raw = b''.join(b'\x00' + bytes(rgb) * w for _ in range(h))
+    open(path, 'wb').write(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(raw)) + chunk(b'IEND', b''))
+PLAIN = os.path.join(TMP, 'plain.png'); plain_png(PLAIN, 400, 300, (120, 150, 200))
 PHOTO = os.path.join(TMP, 'street.jpg'); open(PHOTO, 'wb').write(PIC)
 STAND_IN = """window.__giaWhereAI = {
   MODELS: {}, photoModel: async () => ({ name: 'Stand-in', mb: 1, licence: 'test' }),
@@ -45,7 +50,7 @@ with sync_playwright() as p:
     pg.on('console', lambda m: shader.append(m.text[:200]) if 'Shader Error' in m.text or 'not compiled' in m.text else None)
     pg.goto('http://localhost:8765/app/#@30,10,2.2&l=quakes,cities', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.globe && gia.scenes", timeout=60000); pg.wait_for_timeout(2500)
-    check('version 2.64', pg.evaluate("() => gia.VERSION")=='2.64')
+    check('version 2.68', pg.evaluate("() => gia.VERSION")=='2.68')
     shown = """() => Object.fromEntries(['#detect', '#hud', '#crumbs'].map((s) => { const e = document.querySelector(s); return [s, !!e && !e.hidden && getComputedStyle(e).display !== 'none']; }))"""
     # ---- overlays in space
     pg.keyboard.press('d'); pg.wait_for_timeout(400); pg.keyboard.press('5'); pg.wait_for_timeout(600)

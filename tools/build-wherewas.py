@@ -9,6 +9,8 @@
 #   tz  [min, max]   standard UTC offsets in hours (daylight saving adds an hour, handled in the app)
 #   s   scripts seen on signs (besides Latin, which is everywhere)
 #   l   main languages, as ISO 639-1 codes
+#   r   (v2.68) the radius in km of a circle as big as the country (all its outlines, holes taken out): how far the
+#       answer can be from the middle when all we know is the country
 # The lists below are written from general references (see docs/ASSUMPTIONS.md, v2.46): they are clues, not law.
 import json, math, os, sys
 REPO = sys.argv[1] if len(sys.argv) > 1 else '.'
@@ -78,6 +80,18 @@ def ring_centre(geom):
     if abs(a) < 1e-9: return sum(p[1] for p in best) / len(best), sum(p[0] for p in best) / len(best)
     return cy / (3 * a), cx / (3 * a)
 
+def area_km2(geom):
+    """Area of all the outlines (holes subtracted), on a local equal-area flattening per ring: good to a few per cent."""
+    polys = geom['coordinates'] if geom['type'] == 'MultiPolygon' else [geom['coordinates']]
+    tot = 0.0
+    for poly in polys:
+        for k, ring in enumerate(poly):
+            lat0 = sum(p[1] for p in ring) / len(ring); kx = 111.320 * math.cos(math.radians(lat0)); ky = 110.574
+            a = 0.0
+            for (x0, y0), (x1, y1) in zip(ring, ring[1:]): a += (x0 * kx) * (y1 * ky) - (x1 * kx) * (y0 * ky)
+            tot += abs(a) / 2 * (1 if k == 0 else -1)
+    return max(tot, 1.0)
+
 rows = {}
 for f in geo['features']:
     cc = f['properties']['ISO3166-1-Alpha-2']; cc = 'TW' if cc == 'CN-TW' else cc
@@ -91,7 +105,7 @@ for f in geo['features']:
     hz = [50, 60] if cc in HZ50AND60 else [60] if cc in HZ60 else [50]
     s = sorted(k for k, v in SCRIPTS.items() if cc in v.split())
     l = sorted(k for k, v in LANGS.items() if cc in v.split())
-    rows[cc] = {'n': f['properties']['name'], 'p': p, 'c': [round(lat, 2), round(lng, 2)], 'd': 'L' if cc in LEFT else 'R', 'hz': hz, 'tz': tz, 's': s, 'l': l}
+    rows[cc] = {'n': f['properties']['name'], 'p': p, 'c': [round(lat, 2), round(lng, 2)], 'd': 'L' if cc in LEFT else 'R', 'hz': hz, 'tz': tz, 's': s, 'l': l, 'r': round(math.sqrt(area_km2(f['geometry']) / math.pi)) if f.get('geometry') else 10}
 out = {'source': 'Built by tools/build-wherewas.py from Natural Earth (countries, capitals) and the tables in that script; see docs/ASSUMPTIONS.md (v2.46).', 'countries': rows}
 json.dump(out, open(P('site/app/data/wherewas.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(rows), 'countries;', sum(1 for r in rows.values() if r['d'] == 'L'), 'drive on the left;', sum(1 for r in rows.values() if 60 in r['hz']), 'with 60 Hz')

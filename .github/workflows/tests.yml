@@ -33,6 +33,28 @@ jobs:
           node tests/hilltop/test-hillmath.mjs
           AXE_JS=/tmp/axe/node_modules/axe-core/axe.min.js bash tests/e2e/run.sh test_v240.py | tee v240.log
           grep -q "SUMMARY 32 / 32" v240.log
+      - name: v2.68 a radius you can defend in Where was this? (circle holding 80 % of the clues' weight, evidence for and against)
+        shell: bash
+        run: |
+          node tests/where268/test-radius.mjs
+          bash tests/e2e/run.sh test_v268.py | tee v268.log
+          grep -q "SUMMARY 8 / 8" v268.log
+      - name: v2.67 NASA's asteroid tracker, exoplanet hunter and fire map (maths and the app)
+        shell: bash
+        run: |
+          node tests/nasa267/test-nasa267.mjs
+          bash tests/e2e/run.sh test_v267.py | tee v267.log
+          grep -q "SUMMARY 20 / 20" v267.log
+      - name: v2.66 motion after anime.js (cards, drawers, What's new, the front page's dots and orbits, Calm motion)
+        shell: bash
+        run: |
+          bash tests/e2e/run.sh test_v266.py | tee v266.log
+          grep -q "SUMMARY 27 / 27" v266.log
+      - name: v2.65 transit routes and whole networks, zoom to what you click, landing gear to scale
+        shell: bash
+        run: |
+          bash tests/e2e/run.sh test_v265.py | tee v265.log
+          grep -q "SUMMARY 30 / 30" v265.log
       - name: v2.64 helicopters in detail, the plain map by default, a loading screen that waits for the Earth, NASA's machines (renderings, 3D models, real photos)
         shell: bash
         run: |
@@ -62,7 +84,7 @@ jobs:
         shell: bash
         run: |
           bash tests/e2e/run.sh test_v259.py | tee v259.log
-          grep -q "SUMMARY 25 / 25" v259.log
+          grep -q "SUMMARY 26 / 26" v259.log
       - name: v2.58 navigation and detail (keyboard shortcuts sheet, Back through cards, ship hulls and names, roof shapes, no shader errors)
         shell: bash
         run: |

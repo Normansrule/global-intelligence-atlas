@@ -8,6 +8,91 @@ Every release adds a section at the top. `tests/docs/check_release.py` fails if 
 
 ---
 
+## v2.68: a radius you can defend in "Where was this?"
+
+Alek (16 December 2026): "keep building". This carries out the plan given with v2.67 for the second half of Alek's 14 December ask ("app.revern.io kind of thing"): Revern reports where an image was taken as a "defensible radius" with the evidence behind it (Revern, 2026). Built on v2.67 (not yet published).
+
+**Overlap check:** "Where was this?" (v2.46, real AI in v2.54, front page in v2.60) already ranked countries by the clues and named the likeliest city; it gave a percentage per country but no distance, and listed the clues only as words under each country. Nothing drew an area of confidence on the globe. This adds the radius, its circle and an evidence list; the ranking itself is unchanged.
+
+- **Judgement:** the radius is the smallest circle, round the middle of one of the four heaviest candidates, that holds 80 % of the clues' weight. 80 % follows the usual "likely" band for a stated area; a higher share would mostly measure the 1/25 floor that a missed clue leaves, not the clues.
+- **Not verified:** the 80 % is the clues' own weighting (the country ranking's numbers), not a measured success rate. No set of photos with known places was available to test how often the real spot falls inside the circle; the panel says "if the clues you can check yourself are right".
+- **Judgement:** when at least one country fits every clue that can be checked by eye or ear (side of the road, mains hum, camera clock, writing, language), the circle is drawn over those countries only. The ranking keeps every other country at 1/25 per missed clue so that one wrong clue cannot rule out the answer; drawing the circle over those leftovers would only ever say "somewhere in Asia". If no country fits every such clue, all are counted. The AI's guesses and the sounds and sights it reports are soft clues and do not filter.
+- **Approximation:** each country is a disk of the same area as the country (from its Natural Earth outline, on a local equal-area projection per ring, holes taken out) at its middle; the share of a disk inside the circle is the lens area of two circles on a flat plane. Long thin countries (Chile, Norway) are made rounder than they are, so their circle can be wider or narrower than the real spread; for countries the size of Japan or France the flat-plane error is under 1 %.
+- **Approximation:** the city the photo AI names stands for a disk of 25 km (a city and its suburbs), weighted by the AI's share of its country.
+- **Assumption:** a position written in the file (GPS in a photo, a place tag in a recording) is taken as genuine and given 50 m, the usual accuracy of a phone's GPS outdoors; such positions can be edited, and the panel says "if the position is genuine".
+- **Approximation:** the radius is shown rounded up (to 5 m, 1 km, 5 km, 25 km or 100 km steps, by size) so it never claims more than it holds; Japan's 300.5 km shows as 325 km.
+- **Judgement:** above 2,500 km the result is "not yet narrowed to one region" and no circle is drawn: a circle that size covers a continent and would look more precise than it is.
+
+---
+
+## v2.67: NASA's asteroid tracker, exoplanet hunter and fire map
+
+Alek (14 December 2026): "also add asteroid tracker into the space thing using nasa's data then also an exoplanet hunter using data's data as well and then also the wild fire map from nasa's data as well". Built on v2.66 (not yet published). In the same message Alek asked to "integrate the data from intelbase and then also app.revern.io kind of thing": see the last two points.
+
+**Overlap check:** the space view already had eight hand-picked asteroids on Kepler orbits (v2.34, `asteroids.js`) and the impact simulator (v2.51); this adds every rock JPL lists as passing the Earth soon, kept fresh by the bot. Nothing about planets round other stars existed. Fires already came from NASA FIRMS (live layer, v2.1; wildfire tracker with 7 days of spread, v2.39), named events from NASA EONET (v2.1) and NASA's daily satellite picture as a map style (GIBS); the fire map puts these three together one day at a time instead of adding a fourth source.
+
+- **Not verified:** NASA's hosts (ssd-api.jpl.nasa.gov, exoplanetarchive.ipac.caltech.edu, eonet.gsfc.nasa.gov, gibs.earthdata.nasa.gov, firms.modaps.eosdis.nasa.gov) cannot be reached from the build machine, so the bot's two new jobs (`neos`, `exoplanets` in `tools/fetch-live.mjs`) were written to the published API documentation and tested on answers shaped like it (`tests/nasa267/`, `tests/e2e/test_v267.py`). The first real run on GitHub Actions fills `neo.json` and `exoplanets.json`; until then the tools say the list is not there yet.
+- **Judgement:** the asteroid tracker lists passes within 0.05 AU (19.5 Moon distances) from 7 days ago to 60 days ahead, JPL's own threshold for close approaches worth listing; most are rocks of a few metres to a few tens of metres. The list is of misses: it says so, and does not use JPL's separate impact-watch list (Sentry).
+- **Approximation:** the orbits drawn in the space view are two-body (Kepler) orbits from SBDB elements, which leave out the Earth's and Moon's pull; near the Earth the drawn place can be off by a few hundred thousand km. The table's time, distance and speed are JPL's own figures, which include those pulls.
+- **Approximation:** an asteroid with no measured size is given a range from its brightness, D = 1329 km / √albedo × 10^(−H/5) (Pravec & Harris, 2007), for albedo 0.25 (bright) to 0.05 (dark): about a factor of 2.2 between the ends.
+- **Judgement:** the exoplanet list is the Exoplanet Archive's composite table (one row per confirmed planet, the best value of each column from different papers), not the per-paper table, so every planet appears once; some columns in a row come from different studies (Akeson et al., 2013).
+- **Approximation:** the habitable zone is the band between 1.107 and 0.356 times the sunlight the Earth gets, the runaway- and maximum-greenhouse limits for an Earth-mass planet round a Sun-like star (Kopparapu et al., 2014). For red dwarfs the real limits are a little lower; Kepler-186 f, at 0.29 times the Earth's sunlight, falls just outside this conservative band though it is inside wider ("optimistic") versions.
+- **Approximation:** "probably rocky" means smaller than 1.6 Earth radii (Rogers, 2015); a planet's star luminosity is worked out as R² (T / 5772 K)⁴ when the archive gives no sunlight figure, and a missing orbit size from the period and the star's mass (Kepler's third law).
+- **Judgement:** the hunt's light curve is SIMULATED from the catalogue numbers (depth (Rp/R★)², duration P/π × asin(R★/a) for a transit across the middle of the star; Seager & Mallén-Ornelas, 2003) with random noise of a quarter of the dip's depth, and says so under the chart. Using the telescopes' own light curves would need MAST (the Mikulski Archive for Space Telescopes) files of several megabytes per star; that could come later.
+- **Judgement:** the hunt picks planets found by transit with years of 0.6 to 12 days, dips deeper than 0.08 % and longer than an hour, so that 30 days of half-hourly points show at least two dips. A guess counts when it is within 5 % of the catalogue's period.
+- **Judgement:** the fire map's days are whole UTC days; "today" is left out because the satellite picture of today is not complete until the last pass. Older days use the bot's 7-day file (up to 150 of the biggest fires, each thinned to 500 detections), so small fires on older days can be missing from the map.
+- **Judgement:** IntelBase is not integrated: its data is lookups of people's email addresses, usernames and accounts in breach and infostealer records (leaked passwords and cookies). Putting that in a public globe would expose private individuals, which this project does not do.
+- **Judgement:** app.revern.io (image to a "defensible radius" for government teams) needs an account and has no public interface to connect to; its idea (a radius of confidence with the evidence behind it) is planned for the atlas's own "Where was this?" locator in a later release.
+
+---
+
+## v2.66: motion after anime.js
+
+Alek (14 December 2026): "for the animation presentation side of things use animejs.com as a reference to make the presentation look super awesome". Built on v2.65 (not yet published).
+
+**Overlap check:** the front page already had scroll reveals, numbers counting up, headlines rising word by word, magnetic buttons and a theme wipe (v2.36, `site.js`, `site.css`), and the app had CSS transitions on drawers and cards. This keeps all of them and adds anime.js where it does more: staggered grids, springs, SVG line drawing and letter-by-letter titles. The front page's own count-up steps aside for the inventory numbers so they are not counted twice.
+
+- **Judgement:** anime.js itself (MIT, 5.0.1, the unminified source's licence header kept) rather than imitating it, as the request names it; it is bundled unchanged, not fetched from a content delivery network, so the page works offline and under its security policy (no eval, no WebAssembly in the bundle; the test checks).
+- **Judgement:** it is loaded the first time something moves (opening a card, the front page's dots), never at start-up, because v2.64 made loading the Earth the priority. With reduce-motion in the system it is never downloaded.
+- **Judgement:** only what is on screen moves (at most 24 to 40 elements), every move is opacity and transform only, and each is finished and its inline styles cleared after at most 1.5 s (cards), 2 s (titles) or 2.6 s (the front page grid), however slow the machine. So a test, a screen reader or a click never meets a half-shown element.
+- **Judgement:** a card moves in only when it is new or the panel was closed; live cards that re-render themselves every few seconds stay still.
+- **Approximation:** the springs are set by their "perceived duration" (anime.js's spring with bounce and duration); their tails can run a little past it, which the time limits above cut off.
+- **Judgement:** the front page's dot field is decorative (hidden from screen readers), rests at 16 % opacity so the text stays readable, ripples once on arrival, when clicked, and every 7 s while on screen and the tab is visible.
+
+---
+
+## v2.65: landing gear to scale, a click that zooms to the thing, and transit routes and whole networks
+
+Alek (14 December 2026): "some of the aircraft renders have the wheels comicly long … please fix it so it is to scale like normal and then also for the transit include the pathway the specific transit is taking as well so I click on a bus it shows its route and then tram the tram route it would be cool to see how the entire transit line works for that city as well", "if I click on a specific thing the zoom scales to that thing specifically", and "make sure all … github ci workflow stuff passes". Built on v2.64 (published).
+
+**Overlap check:** the Street and Area buttons on a card (v2.11) zoom to two fixed heights and stay; this adds a fit on the click itself. Live transit (v2.41) drew each vehicle's last dozen positions as a trail; this adds the route it runs and the network, from the same two services. Landing gear (v2.57) was already per type; the fault was in measuring the model, not in the gear table.
+
+**Landing gear** (`planemodels.js`):
+
+- **Judgement:** line and point objects in an aircraft file are dropped before it is measured. They draw nothing on a solid aircraft; in the 737-600, -700, -900 and A330-300 files a line set about 5 m under the belly made the model's bottom 5 m too low, so the wheels were put there.
+- **Approximation:** the test measures the belly on the centre line halfway along; a model passes with the belly up to 3 m off the ground (a real A380 is about 2.5 m, a 737 about 1 m).
+
+**Zoom to what I click** (`site/app/js/fitmath.js`, `main.js`):
+
+- **Approximation:** the camera height comes from a flat view of the box round the thing, made 1.6 times its size so the card beside it does not cover it; past a few thousand kilometres the globe's curve makes the view a little wider than that.
+- **Judgement:** things with no shape in the data get a typical width by kind: a landmark 1.2 km, an airport 6 km, a port 8 km, a ship 2.5 km, a transit vehicle 1.6 km (a few blocks of its route either side). A city's width grows with the square root of its people (7 km at 100,000, 70 km at 10 million, capped at 90 km). An earthquake's view is 10^(0.5 M − 1) km across (about 30 km for a magnitude 5, 1,000 km for an 8), a rough guide to where it is felt strongly, not a measured intensity map.
+- **Judgement:** only clicks by hand move the camera (on the globe, a label, a line or the "things here" list); cards, links, tours and tests that open a card do not, so nothing jumps while reading. Planes, satellites, the ISS, launches and the sky keep their own views.
+
+**Transit routes and networks** (`gev.js`, `gevtools.js`):
+
+- **Assumption:** the MBTA's route patterns with the lowest typicality number (1, typical) are the route as it normally runs; branches, short turns and detours (higher numbers) are left out. The shape is the representative trip's.
+- **Assumption:** Toronto's route paths from Umo cover both directions, so a route's length is half the drawn length; Boston's is the longest typical shape in each direction, averaged.
+- **Approximation:** "Next stops" are the stops on the line within 4 km that lie within 75° of the vehicle's heading, nearest first; it does not follow the line round corners, so on a looping route it can list a stop across the loop.
+- **Judgement:** the whole network is the routes with a vehicle out now, plus Boston's subway and light rail always; a route with nothing running is not fetched. Toronto's routes are fetched one by one, four at a time, and kept for a day.
+- **Not verified:** the MBTA V3 API and Umo could not be reached from the build machine; their answers in the tests are made up in each service's documented format (route patterns with included trips and shapes as encoded polylines; routeConfig with path, stop and direction).
+
+**GitHub checks:**
+
+- **Judgement:** `serde_json` 1.0.154 → 1.0.157 (with `serde` 1.0.230, `sha2` 0.11.3, `pin-project-lite` 0.2.19, which were yanked) in `desktop/src-tauri/Cargo.lock`, for RUSTSEC-2026-0649, -0650 and -0659; the unmaintained `chrono` and `zvariant` crates are still only warnings, with no fixed version.
+- **Judgement:** `test_v261.py` writes its plain test picture by hand (a PNG is a short header, zlib-compressed rows and a checksum) instead of with Pillow, which the GitHub runner does not have; `test_v264.py` waits for NASA's rendering to load and lets its loading-screen picture fail, as the runner is slower.
+
+---
+
 ## v2.64: helicopters in detail, a plain map by default, a loading screen, and NASA's machines
 
 Alek (14 December 2026): "make sure helicopters have a detailed model just like the planes … the tilted angle thing make that not the default … the normal map zoom should be the normal thing … do not have it be blurry … add a temporary loading zone primarily focusing on rendering the earth … do not have the cross hair thing unless it is enabled … for places like mars … include pictures and renderings of the equipment used by the nasa teams to get there and of the rovers and the actual images … and so on for everything including the many satellites", then "optimize the loading". Built on v2.63 (not yet published).

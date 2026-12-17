@@ -113,7 +113,7 @@ export function hwSection(k, { open = true } = {}) {
   const h = HARDWARE[k]; if (!h) return '';
   const ride = h.ride.map(([p, w]) => `<li><b>${esc(p)}</b> ${esc(w)}</li>`).join('');
   return `<details class="qd-sec hw" data-hw-sec="${k}"${open ? ' open' : ''}><summary><span>The machine</span><small>${esc(h.kind)}</small></summary><div>
-    <figure class="hw-hero"><div class="hw-stage" data-hw-stage="${k}"><img src="${esc(renderUrl(k))}" alt="NASA’s rendering of ${esc(h.name)}" loading="lazy" data-fallback="figure" /></div>
+    <figure class="hw-hero"><div class="hw-stage" data-hw-stage="${k}"><img src="${esc(renderUrl(k))}" alt="NASA’s rendering of ${esc(h.name)}" loading="eager" decoding="async" data-fallback="figure" /></div>
       <figcaption>${esc(h.name)}, NASA’s own full rendering${h.size ? ` · about ${h.size} m across as built` : ''} · NASA 3D Resources (no copyright)${h.model ? ` <button type="button" class="btn ghost hw-turn" data-hw-3d="${k}">Turn it in 3D</button>` : ''}</figcaption></figure>
     <h4 class="hw-h">How it got there</h4><ol class="hw-ride">${ride}</ol>
     ${ROWS.map(([f, t, s]) => `<h4 class="hw-h">${t} <small>${s}</small></h4><div class="hw-photos" data-hw-q="${esc(h[f])}" data-hw-row="${f}"><p class="muted small">Looking in NASA’s picture library…</p></div>`).join('')}

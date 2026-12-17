@@ -4,6 +4,48 @@ Release notes for Global Intelligence Atlas (GIA), newest first. Versions before
 
 ---
 
+## 📍 v2.68: a radius you can defend in Where was this?
+
+- **A radius, not just a country:** Where was this? now says how far its answer can be trusted: "within 325 km of the middle of Japan, on 80 % of the clues' weight", and draws that circle on the globe as a dashed ring. A city the photo AI is sure of narrows it to the city; a position in the file, to about 50 m.
+- **The evidence for and against:** each clue is listed with what it says, how many countries it leaves and whether it fits the answer (✓) or not (✗). A clue against the answer is shown, not hidden.
+- **Honest when it cannot narrow it down:** a single weak clue (a 50 Hz hum fits most of the world) says it is not yet narrowed to one region, draws no circle and suggests what would help.
+- **Country sizes:** the locator's country file now carries each country's size from its outline, so the circle fits the country.
+- **The idea** follows Revern's "defensible radius" for image locations; it is built from the atlas's own clues and runs on your own computer like the rest of the tool.
+
+---
+
+## 🔭 v2.67: NASA's asteroid tracker, exoplanet hunter and fire map
+
+- **Asteroid tracker in the space view:** the solar system card lists every asteroid NASA JPL says will pass within 0.05 AU of the Earth in the next 60 days (and the last week's), soonest first, as Moon distances, with its speed and size. The next ones are drawn on their orbits and named in the view, and each has its own card: when, how close (with JPL's uncertainty), how fast, how big, its orbit.
+- **Exoplanet hunter (Tools, or the space view):** every confirmed planet round another star from the NASA Exoplanet Archive. A map of the whole sky with each star coloured by how its planet was found, each system drawn to scale with its habitable zone, the short list of Earth-sized planets in a habitable zone, and a hunt: mark the dips in a star's light curve, simulated from its real planet's size and orbit, and find the planet's year yourself.
+- **NASA fire map (Tools):** pick any of the last 7 days and the globe shows NASA's satellite picture of that day, that day's fire detections and the wildfires NASA is following by name, with a bar for each day's count and the day's biggest fires.
+- **Kept fresh by the data bot:** the close approaches and orbits every 6 hours, the planet list once a day.
+- **Steadier tests:** the v2.66 motion test waits for each move to finish instead of a fixed time, and no longer pins the What's new title.
+- **IntelBase is left out:** its data is breach and infostealer records about people, so it is not used. The "defensible radius" idea from Revern is planned for Where was this?.
+
+---
+
+## ✨ v2.66: motion after anime.js
+
+- **Cards that assemble themselves:** open anything and its picture settles, the title and the line under it rise, the figures arrive as a staggered grid on a spring, then the buttons, all in under a second. A card that refreshes itself (a live flight, a clock) stays still; only a new card moves in.
+- **Drawers, toasts and What's new:** the rows of a drawer section slide in one after another, a toast springs up, and the What's new title rises letter by letter and goes back to plain text.
+- **The front page moves:** a field of dots behind the headline ripples out in a staggered wave from wherever you click, the orbit lines round the globe draw themselves in, "Ways in" pops up as a grid from the middle, and the inventory numbers count up.
+- **Built with anime.js itself:** [anime.js](https://animejs.com) 5.0.1 by Julian Garnier (MIT) is bundled and only loaded the first time something moves, so start-up is no slower. It needs no eval or WebAssembly, so it runs under the page's security policy.
+- **A steadier test for the plane strobes:** the In flight check now tests the flash rule itself and that every drawn frame follows it, instead of hoping a slow test machine happens to draw a frame inside a 0.08 s flash.
+- **Calm when you want it:** Settings → Calm motion keeps everything still, and so does your system's reduce-motion setting (then anime.js is never even downloaded). Every move only fades and slides things already in place and clears its styles at the end, so nothing is ever left half-shown.
+
+---
+
+## 🚌 v2.65: landing gear to scale, a click that zooms to the thing, and transit routes and whole networks
+
+- **Landing gear to scale:** a few aircraft models (the Boeing 737-600, -700 and -900, and the A330-300) came out on comically long legs, about 6.5 m. Their files carry a stray line drawing about 5 m under the belly that is not part of the aircraft, and it was being measured as the bottom of the plane. It is now dropped, so they stand about a metre off the ground like the real ones, and a test measures every model.
+- **Click a thing, see that thing:** clicking something on the map now brings the camera to it, framed to its size: a landmark a couple of kilometres across, an airport a few, a city by how many people live there, an earthquake by how far its shaking reaches, and a cable, pipeline, conflict area or transit line whole. Clicking empty ground does what it did before. Planes, satellites and anything in the sky keep their own views. Turn it off in Settings with "Zoom to what I click".
+- **Transit routes:** click a bus, tram, subway train, commuter train or ferry in Boston or Toronto and its whole route is drawn in the agency's own colour, with every stop, where it is going, the next stops ahead and how many others on the line are out now. "Whole route" frames the line.
+- **The whole network:** "Whole network" draws every line in the city at once, each in its own colour (Boston's subway and light rail always, and every route with a vehicle out). Click a line for its page: its length, stops and directions.
+- **GitHub checks green again:** the Rust lock file moves `serde_json` to 1.0.157 for three advisories published on 6 December (RUSTSEC-2026-0649, -0650 and -0659), and two tests no longer depend on things the GitHub runner does not have (Pillow) or on its speed.
+
+---
+
 ## 🚁 v2.64: helicopters in detail, a plain map by default, a loading screen, and NASA's machines
 
 - **Helicopters like the planes:** a helicopter's card now shows a detailed 3D model of the real thing, from FlightGear's own helicopters: Robinson R44, Bell 206 JetRanger, Airbus H125 (AS350), Airbus H145 (EC145), Leonardo AW139, Sikorsky UH-60 Black Hawk and Bell UH-1 Huey, each with its rotors, skids or wheels, doors and paint. More than 40 helicopter type codes use them (an R66 or a Bell 407 shows its close relative and says so); a helicopter that sends no type is shown as the commonest one, the H125, and the card says that too.

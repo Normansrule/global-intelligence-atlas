@@ -2,6 +2,7 @@
 // Global Intelligence Atlas: the app shell. A rail of sections on the left (Layers, Live, Explore, Tools, Saved, About)
 // opens one section at a time in the left drawer; details of whatever you click open in the right drawer.
 // The globe gets whatever space is left, so panels never cover each other or the controls.
+import { listIn } from './motion.js';
 import { glyphSvg } from './icons.js';
 import { installOsint, osintSection } from './osint.js';
 import { clockHtml, DEFAULT_PICKS, CITY } from './worldclock.js';
@@ -24,14 +25,17 @@ export function installShell(x) {
     try { localStorage.setItem('global-intelligence-atlas-section', open ? current : ''); } catch { /* private mode */ }
   }
   /** Show a section; `html` replaces its content when given (routed from openNotes). */
+  let shown = null; // v2.66 what the drawer showed last, so it only moves in when something new opens
   function show(section, title, html, k) {
     current = section; key = k ?? `section:${section}`;
+    const fresh = shown !== key || !document.body.classList.contains('left-open'); shown = key;
     // narrower windows (and phones) show one drawer at a time
     if (innerWidth < 1280 && document.body.classList.contains('right-open')) x.closeDetails();
     document.querySelectorAll('.drawer .sect').forEach((el) => { el.hidden = el.id !== `sect-${section}`; });
     $('#drawer-title').textContent = title ?? TITLES[section];
     if (html != null) { const b = body(section); if (b) { b.innerHTML = html; b.scrollTop = 0; if (b.parentElement) b.parentElement.scrollTop = 0; } } // v2.38: the section, not its body, is what scrolls
     setOpen(true);
+    if (fresh) { const sec = document.getElementById(`sect-${section}`); const b = sec?.querySelector('.sect-body'); if (b) listIn(section === 'layers' ? sec.querySelectorAll('.group, .sect-body > *') : b.children); } // v2.66 motion.js
   }
   function close() { setOpen(false); key = null; }
   const isOpen = (k) => document.body.classList.contains('left-open') && key === k;
@@ -90,6 +94,7 @@ export function installShell(x) {
       </div>
       <h4>Monitor</h4>
       <div class="toolgrid">
+        <button class="tool" data-tool="firemap">${g('flame', '#ff6a3c')}<b>NASA fire map</b><small>Any of the last 7 days: NASA's satellite picture, its fire detections and the named fires.</small></button>
         <button class="tool" data-tool="wildfires">${g('flame', '#ff9a3c')}<b>Wildfire tracker</b><small>The biggest fires now, how they spread, and the view from the ground.</small></button>
         <button class="tool" data-watch="open">${g('alert', '#e3b55b')}<b>Watch areas</b><small>Get notified about quakes, alerts, emergencies and fires in places you choose.</small></button>
         <button class="tool" data-health="open">${g('server', '#7ed6c4')}<b>Data health</b><small>Is every source working? Last update, counts and errors.</small></button>
@@ -99,6 +104,7 @@ export function installShell(x) {
       <div class="toolgrid">
         <button class="tool" data-board="1">${g('plane', '#8ecbff')}<b>Flights board</b><small>Fastest, highest, emergencies.</small></button>
         <button class="tool" data-ride="on">${g('sat', '#ffd37a')}<b>Ride with the ISS</b><small>The camera follows the station.</small></button>
+        <button class="tool" data-tool="exoplanets">${g('sun', '#ffd27a')}<b>Exoplanet hunter</b><small>Every planet found round another star, and a hunt for one yourself.</small></button>
         <button class="tool" data-dock>${g('rocket', '#7ef0b0')}<b>Dock with the ISS</b><small>Fly a capsule to its docking port.</small></button>
         <button class="tool" data-tool="find">${g('plane', '#e3b55b')}<b>Find a flight</b><small>Callsign, airline, registration or type.</small></button>
         <button class="tool" data-wall="1">${g('camera', '#7ed6c4')}<b>Camera wall</b><small>Every live camera in view.</small></button>
@@ -144,7 +150,16 @@ export function installShell(x) {
     if (k === 'find') { x.palette(); }
     if (k === 'clock') worldClock();
     if (k === 'wildfires') wildfires();
+    if (k === 'exoplanets' || k === 'firemap') lazyTool(k);
   });
+  // v2.67 the exoplanet hunter (exohunt.js) and the NASA fire map (firemap.js): loaded the first time they are opened
+  const lazy = {};
+  async function lazyTool(k) {
+    const wrap = { show: (title, html, key) => show('tools', title, html, key), isOpen };
+    if (!lazy[k]) lazy[k] = k === 'exoplanets' ? import('./exohunt.js').then((m) => m.installExo(wrap)) : import('./firemap.js').then((m) => m.installFireMap(wrap));
+    const t = await lazy[k]; window.gia && (window.gia[k === 'exoplanets' ? 'exoHunt' : 'fireMap'] = t);
+    return k === 'exoplanets' ? t.open('home') : t.open();
+  }
   // v2.38 the world clock: shown in the Tools section, redrawn every 20 seconds while it is open
   const here = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch { return 'UTC'; } })();
   let picks = DEFAULT_PICKS;

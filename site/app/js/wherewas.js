@@ -16,9 +16,10 @@
 //   a document or drawing, a close-up face or plate; silence, a beep, a studio track, a clip too short), unless the
 //   file carries its own position; "Use it anyway" overrides. What the sound itself says: indoors or out, a big hall.
 import { readExif } from './photo-osint.js';
-import { scriptsOf, latinLangs, offsetHours, mp4Location, mainsHum, rankCountries, confidence, whisperLang, offsetBand, SCENES, sceneClues, cityCandidates, rankPlaces, LOOKS, lookClues, exifMonth, KINDS, pictureKind, pictureCheck, soundCheck, acoustics } from './wheremath.js';
+import { scriptsOf, latinLangs, offsetHours, mp4Location, mainsHum, rankCountries, confidence, whisperLang, offsetBand, SCENES, sceneClues, cityCandidates, rankPlaces, LOOKS, lookClues, exifMonth, KINDS, pictureKind, pictureCheck, soundCheck, acoustics , candidateDisks, defensibleRadius, radiusWords, evidence } from './wheremath.js';
 import { inspectUpload, cleanPosition, cleanOffset, cleanText } from './upload-guard.js';
 import { readHead, rebuildImage, rebuildSound } from './sanitise.js';
+import { smallCircle } from './astro.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = (p) => (p >= 0.995 ? '99 %' : p < 0.01 ? '<1 %' : `${Math.round(p * 100)} %`);
@@ -163,7 +164,9 @@ async function run() {
     const { lat, lng } = st.exact;
     out.innerHTML = `<div class="ww-result exact"><p class="ww-conf l3">Exact</p><p>From ${esc(st.exact.how)}: <b>${lat.toFixed(5)}, ${lng.toFixed(5)}</b>.</p>
       <div class="row"><button class="btn" data-fly="${lat},${lng},0.02">Go there</button><button class="btn ghost" data-fly="${lat},${lng},0.0015">Street level</button></div>
+      <p class="ww-radius-line"><b>${esc(radiusWords(0.05))}</b> of that point, if the position is genuine: phones record their place to within a few tens of metres in the open.</p>
       <p class="muted">A position in a file can be edited, and some apps add the place you shared from rather than where it was taken.</p></div>`;
+    st.radius = { at: [lat, lng], km: 0.05, target: 1, wide: false, kind: 'exact', ev: [] };
     x.clearTool(); x.setPins([{ lat, lng, cls: 'ww' }]); flyOnce(`${lat},${lng}`, lat, lng, 0.05); return;
   }
   if (st.rejected && !st.anyway) {
@@ -176,9 +179,15 @@ async function run() {
   // the city the photo AI picked, if it is in the leading country
   const place = st.places?.find((p) => p.cc === top[0].cc && p.p / (ranked[0].p || 1) > 0) ?? null;
   const placeShare = place ? (st.places.filter((p) => p.cc === place.cc).reduce((a, p) => a + p.p, 0) || 1) : 1;
+  // v2.68 a radius you can defend, with the evidence for and against it (wheremath.js)
+  const rad = defensibleRadius(candidateDisks(c, ranked, { place, placeShare: place ? place.p / placeShare : 0, used }));
+  const ev = evidence(ranked, used, clues); st.radius = rad ? { ...rad, ev } : null;
+  const radHtml = rad ? `<div class="ww-radius"><p class="ww-radius-line">${rad.wide ? `<b>Not yet narrowed to one region</b>: 80 % of the clues’ weight is spread over ${esc(radiusWords(rad.km).replace('within ', ''))} or more. Another clue (a sign, the language, the side of the road) would tighten it.` : `<b>${esc(radiusWords(rad.km)[0].toUpperCase() + radiusWords(rad.km).slice(1))}</b> of ${rad.kind === 'city' ? esc(rad.around) : `the middle of ${esc(rad.around)}`}, on 80 % of the clues’ weight, if the clues you can check yourself are right. The dashed circle on the globe.`}</p>
+    <ul class="ww-evidence">${ev.map((e) => `<li class="${e.agrees ? 'for' : 'against'}"><span class="ww-ev-mark" aria-hidden="true">${e.agrees ? '✓' : '✗'}</span><span><b>${esc(e.name)}</b>${e.value ? `: ${esc(e.value)}` : ''} <small>${e.agrees ? 'fits the answer' : 'does not fit the answer'} · ${e.fits === e.of ? 'fits every country' : `fits ${e.fits} of ${e.of} countries`}${e.soft ? ' · a soft clue' : ''}</small></span></li>`).join('')}</ul></div>` : '';
   out.innerHTML = `<div class="ww-result"><p class="ww-conf l${conf.level}">${esc(conf.word)}</p>
     <p><b>${esc(c[top[0].cc].n)}</b> ${pct(top[0].p)}. Clues used: ${[...new Set(used)].map((u) => why[u]).join(', ')}.${clues.scripts.length ? ` Writing seen: ${esc(clues.scripts.join(', '))}.` : ''}${clues._latin && !clues.scripts.length && clues._latin.hits >= 2 ? ` The words read as ${esc(langName(clues._latin.lang))}.` : ''}</p>
     ${place ? `<p class="ww-place">Likeliest city: <b>${esc(place.name)}</b> (${pct(place.p / placeShare)} of the ${esc(c[place.cc].n)} share). <button class="btn ghost" type="button" data-fly="${+place.lat},${+place.lng},0.08">Go to ${esc(place.name)}</button></p>` : ''}
+    ${radHtml}
     <ol class="ww-list">${top.map((r) => `<li><button class="ww-row" data-fly="${c[r.cc].p[0]},${c[r.cc].p[1]},1.1"><span class="ww-name">${esc(c[r.cc].n)}</span><span class="ww-bar" style="--p:${Math.max(2, Math.round(r.p * 100))}%"></span><span class="ww-pct">${pct(r.p)}</span></button><small class="muted">${r.why.length ? `fits: ${[...new Set(r.why)].map((w) => why[w]).join(', ')}` : 'fits none of the clues'}</small></li>`).join('')}</ol>
     ${clues.tz != null ? `<p class="muted">The two orange lines mark the longitudes a UTC${clues.tz >= 0 ? '+' : '−'}${Math.abs(clues.tz)} clock roughly covers.</p>` : ''}<p class="muted">An estimate, not a measurement. ${place ? 'The pin marks the likeliest city, not the spot in the photo.' : 'The pin marks the country\'s capital, not the spot in the photo.'}</p></div>`;
   x.clearTool();
@@ -186,7 +195,10 @@ async function run() {
   if (place) pins[0] = { lat: place.lat, lng: place.lng, cls: 'ww', tag: `${place.name} · ${c[top[0].cc].n} ${pct(top[0].p)}` };
   x.setPins(pins);
   // the camera clock's band of longitudes, drawn as two faint meridians so the clue can be seen on the globe
-  if (clues.tz != null) { x.state.tool.paths = offsetBand(clues.tz).map((lng) => ({ pts: Array.from({ length: 61 }, (_, i) => [-75 + i * 2.5, lng, 0.004]), color: '#ff8a65', stroke: 1.4, passive: true })); x.compose(); }
+  const paths = clues.tz != null ? offsetBand(clues.tz).map((lng) => ({ pts: Array.from({ length: 61 }, (_, i) => [-75 + i * 2.5, lng, 0.004]), color: '#ff8a65', stroke: 1.4, passive: true })) : [];
+  // v2.68 the circle: dashed, round the point the radius is measured from
+  if (rad && !rad.wide) paths.push({ pts: smallCircle(rad.at[0], rad.at[1], rad.km / 111.195, 144).map(([a, b]) => [a, b, 0.005]), color: '#5fe3ff', stroke: 1.6, dash: [0.02, 0.012], passive: true });
+  if (paths.length) { x.state.tool.paths = paths; x.compose(); }
   if (place) flyOnce(`${place.cc}|${place.name}`, place.lat, place.lng, conf.level >= 2 ? 0.6 : 1.4);
   else flyOnce(top[0].cc, c[top[0].cc].p[0], c[top[0].cc].p[1], conf.level >= 2 ? 1.3 : 2.2);
 }

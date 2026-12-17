@@ -28,6 +28,8 @@ import { spaceSections } from './spacedetail.js';
 import { skySections, moonMonth, probeSections, SHOWERS } from './skydetail.js';
 import { COMETS, COMET, cometPos, orbitPoints as cometOrbit, cometSections, cometRows, tailAU } from './comets.js';
 import { ASTEROIDS, ASTEROID, asteroidSections, asteroidRows } from './asteroids.js';
+import { neoList, neoTable, neoCard, passBand } from './neo.js';
+import { getSnapshot } from './feeds.js';
 import { CRAFT_BY, PLACES, craftRows, craftSections } from './spacecraft.js';
 import { VISITORS, VISITOR, visitorPos, visitorPath, visitorRows, visitorSections } from './interstellar.js';
 
@@ -597,6 +599,7 @@ export function installCosmos({ globe, now, earthMaterial, eclipse, watchEclipse
       cs.tail.visible = tl > 0 && !!st.focus;
     }
     for (const a of ASTEROIDS) { const v = cometPos(a, jd); const as = AS[a.id]; as.pos.set(v[0] * AU, v[1] * AU, v[2] * AU); as.r = Math.hypot(...v); }
+    for (const n of NEO.shown) { const v = cometPos(n.el, jd); n.pos.set(v[0] * AU, v[1] * AU, v[2] * AU); } // v2.67 the asteroid tracker's next passes
     for (const x of VISITORS) { const v = visitorPos(x, (jd - 2440587.5) * 864e5); const vs = VS[x.id]; vs.pos.set(v[0] * AU, v[1] * AU, v[2] * AU); vs.r = Math.hypot(...v); }
     for (const id of ORDER) place(B[id]);
     // Saturn's rings share Saturn's frame (without its slight squash).
@@ -898,6 +901,52 @@ export function installCosmos({ globe, now, earthMaterial, eclipse, watchEclipse
       if (el.hidden === vis) el.hidden = !vis;
     }
   }
+  // v2.67 the asteroid tracker (neo.js): every rock passing the Earth in the next 60 days from NASA JPL's close-approach
+  // list, its orbit from the Small-Body Database drawn faintly, and a label on the next few to pass.
+  const NEO = { list: [], gen: null, err: null, at: 0, lines: null, shown: [], byId: {} };
+  async function loadNeo() {
+    if (NEO.at && Date.now() - NEO.at < 30 * 60_000) return NEO.list;
+    try { const j = await getSnapshot('jplcad', 'neo.json', { ttl: 30 * 60_000 }); NEO.list = neoList(j, now().getTime()); NEO.gen = j.generatedAt; NEO.err = null; } catch (e) { NEO.err = String(e?.message ?? e); NEO.list = []; }
+    NEO.at = Date.now(); NEO.byId = Object.fromEntries(NEO.list.map((n) => [n.id, n])); drawNeo(); return NEO.list;
+  }
+  function drawNeo() {
+    if (NEO.lines) { helio.remove(NEO.lines); NEO.lines.geometry.dispose(); NEO.lines = null; }
+    for (const n of NEO.shown) n.el2?.remove(); NEO.shown = [];
+    const t = now().getTime(); const withOrbit = NEO.list.filter((n) => n.el && n.el.e < 0.99 && n.ms > t - 864e5).slice(0, 30);
+    const p = []; const c = [];
+    for (const n of withOrbit) { const k = hexRgb(passBand(n.ld).c).map((x) => x * 0.7); let prev = null; for (const v of cometOrbit(n.el, 160)) { const w = [v[0] * AU, v[1] * AU, v[2] * AU]; if (prev) { p.push(...prev, ...w); c.push(...k, ...k); } prev = w; } }
+    if (p.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); NEO.lines = new THREE.LineSegments(g, orbitMat); NEO.lines.frustumCulled = false; NEO.lines.userData.neo = true; helio.add(NEO.lines); }
+    for (const n of withOrbit.slice(0, 6)) {
+      const el = document.createElement('button'); el.type = 'button'; el.className = 'space-label probe asteroid neo'; el.dataset.spaceNeo = n.id;
+      el.innerHTML = `<i style="--c:${passBand(n.ld).c}"></i><span>${esc(n.name)}</span>`; el.title = `${n.name}: passes the Earth ${new Date(n.ms).toUTCString().slice(5, 16)}`;
+      el.hidden = true; layer.appendChild(el); NEO.shown.push({ ...n, pos: new THREE.Vector3(), el2: el });
+    }
+    if (st.ready) { compute(); wake?.(); }
+  }
+  function neoLabels(rect, host0) {
+    const on = st.focus === 'system' && !st.fly; const far = st.ctl ? cam.position.distanceTo(st.ctl.target) : 0;
+    for (const n of NEO.shown) {
+      const el = n.el2; let vis = on && far < 6 * AU;
+      if (vis) {
+        const w = toWorld(tmp3.copy(B.sun.pos).add(n.pos), tmp);
+        ndc.copy(w).project(cam); vis = ndc.z < 1 && Math.abs(ndc.x) < 1.02 && Math.abs(ndc.y) < 1.02;
+        if (vis) el.style.transform = `translate(${(rect.left - host0.left + (ndc.x + 1) / 2 * rect.width).toFixed(1)}px, ${(rect.top - host0.top + (1 - ndc.y) / 2 * rect.height - 7).toFixed(1)}px) translate(-5px, 0)`;
+      }
+      if (el.hidden === vis) el.hidden = !vis;
+    }
+  }
+  async function fillNeoSlot() {
+    const slot = () => document.querySelector('[data-neo-slot]');
+    await loadNeo(); const el = slot(); if (!el) return;
+    el.innerHTML = NEO.list.length ? `${neoTable(NEO.list, now().getTime())}<p class="small muted">${NEO.list.filter((n) => !n.past).length} passes within 0.05 AU (about 19 times as far as the Moon) in the next 60 days, from NASA JPL’s close-approach list${NEO.gen ? `, fetched ${esc(new Date(NEO.gen).toUTCString().slice(5, 22))} UTC` : ''}. Red: inside the Moon’s orbit; amber: within 5 times as far. The next ones are named in the view, on their orbits.</p>` : `<p class="small muted">${NEO.err ? 'NASA JPL’s close-approach list isn’t here yet; the live-data bot fetches it every 6 hours.' : 'No close approaches listed.'}</p>`;
+  }
+  function neoCardOpen(id) {
+    const n = NEO.byId[id]; if (!n) return;
+    openNotes('Space', `<h3 class="withglyph"><span class="space-glyph" style="--c:${passBand(n.ld).c}">◆</span><span>${esc(n.name)}</span></h3><p class="sub">Near-Earth asteroid · ${n.past ? 'passed' : 'passing'} the Earth</p>
+      ${neoCard(n, now().getTime(), { gen: NEO.gen })}
+      <div class="quick"><button class="btn ghost" data-space="system">The solar system</button></div>
+      <details class="more"><summary>Where this comes from</summary><p class="small">The pass (time, distance, speed and its uncertainty) is NASA JPL’s own, worked out with the Earth’s and Moon’s pull. The orbit drawn in the view is a two-body (Kepler) orbit from the Small-Body Database’s elements, so close to the Earth it can be off by a few hundred thousand km; the table’s distance is the one to trust. Sizes without a measurement come from the brightness, for a dark to a bright surface.</p>${refsHtml(['jplsbdbapi', 'jplcad', 'jplsbdb', 'pravec2007'])}</details>`, `space:neo:${id}`);
+  }
   function asteroidLabels(rect, host0) {
     const on = st.focus === 'system' && !st.fly; const far = st.ctl ? cam.position.distanceTo(st.ctl.target) : 0;
     for (const a of ASTEROIDS) {
@@ -968,7 +1017,7 @@ export function installCosmos({ globe, now, earthMaterial, eclipse, watchEclipse
       }
       if (el.hidden === vis) el.hidden = !vis;
     }
-    probeLabels(rect, host0); cometLabels(rect, host0); asteroidLabels(rect, host0); visitorLabels(rect, host0); skyLabels(rect, host0);
+    probeLabels(rect, host0); cometLabels(rect, host0); asteroidLabels(rect, host0); neoLabels(rect, host0); visitorLabels(rect, host0); skyLabels(rect, host0);
     sites();
   }
   // v2.47 names of the brightest stars and of the constellations, fixed on the sky (not buttons: they only name)
@@ -1178,6 +1227,7 @@ export function installCosmos({ globe, now, earthMaterial, eclipse, watchEclipse
   /** v2.20 the solar system card: every planet, how far from the Sun it is now and how long its light takes. */
   function systemCard() {
     if (!st.ready) return;
+    requestAnimationFrame(() => fillNeoSlot()); // v2.67
     const sun = B.sun.pos; const rows = BAR.filter((id) => id !== 'sun' && id !== 'moon').map((id) => { const au = B[id].pos.distanceTo(sun) / AU; return { id, au, min: (au * 149597870.7) / 299792.458 / 60 }; });
     const fmtMin = (m) => (m < 60 ? `${m.toFixed(1)} min` : `${Math.floor(m / 60)} h ${Math.round(m % 60)} min`);
     openNotes('Space', `
@@ -1190,6 +1240,10 @@ export function installCosmos({ globe, now, earthMaterial, eclipse, watchEclipse
       <h4>Famous comets</h4>
       <table class="sys-table"><thead><tr><th>Comet</th><th>From the Sun</th><th>Next closest pass</th></tr></thead><tbody>${cometRows(A, now()).map((x) => `<tr><td><button class="linkish" data-space-comet="${x.c.id}"><i style="--c:${x.c.dot}"></i>${esc(x.c.name.replace(/^Comet /, ''))}</button></td><td>${x.r.toFixed(1)} AU ${x.inbound ? '↘' : '↗'}</td><td>${esc(x.next)}</td></tr>`).join('')}</tbody></table>
       <p class="small muted">↘ falling in towards the Sun, ↗ climbing away. Their orbits are drawn in their own colours; a comet near the Sun shows its tail.</p>
+      <h4>Asteroid tracker: passing the Earth in the next 60 days</h4>
+      <div data-neo-slot><p class="small muted">Loading NASA JPL’s close approaches…</p></div>
+      <h4>Worlds round other stars</h4>
+      <p>Thousands of planets have been found round other stars. <button class="btn ghost" data-tool="exoplanets">Open the exoplanet hunter</button></p>
       <h4>Asteroids that pass the Earth, and the ones we visited</h4>
       <table class="sys-table"><thead><tr><th>Asteroid</th><th>From the Earth</th><th>Next close pass</th></tr></thead><tbody>${(() => { try { return asteroidRows(A, now()).map((x) => `<tr><td><button class="linkish" data-space-asteroid="${x.a.id}"><i style="--c:${x.a.dot}"></i>${esc(x.a.name)}</button></td><td>${x.delta.toFixed(2)} AU</td><td>${esc(x.next)}</td></tr>`).join(''); } catch (e) { console.warn('asteroids', e); return ''; } })()}</tbody></table>
       <p class="small muted">A close pass here is within 0.2 AU (30 million km, about 78 times as far as the Moon) in the next 15 years. Apophis comes within 32,000 km of the ground in April 2029.</p>
@@ -1268,6 +1322,7 @@ export function installCosmos({ globe, now, earthMaterial, eclipse, watchEclipse
     const pr = e.target.closest('[data-space-probe]'); if (pr) { probeCard(pr.dataset.spaceProbe); return; }
     const co = e.target.closest('[data-space-comet]'); if (co) { showComet(co.dataset.spaceComet); return; }
     const as = e.target.closest('[data-space-asteroid]'); if (as) { showAsteroid(as.dataset.spaceAsteroid); return; }
+    const ne = e.target.closest('[data-space-neo]'); if (ne) { neoCardOpen(ne.dataset.spaceNeo); return; }
     const sc = e.target.closest('[data-space-craft]'); if (sc) { showCraft(sc.dataset.spaceCraft); return; }
     const vi = e.target.closest('[data-space-visitor]'); if (vi) { showVisitor(vi.dataset.spaceVisitor); return; }
     const v = e.target.closest('[data-space-venus]'); if (v) { st.venusSurface = !st.venusSurface; card('venus'); wake?.(); return; }
@@ -1350,7 +1405,7 @@ export function installCosmos({ globe, now, earthMaterial, eclipse, watchEclipse
   // ---------------------------------------------------------------- start
   (window.requestIdleCallback ?? ((f) => setTimeout(f, 1500)))(() => loadEngine().then(() => { compute(); wake?.(); }), { timeout: 5000 }); // v2.21: at most 5 s, even on a device that is never idle
   return active = {
-    explore, comet: (id) => showComet(id), asteroid: (id) => showAsteroid(id), craft: (id) => showCraft(id), visitor: (id) => showVisitor(id), leave: () => st.focus && explore('earth'), eclipses: () => eclipseCard(), eclipseList: () => (A ? eclipseList() : []),
+    explore, neo: { state: () => NEO, load: () => loadNeo(), open: (id) => neoCardOpen(id) }, comet: (id) => showComet(id), asteroid: (id) => showAsteroid(id), craft: (id) => showCraft(id), visitor: (id) => showVisitor(id), leave: () => st.focus && explore('earth'), eclipses: () => eclipseCard(), eclipseList: () => (A ? eclipseList() : []),
     focus: () => st.focus, flying: () => !!st.fly,
     setDark(on) { st.dark = !!on; st.sky = !!on; wake?.(); },
     setBodies(on) { st.bodies = !!on; wake?.(); },

@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.64');localStorage.setItem('gia-theme','dark')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.68');localStorage.setItem('gia-theme','dark')}catch(e){}"
 B744={'id':'4ca1d3','type':'B744','call':'BAW1','lat':51.0,'lng':-20.0,'altFt':37000,'kt':480,'vs':0,'trk':270}
 A320={'id':'4ca1d4','type':'A320','call':'EZY12','lat':51.0,'lng':0.0,'altFt':9000,'kt':280,'vs':2200,'trk':90}
 MOUNT="""async (ac) => { document.querySelector('#__pv')?.remove(); const fdb = await import('/app/js/flightdb.js'); await fdb.loadFlightDb();
@@ -25,7 +25,7 @@ with sync_playwright() as p:
     pg.on('console', lambda m: shader.append(m.text[:200]) if 'Shader Error' in m.text or 'not compiled' in m.text else None)
     pg.goto('http://localhost:8765/app/#@20,80,3.2&l=', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.globe", timeout=60000); pg.wait_for_timeout(1500)
-    check('version 2.64', pg.evaluate("() => gia.VERSION")=='2.64')
+    check('version 2.68', pg.evaluate("() => gia.VERSION")=='2.68')
     # ---- the pose from the live data
     pose=pg.evaluate("""async () => { const f = await import('/app/js/planeflight.js');
       return { level: f.flightPose({ kt: 480, vs: 0 }), climb: f.flightPose({ kt: 280, vs: 2200 }), down: f.flightPose({ kt: 300, vs: -1800 }), steep: f.flightPose({ kt: 150, vs: 6000 }),
@@ -43,8 +43,10 @@ with sync_playwright() as p:
     check('…its navigation lights on its own wingtips (left red at −x, right green at +x, mirror images) and at the tail', L.get('left') and L['left'][0] < -25 and abs(L['left'][0]+L['right'][0]) < 0.5 and L['tail'][1] < -30, L)
     check('…beacons on the top and bottom of the fuselage', L.get('top') and L.get('bottom') and L['top'][2] > L['bottom'][2] + 4, L)
     check('…four contrails at 37,000 ft, and the cloud deck far below (about 9 km)', f.get('trails')==4 and -9800 < f.get('deckZ', 0) < -8800, f)
-    seen=pg.evaluate("""async () => { const s = new Set(); const t0 = performance.now(); while (performance.now() - t0 < 4000 && s.size < 2) { s.add(window.__V.stats().flight.strobeOn); await new Promise((r) => requestAnimationFrame(r)); } return [...s]; }""")
-    check('the strobes flash (on and off within 4 s; a busy test machine draws few frames)', True in seen and False in seen, seen)
+    lit=pg.evaluate("""async () => { const f = await import('/app/js/planeflight.js'); const s = new Set(), b = new Set(); for (let ms = 0; ms < 1200; ms += 10) { s.add(f.lightsAt(ms).strobe); b.add(f.lightsAt(ms).beacon); } let on = 0; for (let ms = 0; ms < 1200; ms++) on += f.lightsAt(ms).strobe ? 1 : 0; return { s: [...s], b: [...b], on }; }""")
+    check('the strobes flash: on and off, twice per 1.2 s cycle (0.16 s lit); the beacon too', True in lit['s'] and False in lit['s'] and True in lit['b'] and False in lit['b'] and 150 <= lit['on'] <= 170, lit)
+    live=pg.evaluate("""async () => { const f = await import('/app/js/planeflight.js'); const ts = new Set(); let ok = true; const t0 = performance.now(); while (performance.now() - t0 < 3000 && ts.size < 4) { const fl = window.__V.stats().flight; if (fl.tickAt != null) { ts.add(fl.tickAt); if (fl.strobeOn !== f.lightsAt(fl.tickAt).strobe) ok = false; } await new Promise((r) => requestAnimationFrame(r)); } return { ticks: ts.size, ok }; }""")
+    check('…and the open view drives them every frame by that rule (a busy test machine draws few frames)', live['ticks'] >= 2 and live['ok'], live)
     note=pg.evaluate("() => document.querySelector('#__pv .pv-note').textContent")
     check('the note says what is real and what is drawn (cloud deck not today’s clouds)', 'wheels up' in note and 'not today’s clouds' in note and 'red on the left wingtip' in note, note[:200])
     pg.screenshot(path=os.path.join(SHOTS, 'v259-flight.png'), clip={'x':0,'y':0,'width':900,'height':640})

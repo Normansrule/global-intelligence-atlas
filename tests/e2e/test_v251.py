@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.64');localStorage.setItem('gia-theme','dark');localStorage.setItem('global-intelligence-atlas-quality','high')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.68');localStorage.setItem('gia-theme','dark');localStorage.setItem('global-intelligence-atlas-quality','high')}catch(e){}"
 SIM="/app/js/impactsim.js"
 import time
 def until(pg, js, timeout=40):
@@ -25,7 +25,7 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: errors.append(str(e)))
     pg.goto('http://localhost:8765/app/#@20,80,3.2&l=', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.globe", timeout=60000); pg.wait_for_timeout(2500)
-    check('version 2.64', pg.evaluate("() => gia.VERSION")=='2.64')
+    check('version 2.68', pg.evaluate("() => gia.VERSION")=='2.68')
     pg.click('.rail [data-section="tools"]'); pg.wait_for_selector('[data-impact-open="nuke"]', timeout=15000)
     check('Tools has a Simulate group with the nuclear and asteroid simulators', pg.evaluate("() => !!document.querySelector('[data-impact-open=\"nuke\"]') && !!document.querySelector('[data-impact-open=\"rock\"]')"))
     pg.click('[data-impact-open="nuke"]'); pg.wait_for_selector('.im-edu', timeout=20000)
@@ -73,7 +73,7 @@ with sync_playwright() as p:
     check('Clear takes everything off the globe', pg.evaluate("() => !gia.globe.scene().getObjectByName('impact-sim')"))
     ctx.close()
     # What's new, and the hook for other panels
-    ctx=b.new_context(viewport={'width':1440,'height':900}, bypass_csp=True); pg=ctx.new_page(); pg.route('**/*', handler); pg.add_init_script(INIT.replace("'2.64'", "'2.49'"))
+    ctx=b.new_context(viewport={'width':1440,'height':900}, bypass_csp=True); pg=ctx.new_page(); pg.route('**/*', handler); pg.add_init_script(INIT.replace("'2.68'", "'2.49'"))
     pg.on('pageerror', lambda e: errors.append(str(e)))
     pg.goto('http://localhost:8765/app/#@20,80,3.2&l=', wait_until='commit'); pg.wait_for_function("() => /What’s new in v2\.[5-9][0-9]/.test(document.querySelector('#notes')?.textContent ?? '')", timeout=60000)
     check('What’s new leads with the impact simulator', pg.evaluate("() => /impact simulator/.test(document.querySelector('#notes')?.textContent ?? '')"))

@@ -16,6 +16,7 @@ import {
   PROFILES, routeUrl, parseRoute, alongLine, fmtKm, fmtMin,
   DRAW_COLOURS, shapeFacts, toGeoJSON, fromGeoJSON, distKm,
   TRANSIT, MODE_COLOUR, MODE_WORD, parseMbta, parseUmo, remember,
+  mbtaLineUrl, mbtaStopsUrl, umoLineUrl, parseMbtaLines, parseMbtaStops, parseUmoLine, stopsAhead, networkRoutes, lineKey,
   BIKES, bikeUrls, nearestBikes, joinGbfs, bikeColour,
   facing, tagOf, contacts, TRACKABLE, compass8,
 } from './gev.js';
@@ -122,10 +123,75 @@ export function worldRadioLayer(api) {
 
 // ================================================================== live transit
 const transitHist = new Map(); let transitPicked = null;
+// v2.65 each vehicle's route, and each city's whole network, line by line (gev.js parses the agencies' own route data)
+const transitLines = new Map(); // 'mbta:Red' → line { key, op, route, name, short, mode, colour, paths, stops, heads, km }
+const transitWait = new Map(); // key → Promise while a line loads
+const transitNet = { on: new Set(), loading: new Set(), v: 0, fat: null, fatV: -1, set: null, route: null, routeKey: null, routeFat: null };
+const LINE_TTL = 24 * 3600_000;
+const lineRef = (L) => ({ layer: 'transit', d: { isLine: true, key: L.key, op: L.op, route: L.route, name: L.name, short: L.short, mode: L.mode, colour: L.colour, paths: L.paths, km: L.km, heads: L.heads } });
+/** One route, with its stops: from the cache, or fetched once (both cities' route data change only with the timetable). */
+function loadLine(op, route) {
+  const key = lineKey(op, route); const have = transitLines.get(key);
+  if (have?.stops?.length || (have && op !== 'mbta' && have.paths.length)) return Promise.resolve(have);
+  if (transitWait.has(key)) return transitWait.get(key);
+  const p = (async () => {
+    let L = null;
+    if (op === 'mbta') {
+      const [j, st] = await Promise.all([getFeed('mbta', mbtaLineUrl(route), { ttl: LINE_TTL, timeout: 20_000 }), getFeed('mbta', mbtaStopsUrl(route), { ttl: LINE_TTL, timeout: 20_000 }).catch(() => null)]);
+      L = parseMbtaLines(j).find((x) => x.route === String(route)) ?? null; if (L) L.stops = parseMbtaStops(st);
+    } else L = parseUmoLine(await getFeed('umoiq', umoLineUrl(op, route), { ttl: LINE_TTL, timeout: 20_000 }), op);
+    if (L) { transitLines.set(key, L); transitNet.v++; }
+    return L;
+  })().catch(() => null).finally(() => transitWait.delete(key));
+  transitWait.set(key, p); return p;
+}
+/** A city's whole network: Boston in one request (every route's typical shapes), Toronto route by route, four at a time. */
+async function loadNetwork(op, vehicles, redraw) {
+  if (transitNet.loading.has(op)) return; transitNet.loading.add(op);
+  try {
+    const routes = networkRoutes(op, vehicles).filter((r) => !transitLines.has(lineKey(op, r)));
+    if (op === 'mbta' && routes.length) {
+      for (let i = 0; i < routes.length; i += 60) { // keeps each address a sensible length
+        try { for (const L of parseMbtaLines(await getFeed('mbta', mbtaLineUrl(routes.slice(i, i + 60)), { ttl: LINE_TTL, timeout: 30_000 }))) if (!transitLines.has(L.key)) transitLines.set(L.key, L); } catch { /* the next batch may still answer */ }
+        transitNet.v++; redraw();
+      }
+    } else {
+      let n = 0; const queue = [...routes];
+      await Promise.all([0, 1, 2, 3].map(async () => { while (queue.length) { await loadLine(op, queue.shift()); if (++n % 8 === 0) redraw(); } }));
+    }
+  } finally { transitNet.loading.delete(op); transitNet.v++; redraw(); }
+}
+const transitOps = (d) => [...new Set((d?.vehicles ?? []).map((v) => v.op))];
+const routeLen = (L) => (L.km ? `about ${fmtKm(L.km)} end to end` : '—');
 export function transitLayer(api) {
+  const redraw = () => api.refreshLayer?.('transit', { soft: true });
+  if (typeof document !== 'undefined' && !transitLayer.wired) {
+    transitLayer.wired = true;
+    document.addEventListener('click', (e) => {
+      const t = e.target.closest('[data-tr-net],[data-tr-fit],[data-tr-stop]'); if (!t) return;
+      if (t.dataset.trNet) {
+        const op = t.dataset.trNet; const on = !transitNet.on.has(op);
+        if (on) { transitNet.on.add(op); loadNetwork(op, api.state?.data?.transit?.vehicles, redraw); api.toast?.(`Drawing every ${TRANSIT[op]?.label ?? op} line, each in its own colour. Click a line for its page.`); } else transitNet.on.delete(op);
+        transitNet.v++; t.setAttribute('aria-pressed', String(on)); t.textContent = on ? 'Hide the whole network' : 'Whole network'; redraw();
+        if (on) { const c = TRANSIT[op]; if (c) api.globe?.pointOfView({ lat: c.lat, lng: c.lng, altitude: op === 'mbta' ? 0.012 : 0.006 }, api.reduceMotion ? 0 : 1300); }
+      } else if (t.dataset.trFit) { const L = transitLines.get(t.dataset.trFit); if (L) window.gia?.fit?.to(lineRef(L)); }
+      else if (t.dataset.trStop) { const [la, ln] = t.dataset.trStop.split(',').map(Number); api.globe?.pointOfView({ lat: la, lng: ln, altitude: 0.00035 }, api.reduceMotion ? 0 : 1100); }
+    });
+  }
+  /** The open vehicle's or line's route (its page fills this in once the route has loaded). */
+  const lineHtml = (L, v) => {
+    const ahead = v ? stopsAhead(L, v) : [];
+    const stops = L.stops ?? [];
+    return `<div class="tr-route"><p class="tr-name"><i style="background:${esc(L.colour)}"></i><b>${esc(L.short && L.short !== L.name ? `${L.short} ${L.name}` : L.name)}</b></p>
+      ${L.heads?.length ? `<p class="sub">To ${esc(L.heads.slice(0, 2).join(' · '))}</p>` : ''}
+      ${api.factsHtml ? api.factsHtml([['Route length', routeLen(L)], ['Stops', stops.length ? String(stops.length) : '—'], ['Out now', `${(api.state?.data?.transit?.vehicles ?? []).filter((x) => x.op === L.op && String(x.route) === L.route).length} vehicles`]]) : ''}
+      ${ahead.length ? `<p class="tr-ahead"><b>Next stops</b> ${ahead.map((s) => `<button class="chip" data-tr-stop="${s.lat},${s.lng}">${esc(s.name)} <small>${fmtKm(s.km)}</small></button>`).join('')}</p>` : ''}
+      <div class="row"><button class="btn" data-tr-fit="${esc(L.key)}">Whole route</button><button class="btn ghost" data-tr-net="${esc(L.op)}" aria-pressed="${transitNet.on.has(L.op)}">${transitNet.on.has(L.op) ? 'Hide the whole network' : 'Whole network'}</button></div>
+      ${stops.length ? `<details class="tr-stops"><summary>All ${stops.length} stops</summary><ol>${stops.map((s) => `<li><button class="linkish" data-tr-stop="${s.lat},${s.lng}">${esc(s.name)}</button></li>`).join('')}</ol></details>` : ''}</div>`;
+  };
   return {
     id: 'transit', group: 'live', label: 'Live transit', swatch: '#ffcf6b', on: false, refresh: 30_000, pin: 'bus',
-    sources: ['mbta', 'umoiq'],
+    sources: ['mbta', 'umoiq', 'polyline'],
     legend: Object.entries(MODE_COLOUR).map(([k, c]) => ['bus', MODE_WORD[k], c]),
     options: [{ id: 'city', label: 'City', choices: Object.entries(TRANSIT).map(([k, t]) => [k, t.label]).concat([['all', 'Both']]), value: 'all' }],
     async load(o) {
@@ -135,6 +201,7 @@ export function transitLayer(api) {
       }));
       if (got.every((g) => g == null)) throw new Error('Neither transit feed answered');
       const vehicles = got.flat().filter(Boolean); remember(transitHist, vehicles);
+      for (const op of transitNet.on) loadNetwork(op, vehicles, redraw); // routes that started running since
       const by = {}; for (const v of vehicles) by[v.mode] = (by[v.mode] ?? 0) + 1;
       return { vehicles, statusNote: `${vehicles.length} vehicles · ${Object.entries(by).map(([m, n]) => `${n} ${MODE_WORD[m].toLowerCase()}`).join(', ')}${got.some((g) => g == null) ? ' · one city did not answer' : ''}` };
     },
@@ -143,27 +210,63 @@ export function transitLayer(api) {
       const near = v.altitude < 0.6 ? vs.filter((x) => inView(v, x.lat, x.lng)) : [];
       const paths = [];
       for (const x of near) { const h = transitHist.get(x.id); if (h?.length > 1) paths.push({ pts: h.map(([a, b]) => [a, b, 0.00025]), color: MODE_COLOUR[x.mode], stroke: transitPicked === x.id ? 0.5 : 0.18 }); }
+      const custom = []; const lines = []; const points = [];
+      // the whole network of each city switched on: every line in its agency colour, in one draw call
+      const netLines = [...transitLines.values()].filter((L) => transitNet.on.has(L.op));
+      if (netLines.length && ctx.fatLines) {
+        if (transitNet.fatV !== transitNet.v) {
+          const parts = netLines.flatMap((L) => L.paths.map((p) => [L, p]));
+          transitNet.fat = ctx.fatLines(parts.map(([L, p]) => ({ pts: p, color: L.colour, width: L.mode === 'bus' ? 1.1 : 2.2, alt: 0.0002 })), { farOpacity: 0.55 });
+          transitNet.set = { segs: transitNet.fat.segs, items: parts.map(([L]) => ({ ref: lineRef(L), tip: tip(`${MODE_WORD[L.mode]} ${L.short || L.name}`, L.short && L.short !== L.name ? L.name : 'the whole line') })) };
+          transitNet.fatV = transitNet.v;
+        }
+        custom.push(transitNet.fat); lines.push(transitNet.set);
+      }
+      // the open vehicle's (or line's) own route, drawn bold, with its stops
+      const sel = window.gia?.state?.selected; const sd = sel?.layer === 'transit' ? sel.d : null;
+      const L = sd ? transitLines.get(sd.isLine ? sd.key : lineKey(sd.op, sd.route)) : null;
+      if (L && ctx.fatLines) {
+        if (transitNet.routeKey !== `${L.key}:${transitNet.v}`) { transitNet.routeFat = ctx.fatLines(L.paths.map((p) => ({ pts: p, color: L.colour, width: 4.2, alt: 0.00028 })), { farOpacity: 0.9 }); transitNet.routeKey = `${L.key}:${transitNet.v}`; }
+        custom.push(transitNet.routeFat);
+        for (const s of L.stops ?? []) points.push({ lat: s.lat, lng: s.lng, alt: 0.00029, r: 0.02, color: '#ffffff', label: v.altitude < 0.012 ? s.name : undefined, tip: tip(s.name, `stop on ${L.short || L.name}`) });
+      }
       return {
         particles: [{ color: '#ffcf6b', size: 2, pts: vs.map((x) => ({ lat: x.lat, lng: x.lng, alt: 0.001 })) }],
-        points: near.slice(0, 900).map((x) => ({ lat: x.lat, lng: x.lng, alt: 0.0003, r: transitPicked === x.id ? 0.08 : 0.035, color: MODE_COLOUR[x.mode], label: v.altitude < 0.03 ? x.route : undefined, tip: tip(`${MODE_WORD[x.mode]} ${x.route}`, `${x.status}${x.kmh != null ? ` · ${x.kmh} km/h` : ''}`), ref: { layer: 'transit', d: x } })),
-        paths,
+        points: points.concat(near.slice(0, 900).map((x) => ({ lat: x.lat, lng: x.lng, alt: 0.0003, r: transitPicked === x.id ? 0.08 : 0.035, color: MODE_COLOUR[x.mode], label: v.altitude < 0.03 ? x.route : undefined, tip: tip(`${MODE_WORD[x.mode]} ${x.route}`, `${x.status}${x.kmh != null ? ` · ${x.kmh} km/h` : ''}`), ref: { layer: 'transit', d: x } }))),
+        paths, ...(custom.length ? { custom } : {}), ...(lines.length ? { lines } : {}),
         pick: vs.map((x) => ({ lat: x.lat, lng: x.lng, alt: 0.001, ref: { layer: 'transit', d: x } })),
       };
     },
     count: (d) => `${d.vehicles?.length ?? 0} vehicles`,
     describe(x) {
-      transitPicked = x.id; const h = transitHist.get(x.id) ?? [];
+      if (x.isLine) { // a line of the network map
+        transitPicked = null; const key = x.key;
+        return {
+          title: `${MODE_WORD[x.mode]} ${x.short || x.name}`, sub: `${TRANSIT[x.op]?.label ?? x.op} · the whole line`,
+          html: `<div id="tr-line" class="tr-line" data-key="${esc(key)}">${lineHtml(transitLines.get(key) ?? x)}</div>`,
+          async fill(stillOpen) { const L = await loadLine(x.op, x.route); if (!L || (stillOpen && !stillOpen())) return; const el = document.getElementById('tr-line'); if (el?.dataset.key === key) el.innerHTML = lineHtml(L); redraw(); },
+        };
+      }
+      transitPicked = x.id; const h = transitHist.get(x.id) ?? []; const key = lineKey(x.op, x.route);
+      const L0 = transitLines.get(key);
       return {
         title: `${MODE_WORD[x.mode]} ${x.route}`, sub: `${TRANSIT[x.op]?.label ?? x.op} · vehicle ${x.label}`,
         rows: [['Now', x.status || '—'], ['Speed', x.kmh != null ? `${x.kmh} km/h` : 'not reported'], ['Heading', `${compass8(x.hdg)} (${Math.round(x.hdg)}°)`], ['Last report', x.at ? ago(Date.now() - x.at) : '—'], ['Trail', h.length > 1 ? `${h.length} positions since you turned this on (it grows every 30 s)` : 'it grows every 30 s while this stays on']],
+        html: `<div id="tr-line" class="tr-line" data-key="${esc(key)}">${L0 ? lineHtml(L0, x) : '<p class="muted">Loading the route it runs…</p>'}</div>`,
+        async fill(stillOpen) {
+          const L = await loadLine(x.op, x.route); if (stillOpen && !stillOpen()) return;
+          const el = document.getElementById('tr-line'); if (el?.dataset.key !== key) return;
+          el.innerHTML = L ? lineHtml(L, x) : `<p class="muted">${esc(TRANSIT[x.op]?.label ?? 'The agency')} did not send this route just now. Its trail still shows where it has been.</p>`;
+          if (L) redraw();
+        },
         probe: [x.lat, x.lng],
       };
     },
     learn: {
-      what: 'Every bus, tram, subway train and commuter train in Boston, and every bus and streetcar in Toronto, where it is right now, coloured by kind, with a short trail of where it has been. Click one for its route, speed and last report.',
-      how: 'Transit agencies put a GPS receiver on each vehicle and publish the positions every few seconds. Boston’s MBTA publishes them on its open V3 API, Toronto’s TTC through Umo (formerly NextBus). The atlas reads both every 30 seconds without a key and keeps the last dozen positions of each vehicle for its trail. Toronto’s subway publishes no positions.',
-      try: 'Zoom into downtown Boston at rush hour and watch the Green Line trams bunch up under the city; click one and keep it open to see its trail grow.',
-      refs: ['mbta', 'umoiq'],
+      what: 'Every bus, tram, subway train and commuter train in Boston, and every bus and streetcar in Toronto, where it is right now, coloured by kind, with a short trail of where it has been. Click one for its route: the whole line drawn in the agency’s own colour with its stops, where it is heading and the next stops ahead. Whole network draws every line in the city at once; click a line for its page.',
+      how: 'Transit agencies put a GPS receiver on each vehicle and publish the positions every few seconds. Boston’s MBTA publishes them on its open V3 API, Toronto’s TTC through Umo (formerly NextBus). The atlas reads both every 30 seconds without a key and keeps the last dozen positions of each vehicle for its trail. Routes come from the same services: the MBTA’s route patterns (the shape of each route’s typical trip) and stops, and Umo’s route configuration (each route’s path, stops and colour). Toronto’s subway publishes no positions.',
+      try: 'Zoom into downtown Boston at rush hour and click a Green Line tram: its whole line lights up in green with every stop. Then press Whole network and see how the city’s lines fit together.',
+      refs: ['mbta', 'umoiq', 'polyline'],
     },
   };
 }

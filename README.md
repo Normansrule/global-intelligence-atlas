@@ -17,7 +17,7 @@
 
 <sub><a href="https://normansrule.github.io/global-intelligence-atlas/">Website</a> · <a href="#-get-the-app">Install it from the browser, or which download to pick</a></sub>
 
-[![Version](https://img.shields.io/badge/version-2.64.0-1f4e9c)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.68.0-1f4e9c)](CHANGELOG.md)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 [![Deploy to Pages](https://github.com/Normansrule/global-intelligence-atlas/actions/workflows/pages.yml/badge.svg)](https://github.com/Normansrule/global-intelligence-atlas/actions/workflows/pages.yml)
 [![Tests](https://github.com/Normansrule/global-intelligence-atlas/actions/workflows/tests.yml/badge.svg)](https://github.com/Normansrule/global-intelligence-atlas/actions/workflows/tests.yml)
@@ -46,6 +46,47 @@
 <sub>Global Intelligence Atlas (GIA) is built on the basis of <a href="https://github.com/koala73/worldmonitor">World Monitor</a> by Elie Habib.</sub>
 
 </div>
+
+---
+
+## 📍 New in v2.68: a radius you can defend in Where was this?
+
+<p align="center"><img src="site/docs-media/v268-radius.jpg" alt="Where was this? with three clues (Japanese writing, traffic on the left, a UTC+9 camera clock): the panel says Within 325 km of the middle of Japan, on 80 % of the clues' weight, with a tick beside each clue and how many countries it fits, and the globe shows a dashed circle over Japan between the two orange clock lines." width="900"></p>
+
+- **A radius, not just a country:** the smallest circle that holds 80 % of the clues' weight, in words and as a dashed ring on the globe; a sure city narrows it to the city, a position in the file to about 50 m.
+- **The evidence:** every clue with what it says, how many countries it leaves and a ✓ or ✗ for whether it fits the answer.
+- **Honest when it can't:** one weak clue says it is not narrowed down yet and draws no circle.
+
+---
+
+## 🔭 New in v2.67: NASA's asteroid tracker, exoplanet hunter and fire map
+
+<p align="center"><img src="site/docs-media/v267-nasa.jpg" alt="Three panels and the space view, drawn with test data: the NASA fire map with a bar for each of the last seven days and the day's biggest fires and named wildfires; the exoplanet hunter's light curve with the dips marked and the planet found; and the solar system with an asteroid's card saying it passes inside the Moon's orbit in two days." width="900"></p>
+
+- **Asteroid tracker:** every asteroid NASA JPL says will pass within 0.05 AU of the Earth in the next 60 days, in the space view as a list, on their orbits and as cards (when, how close, how fast, how big).
+- **Exoplanet hunter:** every confirmed planet from the NASA Exoplanet Archive on a map of the sky, each system to scale with its habitable zone, the Earth-sized ones in a habitable zone, and a hunt where you find a planet from the dips in its star's light.
+- **NASA fire map:** any of the last 7 days with NASA's satellite picture, that day's fire detections and the named wildfires.
+
+---
+
+## ✨ New in v2.66: motion after anime.js
+
+<p align="center"><img src="site/docs-media/v266-home.jpg" alt="The front page at night: the headline The world right now, counted, with a faint field of dots behind it, and on the right the live globe inside the thin orbit lines that draw themselves in when the page opens." width="760" /></p>
+
+- **Cards assemble themselves:** the picture settles, the title rises, the figures arrive in a staggered grid on a spring, then the buttons. Drawer rows slide in, toasts spring up, and the What's new title rises letter by letter.
+- **The front page moves:** a field of dots behind the headline ripples from wherever you click, the orbit lines draw themselves round the globe, Ways in pops up from the middle and the numbers count up.
+- **Made with [anime.js](https://animejs.com)** (MIT), loaded only when something first moves. Settings → Calm motion, or your system's reduce-motion setting, keeps everything still.
+
+---
+
+## 🚌 New in v2.65: transit routes, the whole network, and a click that zooms to the thing
+
+<p align="center"><img src="site/docs-media/v265-transit.jpg" alt="A Boston subway train's card beside the map: the Red Line drawn in red through the city with its stops as white dots, the live buses, trams and trains around it, and the card listing the line's length, its 7 stops, 6 trains out now, the next stops ahead and buttons for the whole route and the whole network." width="760" /></p>
+<p align="center"><sub>Click a train, tram or bus: its line is drawn in the agency's colour with its stops (test data in the agencies' own formats, as the build machine cannot reach them).</sub></p>
+
+- **Transit routes:** click a bus, tram, subway train, commuter train or ferry in Boston or Toronto to see the whole route it runs, its stops, where it is going and the next stops ahead. **Whole network** draws every line in the city in its own colour; click a line for its page.
+- **Click a thing, see that thing:** the camera comes to what you click, framed to its size: close for a landmark, a whole cable or conflict area, a city by its people, an earthquake by how far it was felt. Settings → Zoom to what I click.
+- **Landing gear to scale:** the 737s and the A330 no longer stand on 6.5 m legs.
 
 ---
 
@@ -873,7 +914,11 @@ Fifteen lessons on the [Learn page](https://normansrule.github.io/global-intelli
 | v2.10 | The Global Intelligence Atlas (GIA) repository launch: this README, browser tuning, release branding |
 | v2.11 | Cameras from 22 more agencies and Osiris's worldwide webcam list, the rest of World Monitor's map datasets, markers that share a spot, economy, property and industry |
 | v2.12 | A News tab: headlines from 16 publishers' own feeds around the world and free live news channels from broadcasters' official streams |
-| **v2.64** | **Helicopters as detailed 3D models, the plain map by default (no automatic tilt, blur or crosshair), a loading screen that waits for the Earth, NASA's machines with their renderings, 3D models and real photos** |
+| **v2.68** | **Where was this? gives a radius you can defend: a circle on the globe holding 80 % of the clues' weight, with the evidence for and against** |
+| v2.67 | NASA data in three tools: an asteroid tracker in the space view, an exoplanet hunter, a fire map for any of the last 7 days |
+| v2.66 | Motion after anime.js: cards that assemble themselves, a front page whose dots ripple and orbits draw themselves, Calm motion |
+| v2.65 | Transit routes and whole networks (click a bus or tram for its line and stops), a click that zooms to fit the thing, landing gear to scale, GitHub checks green again |
+| v2.64 | Helicopters as detailed 3D models, the plain map by default (no automatic tilt, blur or crosshair), a loading screen that waits for the Earth, NASA's machines with their renderings, 3D models and real photos |
 | v2.63 | A city closer to real life: buildings shade each other, the street sky follows the Sun clock, one click to the real photographed 3D city |
 | v2.62 | Shadows where the real Sun puts them in the city close-ups, golden low-Sun light, and a Sun clock that moves the Sun through the day and the year |
 | v2.61 | Each view keeps its own overlays (nothing from the globe over space), Where was this? turns away files with no place clue and reads the echoes, ships under a real sky |

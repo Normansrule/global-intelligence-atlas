@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.64');localStorage.setItem('gia-theme','dark')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.68');localStorage.setItem('gia-theme','dark')}catch(e){}"
 AXE_PATHS=[os.environ.get('AXE_JS', ''), '/tmp/axe/node_modules/axe-core/axe.min.js', '/tmp/claude-0/axe/node_modules/axe-core/axe.min.js']
 AXE_SHA='b511cd9dec01c76f4b2ad1723b66b6db37d4c2eb4ed199076e1829d9ee7b75e3'
 AXE=next((open(p).read() for p in AXE_PATHS if p and os.path.exists(p)), None)
@@ -66,7 +66,7 @@ errors=[]
 with sync_playwright() as p:
     br=p.chromium.launch(args=ARGS)
     def page(ai=False, fresh=False):
-        ctx=br.new_context(viewport={'width':1440,'height':900}, bypass_csp=True); pg=ctx.new_page(); pg.route('**/*', handler); pg.add_init_script(INIT.replace("'2.64'", "'2.46'") if fresh else INIT)
+        ctx=br.new_context(viewport={'width':1440,'height':900}, bypass_csp=True); pg=ctx.new_page(); pg.route('**/*', handler); pg.add_init_script(INIT.replace("'2.68'", "'2.46'") if fresh else INIT)
         if ai: pg.add_init_script("window.__giaWhereAI = { MODELS: {}, photo: async (f, names, say) => { say('stand-in'); return { FR: 0.62, BE: 0.2, CH: 0.1, CA: 0.08 }; }, speech: async () => ({ text: 'la calle está cerrada por obras y no hay salida' }) };")
         pg.on('pageerror', lambda e: errors.append(str(e)))
         pg.goto('http://localhost:8765/app/#@20,0,2.4&l=', wait_until='commit')
@@ -82,7 +82,7 @@ with sync_playwright() as p:
     def ww(pg): return pg.evaluate("() => ({ conf: document.querySelector('#ww-out .ww-conf')?.textContent ?? '', text: document.querySelector('#ww-out')?.textContent ?? '', file: document.querySelector('#ww-file-out')?.textContent ?? '', pins: gia.state.tool.html.length, pov: gia.globe.pointOfView() })")
 
     pg = page()
-    check('version 2.64', pg.evaluate("() => gia.VERSION") == '2.64')
+    check('version 2.68', pg.evaluate("() => gia.VERSION") == '2.68')
     check('Intel tools offer "Where was this?"', open_tool(pg))
     pg.focus('#ww-file'); check('the file chooser can be reached with the keyboard', pg.evaluate("() => document.activeElement?.id === 'ww-file' && getComputedStyle(document.querySelector('#ww-drop')).outlineStyle !== 'none'"))
     check('v2.54: the web page offers the AI too, once a file is chosen', pg.evaluate("() => !!document.querySelector('.ww-ai') && !document.querySelector('[data-ww-ai]')"))
@@ -94,7 +94,7 @@ with sync_playwright() as p:
     r = ww(pg)
     check('camera clock UTC+9 + left-hand traffic + Japanese signs → Japan, likely', r['conf'] == 'Likely' and r['text'].find('Japan') > -1 and r['text'].index('Japan') < 60, r['text'][:200])
     check('the pin is on Tokyo and the next guesses are dimmer', pg.evaluate("() => { const h = gia.state.tool.html; return h.length === 3 && Math.abs(h[0].lat - 35.687) < 0.01 && h[1].el.className.includes('dim'); }"))
-    check('the camera clock\'s band of longitudes is drawn (UTC+9 → 120° to 150° E)', pg.evaluate("() => { const p = gia.state.tool.paths; return p.length === 2 && p[0].pts[0][1] === 120 && p[1].pts[0][1] === 150; }"))
+    check('the camera clock\'s band of longitudes is drawn (UTC+9 → 120° to 150° E)', pg.evaluate("() => { const p = gia.state.tool.paths.filter((q) => q.color === '#ff8a65'); return p.length === 2 && p[0].pts[0][1] === 120 && p[1].pts[0][1] === 150; }"))
     pg.wait_for_function("() => Math.abs(gia.globe.pointOfView().lat - 35.687) < 0.5 && Math.abs(gia.globe.pointOfView().altitude - 1.3) < 0.05", timeout=30000); pg.wait_for_timeout(800)
     pg.screenshot(path=os.path.join(SHOTS, 'v246-where.png'))
     v = axe(pg, "'#notes'"); check('the panel meets WCAG 2.2 AA (axe-core)', not v, v)

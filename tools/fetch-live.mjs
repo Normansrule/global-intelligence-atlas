@@ -22,6 +22,8 @@ import { AIS_URL, SHIP_FIELDS, STATIC_FIELDS, aisSubscription, createAisStore, p
 import { airSites, batchUrl, batchRows, CURRENT } from '../site/app/js/aqi.js';
 import { NWS_ACTIVE, slim, fillZones } from '../site/app/js/warnings.js';
 import { clusterFires, maybeIndustrial, thin, packSpread } from '../site/app/js/wildfire.js';
+import { cadUrl, sbdbUrl, parseCad, parseSbdb, packEl } from '../site/app/js/neo.js';
+import { EXO_FIELDS, exoUrl, packExo } from '../site/app/js/exoplanets.js';
 import { lightningUrl, LIGHTNING_CAPS, lightningTime, NHC_STATUS, NHC_QUERIES, assembleStorms, wfigsUrl, slimFires, suaUrl, slimZones, GNSS_HUBS, gnssUrl, gnssRow, gnssCells } from '../site/app/js/watchfeeds.js';
 
 const OUT = process.argv[2] ?? 'live';
@@ -185,6 +187,33 @@ async function fireSpread() {
     } catch (e) { lastErr = e; log('FIRMS 7 days', src, e.message); }
   }
   throw lastErr ?? new Error('no FIRMS 7-day file answered');
+}
+
+// v2.67 the asteroid tracker: every close approach within 0.05 AU from 7 days ago to 60 days ahead (NASA JPL CNEOS),
+// and each rock's orbit from JPL's Small-Body Database, one request at a time (JPL asks for one at once). Every 6
+// hours; orbits already known are kept from the last file, so a round asks only for the new names.
+async function neos() {
+  if (ageMin('neo.json') < 360) return 'fresh enough';
+  const rows = parseCad(await get(cadUrl(), { timeout: 60_000 }));
+  let prev = {}; try { prev = JSON.parse(readFileSync(join(OUT, 'neo.json'), 'utf8')).el ?? {}; } catch { /* first run */ }
+  const el = {}; let asked = 0;
+  for (const des of [...new Set(rows.map((r) => r[0]))]) {
+    if (prev[des]) { el[des] = prev[des]; continue; }
+    if (asked >= 120) break;
+    try { const o = parseSbdb(await get(sbdbUrl(des), { timeout: 30_000 })); asked++; if (o) el[des] = packEl(o); } catch (e) { log('SBDB', des, e.message); }
+    await sleep(400);
+  }
+  const n = write('neo.json', { generatedAt: new Date().toISOString(), src: 'NASA JPL CNEOS close approaches + Small-Body Database', fields: ['des', 'name', 'ms', 'au', 'auMin', 'auMax', 'vRel', 'h', 'diameter', 'sigma'], rows, el });
+  return { note: `${rows.length} close approaches, ${Object.keys(el).length} orbits (${asked} new), ${(n / 1024).toFixed(0)} KB`, count: rows.length };
+}
+
+// v2.67 the exoplanet hunter: every confirmed planet from the NASA Exoplanet Archive's composite table, once a day.
+async function exoplanets() {
+  if (ageMin('exoplanets.json') < 24 * 60) return 'fresh enough';
+  const rows = await get(exoUrl(), { timeout: 120_000 });
+  if (!Array.isArray(rows) || rows.length < 3000) throw new Error(`only ${rows?.length ?? 0} planets`);
+  const n = write('exoplanets.json', { generatedAt: new Date().toISOString(), src: 'NASA Exoplanet Archive, Planetary Systems Composite Parameters', fields: EXO_FIELDS, rows: packExo(rows) });
+  return { note: `${rows.length} planets, ${(n / 1024).toFixed(0)} KB`, count: rows.length };
 }
 
 // Ships worldwide from AISStream. The stream is listened to for AIS_SECONDS each round and merged with the previous
@@ -423,7 +452,7 @@ async function news() {
 // last real refresh from the previous status file.
 const prevStatus = (() => { try { return JSON.parse(readFileSync(join(OUT, 'status.json'), 'utf8')).feeds ?? {}; } catch { return {}; } })();
 const only = process.env.LIVE_ONLY?.split(','); // e.g. LIVE_ONLY=ships for a quick local test
-for (const [name, fn] of [['flights', flights], ['gdacs', gdacs], ['launches', launches], ['tle', tles], ['news', news], ['fires', fires], ['spread', fireSpread], ['ships', ships], ['air', air], ['nws', nws], ['lightning', lightning], ['nhc', nhc], ['perimeters', perimeters], ['airspace', airspace], ['gnss', gnss]]) {
+for (const [name, fn] of [['flights', flights], ['gdacs', gdacs], ['launches', launches], ['tle', tles], ['news', news], ['fires', fires], ['spread', fireSpread], ['neo', neos], ['exoplanets', exoplanets], ['ships', ships], ['air', air], ['nws', nws], ['lightning', lightning], ['nhc', nhc], ['perimeters', perimeters], ['airspace', airspace], ['gnss', gnss]]) {
   if (only && !only.includes(name)) { if (prevStatus[name]) status.feeds[name] = prevStatus[name]; continue; }
   const t0 = Date.now();
   try {

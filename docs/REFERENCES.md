@@ -38,6 +38,8 @@ airplanes.live. (n.d.). *airplanes.live REST API* [Data set]. Retrieved October 
 
 AISStream. (n.d.). *AISStream: Global AIS data over WebSocket* [Data set]. Retrieved October 14, 2026, from https://aisstream.io/documentation.html
 
+Akeson, R. L., Chen, X., Ciardi, D., Crane, M., Good, J., Harbut, M., Jackson, E., Kane, S. R., Laity, A. C., Leifer, S., Lynn, M., McElroy, D. L., Papin, M., Plavchan, P., Ramírez, S. V., Rey, R., von Braun, K., Wittman, M., Abajian, M., … Zhang, A. (2013). The NASA Exoplanet Archive: Data and tools for exoplanet research. *Publications of the Astronomical Society of the Pacific, 125*(930), 989–999. https://doi.org/10.1086/672273
+
 Aki, K., & Richards, P. G. (2002). *Quantitative seismology* (2nd ed.). University Science Books.
 
 Al Jazeera English. (n.d.). *Al Jazeera English live* [Video live stream]. YouTube. https://www.youtube.com/channel/UCNye-wNBqNL5ZzHSJj3l8Bg/live
@@ -109,6 +111,8 @@ Boeing. (n.d.). *777: Airplane characteristics for airport planning* [Manufactur
 Boeing. (n.d.). *Airplane characteristics for airport planning* [Technical documents for the 737, 747, 757, 767, 777 and 787]. Retrieved December 8, 2026, from https://www.boeing.com/commercial/airports/plan-manuals
 
 Bombardier. (n.d.). *Challenger 350: Specifications* [Manufacturer specifications]. https://bombardier.com
+
+Borucki, W. J., Koch, D., Basri, G., Batalha, N., Brown, T., Caldwell, D., Caldwell, J., Christensen-Dalsgaard, J., Cochran, W. D., DeVore, E., Dunham, E. W., Dupree, A. K., Gautier, T. N., Geary, J. C., Gilliland, R., Gould, A., Howell, S. B., Jenkins, J. M., Kondo, Y., … Prsa, A. (2010). Kepler planet-detection mission: Introduction and first results. *Science, 327*(5968), 977–980. https://doi.org/10.1126/science.1185402
 
 Bostock, M., Ogievetsky, V., & Heer, J. (2011). D³: Data-driven documents. *IEEE Transactions on Visualization and Computer Graphics, 17*(12), 2301–2309. https://doi.org/10.1109/TVCG.2011.185
 
@@ -284,6 +288,8 @@ Gajdosik, J. (2006). *The ephemerides of the Martian satellites in C* [Computer 
 
 Gardner, J. K., & Knopoff, L. (1974). Is the sequence of earthquakes in Southern California, with aftershocks removed, Poissonian? *Bulletin of the Seismological Society of America, 64*(5), 1363–1367. https://doi.org/10.1785/BSSA0640051363
 
+Garnier, J. (2026). *Anime.js* (Version 5.0.1) [Computer software]. https://animejs.com
+
 Gaulier, G., & Zignago, S. (2010). *BACI: International trade database at the product-level. The 1994–2007 version* (CEPII Working Paper No. 2010-23). CEPII. https://www.cepii.fr/CEPII/en/publications/wp/abstract.asp?NoDoc=2726
 
 GBIF.org. (n.d.). *GBIF occurrence and species APIs* [Data set]. Global Biodiversity Information Facility. Retrieved October 14, 2026, from https://www.gbif.org/developer/summary
@@ -297,6 +303,8 @@ Glasstone, S., & Dolan, P. J. (1977). *The effects of nuclear weapons* (3rd ed.)
 Global Disaster Alert and Coordination System. (n.d.). *GDACS disaster alerts* [Data set]. United Nations Office for the Coordination of Humanitarian Affairs and European Commission Joint Research Centre. Retrieved October 14, 2026, from https://www.gdacs.org
 
 Goertzel, G. (1958). An algorithm for the evaluation of finite trigonometric series. *The American Mathematical Monthly, 65*(1), 34–35. https://doi.org/10.2307/2310304
+
+Google. (n.d.). *Encoded polyline algorithm format*. Google Maps Platform. Retrieved December 14, 2026, from https://developers.google.com/maps/documentation/utilities/polylinealgorithm
 
 Google. (n.d.). *Google Public DNS: JSON API for DNS over HTTPS* [Web service]. Retrieved October 14, 2026, from https://developers.google.com/speed/public-dns/docs/doh/json
 
@@ -394,6 +402,8 @@ Japan Center for Asian Historical Records. (n.d.). *JACAR* [Data set]. National 
 
 The Japan Times. (n.d.). *World news feeds* [RSS feed]. Retrieved October 18, 2026, from https://www.japantimes.co.jp/feed/
 
+Jet Propulsion Laboratory. (n.d.). *SBDB close-approach data API* [Application programming interface]. NASA. https://ssd-api.jpl.nasa.gov/doc/cad.html
+
 Jet Propulsion Laboratory. (n.d.). *Small-Body Database lookup*. National Aeronautics and Space Administration. https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html
 
 Johns Hopkins University Applied Physics Laboratory. (n.d.). *DART: Double Asteroid Redirection Test*. https://dart.jhuapl.edu/
@@ -417,6 +427,8 @@ kepler.gl contributors. (n.d.). *kepler.gl* [Computer software]. GitHub. https:/
 Kermack, W. O., & McKendrick, A. G. (1927). A contribution to the mathematical theory of epidemics. *Proceedings of the Royal Society of London. Series A, 115*(772), 700–721. https://doi.org/10.1098/rspa.1927.0118
 
 Kious, W. J., & Tilling, R. I. (1996). *This dynamic Earth: The story of plate tectonics*. U.S. Geological Survey. https://pubs.usgs.gov/gip/dynamic/dynamic.html
+
+Kopparapu, R. K., Ramirez, R. M., SchottelKotte, J., Kasting, J. F., Domagal-Goldman, S., & Eymet, V. (2014). Habitable zones around main-sequence stars: Dependence on planetary mass. *The Astrophysical Journal Letters, 787*(2), Article L29. https://doi.org/10.1088/2041-8205/787/2/L29
 
 Kowalski, E. (2026). *Skills for designers and engineers* [Computer software]. GitHub. https://github.com/emilkowalski/skills
 
@@ -489,6 +501,8 @@ Muller, R. A., & Muller, E. (2015). *Air pollution and cigarette equivalence*. B
 Myers, N., Mittermeier, R. A., Mittermeier, C. G., da Fonseca, G. A. B., & Kent, J. (2000). Biodiversity hotspots for conservation priorities. *Nature, 403*(6772), 853–858. https://doi.org/10.1038/35002501
 
 NASA Earth Observatory. (n.d.). *Blue Marble and Black Marble* [Image collection]. Visible Earth. https://visibleearth.nasa.gov/collection/1484/blue-marble
+
+NASA Exoplanet Science Institute. (n.d.). *Planetary Systems Composite Parameters* [Data set]. NASA Exoplanet Archive, Caltech/IPAC. https://exoplanetarchive.ipac.caltech.edu/
 
 NASA Goddard Space Flight Center & University of Arizona. (n.d.). *Bennu global mosaic* [Image]. OSIRIS-REx. https://www.asteroidmission.org/bennu_global_mosaic/
 
@@ -670,6 +684,8 @@ Planespotters.net. (n.d.). *Public photo API* [Application programming interface
 
 Popova, O. P., Jenniskens, P., Emel’yanenko, V., Kartashova, A., Biryukov, E., Khaibrakhmanov, S., Shuvalov, V., Rybnov, Y., Dudorov, A., Grokhovsky, V. I., Badyukov, D. D., Yin, Q.-Z., Gural, P. S., Albers, J., Granvik, M., Evers, L. G., Kuiper, J., Kharlamov, V., Solovyov, A., … Mikouchi, T. (2013). Chelyabinsk airburst, damage assessment, meteorite recovery, and characterization. *Science, 342*(6162), 1069–1073. https://doi.org/10.1126/science.1242642
 
+Pravec, P., & Harris, A. W. (2007). Binary asteroid population 1. Angular momentum content. *Icarus, 190*(1), 250–259. https://doi.org/10.1016/j.icarus.2007.02.023
+
 PROJ contributors. (2026). *PROJ coordinate transformation software library* [Computer software]. Open Source Geospatial Foundation. https://doi.org/10.5281/zenodo.5884394
 
 Radford, A., Kim, J. W., Hallacy, C., Ramesh, A., Goh, G., Agarwal, S., Sastry, G., Askell, A., Mishkin, P., Clark, J., Krueger, G., & Sutskever, I. (2021). Learning transferable visual models from natural language supervision. In *Proceedings of the 38th International Conference on Machine Learning* (Vol. 139, pp. 8748–8763). PMLR. https://proceedings.mlr.press/v139/radford21a.html
@@ -686,6 +702,8 @@ Remotion. (n.d.). *Remotion* [Computer software]. GitHub. https://github.com/rem
 
 REST Countries. (n.d.). *REST Countries API* [Data set]. https://restcountries.com
 
+Revern. (2026). *Revern: Image geolocation with a defensible radius* [Web application]. https://app.revern.io
+
 Rhodes, B. (2019). *Skyfield: High precision research-grade positions for planets and Earth satellites generator* [Computer software]. Astrophysics Source Code Library (ascl:1907.024). https://github.com/skyfielders/python-skyfield
 
 Richter, L. M. (2025). *pyais: AIS message decoding and encoding in Python* (Version 3.3.1) [Computer software]. GitHub. https://github.com/M0r13n/pyais
@@ -695,6 +713,8 @@ Riebeek, H. (2009). *Catalog of Earth satellite orbits*. NASA Earth Observatory.
 RIPE Network Coordination Centre. (n.d.). *RIPEstat Data API* [Data set]. Retrieved October 14, 2026, from https://stat.ripe.net/docs/data-api/ripestat-data-api
 
 RNZ. (n.d.). *World news feeds* [RSS feed]. Retrieved October 18, 2026, from https://www.rnz.co.nz/rss/pacific.xml
+
+Rogers, L. A. (2015). Most 1.6 Earth-radius planets are not rocky. *The Astrophysical Journal, 801*(1), Article 41. https://doi.org/10.1088/0004-637X/801/1/41
 
 RTVE. (n.d.). *Canal 24 Horas (RTVE) live* [Video live stream]. Retrieved October 18, 2026, from https://rtvelivestream.rtve.es/rtvesec/24h/24h_main_dvr.m3u8
 
@@ -715,6 +735,8 @@ Schroeder, M. R. (1965). New method of measuring reverberation time. *The Journa
 Schroeder, W., Oliva, P., Giglio, L., & Csiszar, I. A. (2014). The new VIIRS 375 m active fire detection data product: Algorithm description and initial assessment. *Remote Sensing of Environment, 143*, 85–96. https://doi.org/10.1016/j.rse.2013.12.008
 
 Schäfer, M., Strohmeier, M., Lenders, V., Martinovic, I., & Wilhelm, M. (2014). Bringing up OpenSky: A large-scale ADS-B sensor network for research. In *Proceedings of the 13th International Symposium on Information Processing in Sensor Networks* (pp. 83–94). IEEE. https://doi.org/10.1109/IPSN.2014.6846743
+
+Seager, S., & Mallén-Ornelas, G. (2003). A unique solution of planet and star parameters from an extrasolar planet transit light curve. *The Astrophysical Journal, 585*(2), 1038–1055. https://doi.org/10.1086/346105
 
 Sectigo. (n.d.). *crt.sh: Certificate search* [Data set]. Retrieved October 14, 2026, from https://crt.sh
 
@@ -912,6 +934,16 @@ Zippenfenig, P. (2023). *Open-Meteo.com weather API* [Computer software]. Zenodo
 |---|---|---|
 | (Habib, 2026) | Original design, 3D globe concept, layer catalogue and the curated static datasets (cables, pipelines, ports, trade routes, chokepoints, AI data centres, spaceports, nuclear sites, economic centres, critical minerals, conflict zones, hotspots, country borders, textures), and the news feeds and live news panel the News tab follows. | AGPL-3.0-only |
 | (Asturiano, 2026a) | 3D globe rendering, slippy-map tile engine for deep zoom. | MIT |
+| (NASA Exoplanet Science Institute, n.d.) | v2.67: every confirmed planet round another star for the exoplanet hunter: size, orbit, temperature, sunlight, how and when it was found, its star. | Free to use with acknowledgement (NASA Exoplanet Science Institute, Caltech/IPAC) |
+| (Akeson et al., 2013) | v2.67: the paper the Exoplanet Archive asks users to cite. | Citation (journal article) |
+| (Kopparapu et al., 2014) | v2.67: the habitable zone’s edges, 1.107 and 0.356 times the Earth’s sunlight (the Sun-like runaway- and maximum-greenhouse limits for an Earth-mass planet). | Citation (journal article) |
+| (Rogers, 2015) | v2.67: the 1.6 Earth-radius line between probably rocky planets and gas-wrapped ones. | Citation (journal article) |
+| (Seager & Mallén-Ornelas, 2003) | v2.67: the hunt’s transit depth (Rp/R★)² and duration (P/π × asin(R★/a)). | Citation (journal article) |
+| (Borucki et al., 2010) | v2.67: finding planets from the dips in a star’s light, as the hunt asks you to. | Citation (journal article) |
+| (Pravec & Harris, 2007) | v2.67: an asteroid’s size from its brightness, D = 1329 km / √albedo × 10^(−H/5). | Citation (journal article) |
+| (Jet Propulsion Laboratory, n.d.) | v2.67: the asteroid tracker: every pass within 0.05 AU from 7 days ago to 60 days ahead, and each rock’s orbit, fetched by the live-data bot every 6 hours. | U.S. Government work (facts) |
+| (Revern, 2026) | v2.68: the idea of reporting where a photo was taken as a radius with the evidence for it, built in Where was this? from the atlas’s own clues. | Idea only; no code or data used |
+| (Garnier, 2026) | v2.66: motion: staggered card and list entrances, spring easing, letter-by-letter titles, SVG line drawing, the front page’s grid ripple. | MIT |
 | (three.js authors, 2026) | WebGL engine underneath globe.gl; day/night shader. | MIT |
 | (Kandadai, n.d.) | Propagating satellite orbits from TLEs in the browser. | MIT |
 | (U.S. Geological Survey, n.d.-b) | Live earthquakes. | Public domain (U.S. Government) |
@@ -926,8 +958,8 @@ Zippenfenig, P. (2023). *Open-Meteo.com weather API* [Computer software]. Zenodo
 | (Norman, 2026b) | Every ~4 minutes, fetches feeds that browsers may not read directly (flights, launches, GDACS, orbits, GDELT news) and serves them with CORS headers. | AGPL-3.0 code; data keeps each source’s licence |
 | (NASA, n.d.-b) | Yesterday’s Earth base map. We acknowledge the use of imagery provided by services from NASA’s Global Imagery Browse Services (GIBS), part of NASA’s Earth Science Data and Information System (ESDIS). | Public domain; acknowledgement requested |
 | (Radio Browser, n.d.) | World radio: geolocated stations with HTTPS streams, and the tuner (v2.41). | Free open API and directory, no key; each stream belongs to its station (no formal data licence stated, see docs/ASSUMPTIONS.md) |
-| (Massachusetts Bay Transportation Authority, n.d.) | Live transit: Boston buses, subway, trams, commuter rail and ferries (v2.41). | MBTA Developer License Agreement (free; attribution to the MBTA) |
-| (Umo IQ, n.d.) | Live transit: Toronto buses and streetcars (v2.41). | TTC open data (Open Government Licence – Toronto), served by Umo |
+| (Massachusetts Bay Transportation Authority, n.d.) | Live transit: Boston buses, subway, trams, commuter rail and ferries (v2.41); v2.65 each route’s typical shapes (route patterns) and stops, for a vehicle’s route and the whole network. | MBTA Developer License Agreement (free; attribution to the MBTA) |
+| (Umo IQ, n.d.) | Live transit: Toronto buses and streetcars (v2.41); v2.65 each route’s path, stops and colour (routeConfig), for a vehicle’s route and the whole network. | TTC open data (Open Government Licence – Toronto), served by Umo |
 | (MobilityData, n.d.) | Bike share: live bikes and docks in nine cities (v2.41). | Each operator’s open data licence (Lyft System Data License; Open Government Licence – Toronto; Etalab Open Licence for Vélib’) |
 | (Luxen & Vetter, 2011) | Directions: drive, walk and cycle routes with turn-by-turn steps (v2.41). | Routes from OpenStreetMap data (ODbL 1.0); service under the FOSSGIS usage policy |
 | (Planespotters.net, n.d.) | A real photo of the exact aircraft at the top of its card (v2.41). | © each photographer; shown as a thumbnail with the photographer’s name and a link, as the API terms ask |
@@ -1180,6 +1212,7 @@ Zippenfenig, P. (2023). *Open-Meteo.com weather API* [Computer software]. Zenodo
 | (Williams, 1978) | v2.63: the shadow map: the city seen from the Sun, its depth kept, so each wall and roof knows whether a neighbour stands between it and the Sun. | Cited for method only |
 | (Reeves et al., 1987) | v2.63: percentage-closer filtering, the nine-point test that softens the edge of a shadow. | Cited for method only |
 | (FGMEMBERS, n.d.) | v2.64: the seven helicopter models on the aircraft card, converted by tools/build-heli-models.py. | GPL-2.0 (each repository) |
+| (Google, n.d.) | v2.65: reading the MBTA’s route shapes, which are sent in this format. | Documentation (CC BY 4.0); the format is used, no Google data |
 | (NASA, n.d.-b) | v2.64: the real photographs on a machine’s card: the machine, the ride there and the pictures it took. | NASA pictures are not copyrighted in the US (NASA media guidelines) |
 | (OpenStreetMap Wiki contributors, n.d.) | v2.58: what each roof:shape value means (gabled, hipped, pyramidal, skillion and the others), and how roof:height is measured, for the roofs in the drawn city close-ups. | CC BY-SA 2.0 (wiki text); the tags themselves are ODbL map data |
 | (International Maritime Organization, 1972) | v2.58: the sidelights on the 3D ships: green on the starboard (right) side, red on the port (left) side, with a masthead light. | International convention (facts used: light colours and places) |

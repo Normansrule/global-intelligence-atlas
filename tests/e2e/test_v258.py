@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.64');localStorage.setItem('gia-theme','dark')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.68');localStorage.setItem('gia-theme','dark')}catch(e){}"
 # A street (local metres, 51.5° N): houses with each roof shape and some with none, houses turned a little, flats,
 # an office block and a tower, so every roof path is drawn.
 def street():
@@ -35,7 +35,7 @@ with sync_playwright() as p:
     pg.on('console', lambda m: shader.append(m.text[:200]) if 'Shader Error' in m.text or 'not compiled' in m.text else None)
     pg.goto('http://localhost:8765/app/#@20,80,3.2&l=', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.globe", timeout=60000); pg.wait_for_timeout(1500)
-    check('version 2.64', pg.evaluate("() => gia.VERSION")=='2.64')
+    check('version 2.68', pg.evaluate("() => gia.VERSION")=='2.68')
     # ---- every key on one sheet
     pg.keyboard.press('?')
     sheet=pg.evaluate("() => { const k = document.querySelector('#keys'); return k && { open: !k.hidden, rows: k.querySelectorAll('dt').length, groups: [...k.querySelectorAll('h3')].map((h) => h.textContent), keys: [...k.querySelectorAll('dt kbd')].map((x) => x.textContent), focus: k.contains(document.activeElement) }; }")

@@ -28,6 +28,8 @@
   <link rel="modulepreload" href="js/uicons.js" />
   <link rel="modulepreload" href="vendor/vendor.min.mjs" />
   <link rel="modulepreload" href="js/layers.js" />
+  <link rel="modulepreload" href="js/fitmath.js" />
+  <link rel="modulepreload" href="js/motion.js" />
   <link rel="modulepreload" href="js/quakedetail.js" />
   <link rel="modulepreload" href="js/citydetail.js" />
   <link rel="modulepreload" href="js/eventdetail.js" />
@@ -141,6 +143,7 @@
   <link rel="modulepreload" href="js/skydetail.js" />
   <link rel="modulepreload" href="js/comets.js" />
   <link rel="modulepreload" href="js/asteroids.js" />
+  <link rel="modulepreload" href="js/neo.js" />
   <link rel="modulepreload" href="js/spacecraft.js" />
   <link rel="modulepreload" href="js/interstellar.js" />
   <link rel="modulepreload" href="js/gev.js" />
@@ -160,7 +163,7 @@
   <header class="topbar">
     <a class="brand" href="#" id="brand" title="Back to the whole Earth">
       <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" /><path d="M5 32h54M32 5c11 9 11 45 0 54M32 5c-11 9-11 45 0 54" /></svg>
-      <span>Global Intelligence Atlas</span><small class="ver">v2.64</small>
+      <span>Global Intelligence Atlas</span><small class="ver">v2.68</small>
     </a>
     <form class="search" id="search" role="search">
       <label class="sr" for="q">Search places and layers</label>
@@ -221,6 +224,8 @@
         </div>
         <label class="toggle" title="Switch to high-resolution tiles automatically when you zoom close"><input type="checkbox" id="autodetail" checked /> Sharp satellite imagery when zoomed in</label>
         <label class="toggle" title="When you zoom right in: live ships as 3D models at their real size, simulated traffic on the real roads, and buildings"><input type="checkbox" id="closeups" checked /> Lifelike close-ups: ships, traffic and buildings</label>
+        <label class="toggle" title="Click something on the map and the camera moves to show that thing whole: a landmark close, a cable or a conflict area all of it"><input type="checkbox" id="fit-click" checked /> Zoom to what I click</label>
+        <label class="toggle" title="Cards, lists and numbers move in when they open (after anime.js). Calm keeps them still; your system's reduce-motion setting always does"><input type="checkbox" id="calm-motion" /> Calm motion (keep cards and lists still)</label>
       
         <h3>Performance</h3>
         <p class="muted">Auto lowers the quality if the frame rate drops. Fast draws fewer markers and fewer pixels.</p>

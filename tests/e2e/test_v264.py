@@ -11,7 +11,7 @@ res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
 ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.64');localStorage.setItem('gia-theme','dark')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.68');localStorage.setItem('gia-theme','dark')}catch(e){}"
 JPG=open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tile.jpg'), 'rb').read()
 nasa_calls=[]
 def nasa(route):
@@ -48,7 +48,7 @@ with sync_playwright() as p:
     pg.on('console', lambda m: csp.append(m.text) if 'Content Security Policy' in m.text and ('WebAssembly' in m.text or 'eval' in m.text) else None)
     pg.goto('http://localhost:8765/app/#@20,80,3.2&l=', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.globe && gia.boot", timeout=60000)
-    check('version 2.64', pg.evaluate("() => gia.VERSION")=='2.64')
+    check('version 2.68', pg.evaluate("() => gia.VERSION")=='2.68')
     # ---------------------------------------------------------------- loading screen
     pg.wait_for_function("() => gia.boot.stats().gone", timeout=30000)
     bs=pg.evaluate("() => ({ ...gia.boot.stats(), steps: document.querySelectorAll('#loading .ld-steps li').length, done: document.querySelectorAll('#loading .ld-steps li.done').length })")
@@ -100,6 +100,8 @@ with sync_playwright() as p:
     check('NASA’s answers: only images, only https, only safe ids', len(h['parse'])==1 and h['parse'][0]['page']=='https://images.nasa.gov/details/A1', h['parse'])
     check('Mars has its machines listed (rovers, landers, helicopter, orbiter), the Moon its lander and orbiter', h['mars'] >= 7 and set(h['moon'])=={'apollo-lm', 'lro'}, h)
     pg.evaluate("() => gia.nasaMedia().card('perseverance')"); pg.wait_for_timeout(1500)
+    try: pg.wait_for_function("() => (document.querySelector('#notes-body .hw-hero img')?.naturalWidth ?? 0) > 200", timeout=15000)  # slower on the GitHub runner
+    except Exception: pass
     c=pg.evaluate("() => { const n = document.querySelector('#notes-body'); return { title: n.querySelector('h3')?.textContent, hero: n.querySelector('.hw-hero img')?.naturalWidth ?? 0, ride: n.querySelectorAll('.hw-ride li').length, rows: [...n.querySelectorAll('[data-hw-row]')].map((e) => [e.dataset.hwRow, e.dataset.hwFrom, e.querySelectorAll('.hw-strip a').length, [...e.querySelectorAll('.hw-strip a')].every((a) => a.href.startsWith('https://images.nasa.gov/details/'))]) }; }")
     check('a machine’s card: NASA’s full rendering, how it got there (rocket, cruise stage, heat shield, sky crane…)', 'Perseverance' in (c['title'] or '') and c['hero'] > 200 and c['ride'] >= 5, c)
     check('…and three rows of real NASA photos (the machine, the ride, what it saw), each linked to its NASA page', len(c['rows'])==3 and [r[0] for r in c['rows']]==['q', 'trip', 'saw'] and all(r[1]=='nasa' and r[2]==4 and r[3] for r in c['rows']), c['rows'])
@@ -141,7 +143,8 @@ with sync_playwright() as p:
     pg.goto('http://localhost:8765/app/', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.boot && gia.city && gia.city()", timeout=60000); pg.wait_for_timeout(1200)
     w=pg.evaluate("() => ({ ...gia.boot.stats(), shown: !document.querySelector('#loading').classList.contains('gone') })")
-    pg.screenshot(path=os.path.join(SHOTS, 'v264-loading.png'))
+    try: pg.screenshot(path=os.path.join(SHOTS, 'v264-loading.png'), timeout=8000)  # on the GitHub runner the held picture can hold up the font wait
+    except Exception: pass
     check('while the Earth’s picture is still on its way, the loading screen stays up', not w['gone'] and w['shown'] and 'earth' not in w['done'], w)
     for r in held: handler(r)
     try: pg.wait_for_function("() => gia.boot.stats().gone", timeout=15000); ok=True
