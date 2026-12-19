@@ -7,7 +7,7 @@
 //   • Scene director: keep views as shots, play them as a smooth camera tour, record it as a WebM clip, and share it
 //     as a link or a file.
 // The pure parts are in trackmath.js.
-import { getLocal } from './feeds.js';
+import { camerasFull } from './cameras.js';
 import { GLYPHS, glyphSvg } from './icons.js';
 import { idOf, findLive, pushTrail, readout, nearestCamera, CONTEXT_LAYERS, contextPlan, encodeScene, decodeScene, sceneSeconds, between, MAX_SHOTS } from './trackmath.js';
 import { tagOf } from './gev.js';
@@ -45,8 +45,7 @@ export function installTracker(x) {
     if (tr.cams) return tr.cams;
     const out = [];
     const walk = (v, layer, depth = 0) => { if (!v || depth > 3) return; if (Array.isArray(v)) { for (const c of v) if (c && typeof c === 'object' && Number.isFinite(c.lat) && Number.isFinite(c.lng) && (c.img || c.stream || c.page)) out.push({ ...c, _layer: layer }); else if (c && typeof c === 'object') walk(c, layer, depth + 1); } else if (typeof v === 'object') for (const k of Object.keys(v)) if (!k.startsWith('_')) walk(v[k], layer, depth + 1); };
-    if (state.data?.cameras?.cams) walk(state.data.cameras.cams, 'cameras');
-    else { try { const d = await getLocal('data/cameras.json'); const src = d.sources.map((s) => s.name); for (const [id, name, lat, lng, img, stream, si, extra] of d.cams) out.push({ id, name, lat, lng, img, stream, source: src[si], extra, _layer: 'cameras' }); } catch { /* no camera list */ } }
+    try { walk((await camerasFull(state)).cams, 'cameras'); } catch { /* no camera list */ } // v2.69 the full list (the layer may hold only positions)
     if (state.data?.webcams) walk(state.data.webcams, 'webcams');
     return (tr.cams = out);
   }

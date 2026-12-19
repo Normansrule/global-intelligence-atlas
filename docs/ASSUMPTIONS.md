@@ -8,6 +8,38 @@ Every release adds a section at the top. `tests/docs/check_release.py` fails if 
 
 ---
 
+## v2.70: Flight watch and Live from the ISS (after Osiris)
+
+Alek (18 December 2026): "keep going". This continues the Osiris gap list begun in v2.69. Built on v2.69 (not yet published; main is v2.68).
+
+**Overlap check:** the atlas already had Track (one flight followed by the camera, v2.42), the plane card with flight status (v2.55), the in-flight view (v2.59), Ride along with the ISS and Dock with the ISS (v2.24), and live news channels on YouTube (v2.12). Missing were Osiris's FlightWatchPanel (several flights watched at once, with alerts) and its SpaceCam (live video from the ISS). Both are new here; Track, Ride along and Dock are unchanged.
+
+- **Judgement:** a watched flight counts as lost when the live flights feed has not shown it for 5 minutes. Receivers cover land and coasts well and the open ocean poorly, so a lost flight is usually out of range rather than in trouble; the note says so.
+- **Assumption:** the transponder codes 7500 (unlawful interference), 7600 (radio failure) and 7700 (general emergency) are the internationally agreed emergency codes (International Civil Aviation Organization, 2014). A code is read as the feed reports it; a wrong code set by a crew, or a feed error, shows as an emergency too, so the dock reports the code and its meaning, not a conclusion.
+- **Approximation:** each flight's height line keeps one point every 30 seconds or more, for the last hour, from the moment you start watching; heights are drawn from 0 to 45,000 ft. Nothing is kept between visits except which flights are watched (up to eight, in this browser).
+- **Judgement:** the watch looks at the feed every 10 seconds and turns the live flights layer on if it is off, because it reads that layer; it does not fetch anything else.
+- **Not verified:** that the three ISS video streams are live today. YouTube cannot be reached from the build machine, so the stream ids are the three Osiris reported as live, playable and allowed in other sites when it checked eleven well-known ISS streams; NASA's own stream ids no longer play in other sites. The panel says a black picture means the night side and links each stream on YouTube.
+- **Judgement:** the video is loaded through youtube-nocookie.com and only after the viewer presses Play, so opening the panel sends nothing to YouTube. The page's Content Security Policy already allowed these frames for the news channels (v2.12).
+- **Judgement (tests):** the v2.66 test's "half-way through the motion" check looked at one moment 140 ms in, which a slow GitHub runner could miss (the red Tests check on the published v2.68). It now watches every frame for up to 2 seconds.
+
+---
+
+## v2.69: faster start-up, Sites at risk and Style studio (after Osiris)
+
+Alek (17 December 2026): "keep going refining adding features improving graphics optimizing for performance and loading speed … use osiris to add all of its features". Built on v2.68 (not yet published).
+
+**Overlap check:** most of Osiris was already in the atlas: flights, ships, 36,000 traffic cameras and a camera wall, earthquakes, fires, GDACS and EONET, space weather, satellites, the conflict zones, live news channels, the reconnaissance tools (domain, certificate, network, vulnerability, sanctions and wallet lookups, v2.11), drawing and saving areas as GeoJSON, directions and transit (v2.41), watch areas with alerts, an assistant that answers questions about the globe (the Analyst, v2.43). Two pieces were missing: its supplier risk overlay (your own sites checked against the live hazards) and its Style Studio. Left out on purpose: its Telegram war-channel scraping (posts about people in a war, geolocated by a word list), its IntelBase and "leaks" lookups (see v2.67), its port scanner (scanning other people's machines), and its prediction engine, which needs an AI model key and a server.
+
+- **Judgement:** an earthquake counts for a place within 50 km at magnitude 5, doubling with each whole magnitude (35 km at M4.5, 100 km at M6, 200 km at M7, 400 km at M8), for quakes of M4.5 or more in the last 7 days. This is a round rule for "near enough to be worth a look", not a shaking model; real reach depends on depth, ground and buildings. M6.5 or more counts as High, M5.5 as Elevated, smaller as Watch.
+- **Judgement:** fire hot spots count within 10 km (Watch; 10 or more, Elevated); GDACS orange and red alerts within a reach by type (cyclones 300 km, earthquakes 150 km, floods 100 km, volcanoes and wildfires 50 km, drought 300 km; doubled for red); NASA EONET volcanoes within 50 km (Elevated), storms within 300 km, floods within 100 km, wildfires and landslides within 25 km (Watch); a conflict zone counts as High inside it and Watch within 100 km of its nearest drawn corner.
+- **Approximation:** a conflict zone's inside is tested on a flat longitude–latitude map (ray casting); for zones a few hundred kilometres across the error is a few kilometres at the edge.
+- **Assumption:** the list of places is the user's own and stays in the browser's storage; nothing is sent anywhere. Positions in a spreadsheet are read in decimal degrees with a full stop as the decimal mark (a comma decimal mark is not guessed, so "59,91" is skipped rather than read wrongly).
+- **Approximation:** the globe now starts with the traffic cameras' positions only (`cameras-pts.json`, to a thousandth of a degree, about 110 m), 155 kB compressed instead of about 1 MB; the full list loads when you zoom below 1.2 Earth radii, open a camera, search, trace or enter a city close-up. A dot is matched to its full camera by its place in the list and checked by position, so a day's difference between the two files cannot open the wrong camera.
+- **Judgement:** two parts of the app asking for the same file at once now share one download, and the loading screen's turning Earth uses a 27 kB copy of the Earth picture: the globe's own copy is fetched with CORS for WebGL and a page background cannot share that download. Together with the light camera file, the files fetched in the first seconds fell from 13.9 MB to 7.8 MB in the test browser (before compression).
+- **Judgement:** each Style studio accent has a day and a night shade chosen to keep text at 4.5 : 1 or more against the panels (WCAG 2.2 AA); the checks in `tests/sites269/` and `tests/e2e/test_v269.py` hold them to it. The globe's brightness, contrast and colour are a CSS filter over the finished picture, which can cost frame rate on slow graphics chips; the panel says so.
+
+---
+
 ## v2.68: a radius you can defend in "Where was this?"
 
 Alek (16 December 2026): "keep building". This carries out the plan given with v2.67 for the second half of Alek's 14 December ask ("app.revern.io kind of thing"): Revern reports where an image was taken as a "defensible radius" with the evidence behind it (Revern, 2026). Built on v2.67 (not yet published).

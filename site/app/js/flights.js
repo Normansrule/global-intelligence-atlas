@@ -640,6 +640,7 @@ async function openDeck(a, api) {
         <button class="btn ghost" data-deck="window">Window view</button>
         <button class="btn ghost" data-deck="stop">Stop following</button>
         <button class="btn ghost" data-track="1" title="Lock on with a trail and a live readout (F)">Track</button>
+        <button class="btn ghost" data-fw-add="${esc(String(a.id))}" title="Keep it in the Flight watch dock with others (v2.70)">Watch</button>
         <button class="btn ghost" data-share="1">Copy link</button>
       </div>
       <h4>3D model of this aircraft</h4><div id="deck-3d"></div>

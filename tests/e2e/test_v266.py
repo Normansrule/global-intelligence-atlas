@@ -10,7 +10,7 @@ res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
 ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.68');localStorage.setItem('gia-theme','dark')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.70');localStorage.setItem('gia-theme','dark')}catch(e){}"
 errors=[]; csp=[]; anime_req=[]
 vend=os.path.join(ROOT, 'site/app/vendor/anime.esm.min.js')
 head=open(vend, encoding='utf-8').read(400)
@@ -34,7 +34,7 @@ with sync_playwright() as p:
     # ---------------------------------------------------------------- the app
     ctx=b.new_context(viewport={'width':1440,'height':900}); pg=page(ctx, 'http://localhost:8765/app/#@20,0,2.4&l=')
     pg.wait_for_function("() => window.gia && gia.boot && gia.motion && gia.boot.stats().gone", timeout=60000)
-    check('version 2.68', pg.evaluate("() => gia.VERSION")=='2.68')
+    check('version 2.70', pg.evaluate("() => gia.VERSION")=='2.70')
     st=pg.evaluate("() => gia.motion.stats()")
     check('anime.js is not part of start-up: nothing is fetched until something first moves', not st['loaded'] and not anime_req, (st, anime_req))
     pg.evaluate("() => gia.select({ layer: 'landmarks', d: { title: 'Eiffel Tower', name: 'Eiffel Tower', lat: 48.858, lng: 2.294, kind: 'tower' } })")
@@ -45,7 +45,8 @@ with sync_playwright() as p:
     check('…and when it is done every part is fully there, with no leftover styles', not leak, leak)
     pg.evaluate("() => gia.select({ layer: 'landmarks', d: { title: 'Eiffel Tower', name: 'Eiffel Tower', lat: 48.858, lng: 2.294, kind: 'tower' } })"); pg.wait_for_timeout(600)
     check('a card refreshing itself stays still (only a new card moves in)', pg.evaluate("() => gia.motion.stats().cards")==1, pg.evaluate("() => gia.motion.stats()"))
-    mid=pg.evaluate("() => new Promise((ok) => { gia.select({ layer: 'landmarks', d: { title: 'Big Ben', name: 'Big Ben', lat: 51.5007, lng: -0.1246, kind: 'tower' } }); setTimeout(() => ok([...document.querySelectorAll('#notes-body h3, #notes-body .sub, #notes-body .quick > *')].map((e) => e.style.cssText).join('|')), 140); })"); pg.wait_for_timeout(1400)
+    # v2.70: look at every frame for 2 s, not one moment at 140 ms (a slow GitHub runner can be before or after it)
+    mid=pg.evaluate("() => new Promise((ok) => { gia.select({ layer: 'landmarks', d: { title: 'Big Ben', name: 'Big Ben', lat: 51.5007, lng: -0.1246, kind: 'tower' } }); const t0 = performance.now(); const seen = []; const look = () => { const s = [...document.querySelectorAll('#notes-body h3, #notes-body .sub, #notes-body .quick > *')].map((e) => e.style.cssText).join('|'); if (/opacity|transform|translate/.test(s)) return ok(s); if (performance.now() - t0 > 2000) return ok(seen.join('') || s); requestAnimationFrame(look); }; requestAnimationFrame(look); })"); pg.wait_for_timeout(1400)
     check('…while a different card does', pg.evaluate("() => gia.motion.stats().cards")==2)
     check('…mid-way its parts are on their way in (moved by anime.js), not hidden by the page', 'opacity' in mid or 'transform' in mid or 'translate' in mid, mid[:200])
     leak=settled(pg)

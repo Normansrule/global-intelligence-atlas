@@ -15,7 +15,7 @@
 //     Click one to open it full size.
 import { THREE } from '../vendor/vendor.min.mjs';
 import { installCityTiles, PROVIDERS, CITY_ALT } from './citytiles.js';
-import { camerasLayer } from './cameras.js';
+import { camerasLayer, camerasFull } from './cameras.js';
 import { webcamsLayer } from './worldcams.js';
 import { haversineKm } from './astro.js';
 
@@ -141,7 +141,7 @@ export function installCity({ globe, R, state, $, api, reduceMotion, wake = () =
     await new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 1500 }) : setTimeout(r, 200))); // after the frame that brought you here
     try {
       const radiusKm = Math.max(3, pov.altitude * 6371 * 1.6); const view = { lat: pov.lat, lng: pov.lng, radiusKm, altitude: pov.altitude };
-      const [a, b] = await Promise.allSettled([state.data.cameras ?? traffic.load({}, { view }), webcams.load({ show: 'all' }, { view })]);
+      const [a, b] = await Promise.allSettled([camerasFull(state), webcams.load({ show: 'all' }, { view })]);
       const near = (c) => haversineKm(pov.lat, pov.lng, c.lat, c.lng) < radiusKm * 1.5;
       const ta = a.status === 'fulfilled' ? (a.value.cams ?? []).filter(near).map((c) => ({ ...c, kind: 'traffic' })) : [];
       const tb = b.status === 'fulfilled' ? (b.value.cams ?? []).filter(near).map((c) => ({ ...c, kind: 'webcam' })) : [];

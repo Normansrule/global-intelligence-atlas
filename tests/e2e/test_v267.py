@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.68');localStorage.setItem('gia-theme','dark')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.70');localStorage.setItem('gia-theme','dark')}catch(e){}"
 NOW=time.time()*1000; DAY=864e5
 iso=lambda ms: time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(ms/1000))
 # ---- neo.json: five passes, two with orbits (Apophis-like elements)
@@ -65,7 +65,7 @@ with sync_playwright() as p:
     pg.route('**/*', local); pg.add_init_script(INIT)
     pg.goto('http://localhost:8765/app/#@20,0,2.4&l=borders', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.cosmos && gia.boot && gia.boot.stats().gone", timeout=60000); pg.wait_for_timeout(1000)
-    check('version 2.68', pg.evaluate("() => gia.VERSION")=='2.68')
+    check('version 2.70', pg.evaluate("() => gia.VERSION")=='2.70')
     # ---------------------------------------------------------------- asteroid tracker
     pg.evaluate("() => gia.cosmos.explore('system', { instant: true })"); pg.wait_for_timeout(3500)
     pg.wait_for_function("() => document.querySelectorAll('[data-neo-slot] [data-space-neo]').length >= 4", timeout=20000)

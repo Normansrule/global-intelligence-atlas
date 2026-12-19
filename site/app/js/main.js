@@ -40,7 +40,7 @@ import { installShell, SECTION_FOR_KEY, SECTION_FOR_TITLE } from './shell.js';
 const pulses = createPulses(100);
 import { Quiz, buildQuestionPool } from './quiz.js';
 import { flightsLayer, flightState, layoutPlanes, deckAction, glidePlanes, flightsNow, planesStale, planeCounts, lightCount, warmPlanes, findFlights, findAirlinesLive, setAirlineFilter, describeFlight } from './flights.js';
-import { camerasLayer, alprLayer, stopCameraMedia, alprRow } from './cameras.js';
+import { camerasLayer, alprLayer, stopCameraMedia, alprRow, camerasFull } from './cameras.js';
 import { citiesLayer, airportsLayer } from './places.js';
 import { installNavigation } from './nav.js';
 import { newsLayer } from './news.js';
@@ -79,7 +79,7 @@ import { isOffline, servedSince } from './lastknown.js'; // offline mode
 import { isDesktop, feedsReady, appConfig } from './feeds.js';
 import { REGISTRY, EXTRA_GROUPS, EDITIONS, editionOf, manifest, validateLayer, pluginNames } from './registry.js';
 import { DATASET_MODES, OPEN_DATA, WM_ONLY, datasetMode, setDatasetMode, infraData, origins } from './opendata.js';
-export const VERSION = '2.68';
+export const VERSION = '2.70';
 const NEW_VERSION = (() => { try { return localStorage.getItem('global-intelligence-atlas-version') !== VERSION; } catch { return false; } })();
 
 import { glyphSvg, unitSvg } from './icons.js';
@@ -452,6 +452,22 @@ function toggleTiltView() {
 }
 $('#tilt')?.addEventListener('click', () => toggleTiltView());
 document.addEventListener('click', (e) => { if (e.target.closest?.('[data-try-where]')) openWhereWas(api); }); // What's new: v2.46, v2.54
+// v2.69 Sites at risk (sitesrisk.js): loaded the first time it is opened
+// v2.70 Flight watch (flightwatch.js): loaded on the first Watch, or after start-up if flights are being watched
+let fwatch = null; const fwLoad = () => (fwatch ??= import('./flightwatch.js').then((m) => { const f = m.installFlightWatch(api); window.gia.flightWatch = f; return f; }));
+document.addEventListener('click', async (e) => { const b = e.target.closest?.('[data-fw-add]'); if (!b || fwatch) return; const f = await fwLoad(); f.add(state.data.aircraft?.ac?.find((a) => String(a.id) === b.dataset.fwAdd)); });
+try { if (JSON.parse(localStorage.getItem('gia-flightwatch') || '[]').length) addEventListener('load', () => setTimeout(fwLoad, 2500), { once: true }); } catch { /* private mode */ }
+// v2.70 Live from the ISS (isslive.js): the video only loads when Play is pressed
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest?.('[data-isslive],[data-isslive-play]'); if (!b) return;
+  const m = await import('./isslive.js'); const play = b.dataset.isslivePlay != null; const i = Number(play ? b.dataset.isslivePlay : b.dataset.isslive) || 0;
+  const g = state.data.stations ?? await import('./satellites.js').then((s) => s.loadGroup('stations')).catch(() => null); // the stations layer may be off
+  const iss = g ? satPositions(g, clock.date()).find((p) => /ISS \(ZARYA\)|^ISS$/.test(p.name)) : null;
+  openNotes('Live from the ISS', m.issLiveHtml(i, play, iss ? placeName(iss.lat, iss.lng) : ''), 'isslive');
+});
+let sitesTool = null; let studioTool = null; // v2.69 Style studio (studio.js), also loaded on first use
+document.addEventListener('click', async (e) => { if (!e.target.closest?.('[data-tool="studio"]')) return; studioTool ??= import('./studio.js').then((m) => m.installStudio((t, h, k) => shell.show('tools', t, h, k))); const t = await studioTool; window.gia.studio = t; t.open(); });
+document.addEventListener('click', async (e) => { if (!e.target.closest?.('[data-tool="sites"]')) return; sitesTool ??= import('./sitesrisk.js').then((m) => m.installSites(api, (t, h, k) => shell.show('tools', t, h, k))); const t = await sitesTool; window.gia.sites = t; t.open(); });
 // v2.60 Where was this? from anywhere: drop or paste a photo or recording on the globe, or press W. Drop zones of
 // other tools (photo details, redaction) and the panel's own keep their files.
 const OTHER_DROPS = '#exif-drop, #redact-drop, #ww-drop, input, textarea';
@@ -1295,7 +1311,7 @@ function showLearn(id) {
     ${id === 'alpr' ? '<p><button class="btn ghost" data-alpr-live="1">Load the latest for this area from OpenStreetMap</button></p>' : ''}
     ${id === 'cameras' ? '<p><button class="btn" data-wall="1">Open the camera wall for this view</button></p>' : ''}
     ${id === 'aircraft' ? '<p><button class="btn" data-board="1">Open the flights board</button></p>' : ''}
-    ${id === 'stations' ? '<p><button class="btn" data-ride="on">Ride along with the ISS</button> <button class="btn ghost" data-dock>Dock with the ISS</button></p>' : ''}
+    ${id === 'stations' ? '<p><button class="btn" data-ride="on">Ride along with the ISS</button> <button class="btn ghost" data-isslive="0">Live video from the ISS</button> <button class="btn ghost" data-dock>Dock with the ISS</button></p>' : ''}
     <h4>Sources and further reading</h4>${refsHtml(l.learn.refs)}`);
 }
 document.addEventListener('click', (e) => {
@@ -1400,7 +1416,7 @@ async function fillProbe(lat, lng) {
 }
 // Street-level photos from Panoramax (open, keyless) and the nearest live cameras.
 async function lookAround(lat, lng, token) {
-  const cams = state.data.cameras?.cams;
+  const cams = state.data.cameras ? (await camerasFull(state).catch(() => null))?.cams : null; // v2.69 the layer may hold only positions
   if (cams) {
     const near = cams.map((c) => ({ c, km: astro.haversineKm(lat, lng, c.lat, c.lng) })).filter((x) => x.km < 25).sort((a, b) => a.km - b.km).slice(0, 4);
     if (near.length && $('#probe-cams')) $('#probe-cams').innerHTML = `<h4>Live cameras nearby</h4><div class="camwall">${near.map(({ c, km }) => `<button class="camtile" data-cam="${esc(c.id)}"><img src="${esc(c.img)}" alt="" loading="lazy" data-fallback="hide"/><span>${esc(c.name)}</span><small>${km.toFixed(1)} km</small></button>`).join('')}</div>`;
@@ -2294,13 +2310,24 @@ function layerName(label) {
 }
 function whatsNew() {
   const g = (n, c) => glyphSvg(n, c, 26);
-  openNotes(`What’s new in v${VERSION}`, `<h3>Where was this? now gives a radius you can defend, with the evidence for and against it</h3>
+  openNotes(`What’s new in v${VERSION}`, `<h3>Flight watch for several flights at once, and live video from the ISS</h3>
     <div class="newlist">
-      <span>${g('pin', '#5fe3ff')}<b>A radius, not just a country:</b> “within 325 km of the middle of Japan”: the smallest circle that holds 80 % of the clues’ weight, drawn on the globe as a dashed ring. A city the photo AI is sure of shrinks it to the city; a position in the file, to about 50 m.</span>
-      <span>${g('eye', '#9fd0ff')}<b>The evidence:</b> every clue with what it says, how many countries it leaves, and a ✓ or ✗ for whether it fits the answer. A clue against the answer is shown, not hidden.</span>
-      <span>${g('alert', '#ffcf7a')}<b>Honest when it can’t:</b> one weak clue says so and draws no circle, and asks for another clue instead.</span>
+      <span>${g('plane', '#93b6ff')}<b>Flight watch:</b> press Watch on up to eight plane cards and follow them side by side: height, speed, heading and the last hour’s climb and descent, with a note when one squawks an emergency, lands, takes off or drops out of the feed.</span>
+      <span>${g('sat', '#ffd37a')}<b>Live from the ISS:</b> three live cameras outside the space station, next to where it is over right now. Nothing loads from YouTube until you press Play.</span>
     </div>
-    <p class="row"><button class="btn" data-try-where="1">Where was this?</button></p>
+    <p class="row"><button class="btn" data-isslive="0">Live from the ISS</button></p>
+    <h4>From v2.69: faster start-up, Sites at risk for your own places, and a Style studio</h4>
+    <div class="newlist">
+      <span>${g('bolt', '#ffd37a')}<b>Starts faster:</b> the first seconds now fetch 7.8 MB instead of 13.9 MB. The cameras start as dots and load their names and pictures when you zoom in.</span>
+      <span>${g('pin', '#ffcf7a')}<b>Sites at risk:</b> paste or open your own list of places and see which are near the week’s earthquakes, fires, disaster alerts, storms, volcanoes or conflict zones, each with its reasons.</span>
+      <span>${g('eye', '#c4adff')}<b>Style studio:</b> your accent colour, the size of the words, the corners and the globe’s picture, or a preset such as Night ops or Large print.</span>
+    </div>
+    <p class="row"><button class="btn" data-tool="sites">Sites at risk</button><button class="btn ghost" data-tool="studio">Style studio</button></p>
+    <h4>From v2.68: Where was this? gives a radius you can defend, with the evidence for and against it</h4>
+    <div class="newlist">
+      <span>${g('pin', '#5fe3ff')}<b>A radius, not just a country:</b> the smallest circle holding 80 % of the clues’ weight, drawn on the globe, with each clue marked ✓ or ✗.</span>
+    </div>
+    <p class="row"><button class="btn ghost" data-try-where="1">Where was this?</button></p>
     <h4>From v2.67: NASA’s data in three tools: asteroids passing the Earth, planets round other stars, a week of fires</h4>
     <div class="newlist">
       <span>${g('rocket', '#ffb35a')}<b>Asteroid tracker:</b> in the space view’s solar system card, every asteroid NASA JPL says will pass within 0.05 AU of the Earth in the next 60 days, drawn on their orbits.</span>

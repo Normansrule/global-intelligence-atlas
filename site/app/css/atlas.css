@@ -168,10 +168,11 @@ a:hover { color: var(--ink); }
 .loading.gone { opacity: 0; pointer-events: none; }
 .loading .ring { width: 56px; height: 56px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--accent); animation: spin 1s linear infinite; }
 .loading p { color: var(--ink-2); margin: 0; }
-/* v2.64 the loading screen: a small Earth turning (its real picture, the same file the globe uses, so nothing extra to
-   download), a bar and three steps. It stays until the Earth itself is drawn, not just until the program has started. */
+/* v2.64 the loading screen: a small Earth turning (its real picture), a bar and three steps. It stays until the Earth
+   itself is drawn, not just until the program has started. v2.69: the picture is a 27 kB copy of the globe's file: the
+   globe fetches its own for WebGL with CORS, and a CSS background cannot share that download, so it came twice. */
 .loading { background: radial-gradient(circle at 50% 42%, #12355a, #050b16 68%); color: #dfe8f2; }
-.loading .ld-earth { width: 132px; height: 132px; border-radius: 50%; position: relative; overflow: hidden; background: #0d2a4a url(../textures/earth-blue-marble-2k.jpg) 0 50% / auto 100% repeat-x; animation: ld-turn 18s linear infinite; box-shadow: 0 0 40px 6px rgba(110, 180, 255, .28); }
+.loading .ld-earth { width: 132px; height: 132px; border-radius: 50%; position: relative; overflow: hidden; background: #0d2a4a url(../textures/earth-loading.jpg) 0 50% / auto 100% repeat-x; animation: ld-turn 18s linear infinite; box-shadow: 0 0 40px 6px rgba(110, 180, 255, .28); }
 .loading .ld-earth i { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 35% 32%, rgba(255,255,255,.18), transparent 42%), radial-gradient(circle at 50% 50%, transparent 55%, rgba(2,8,20,.75) 100%); box-shadow: inset -26px -10px 40px rgba(0,0,0,.65), inset 0 0 0 1px rgba(150,200,255,.25); }
 @keyframes ld-turn { to { background-position: -264px 50%; } }
 .loading .ld-msg { color: #dfe8f2; font-weight: 600; letter-spacing: .01em; }
@@ -1783,3 +1784,87 @@ body:not([data-scene="globe"]) :is(#detect, #trackfx, #trackbar, #hud, #crumbs, 
 .ww-evidence li.for > .ww-ev-mark { color: var(--ok, #2e7d4f); }
 .ww-evidence li.against > .ww-ev-mark { color: var(--red, #c0533f); }
 .ww-evidence small { display: block; color: var(--ink-2); }
+
+/* v2.69 Sites at risk (sitesrisk.js) */
+.sr-howto { margin: 0 0 8px; }
+.sr-lab { display: block; font-size: 12.5px; color: var(--ink-2); margin: 6px 0 4px; }
+.sr-text { width: 100%; box-sizing: border-box; font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 8px; border-radius: var(--r-ctl, 8px); border: 1px solid var(--line); background: var(--sunk); color: inherit; resize: vertical; }
+.sr-file { cursor: pointer; }
+.sr-note { font-size: 12.5px; margin: 6px 0; }
+.sr-sum { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.sr-chip { font-size: 12px; padding: 3px 8px; border-radius: 999px; border: 1px solid currentColor; }
+.sr-chip.l3, .sr-list > li.l3 .sr-lv { color: #b3261e; }
+.sr-chip.l2, .sr-list > li.l2 .sr-lv { color: #9a4a00; }
+.sr-chip.l1, .sr-list > li.l1 .sr-lv { color: #6b5400; }
+.sr-chip.l0, .sr-list > li.l0 .sr-lv { color: #1f6b47; }
+:root[data-theme="dark"] .sr-chip.l3, :root[data-theme="dark"] .sr-list > li.l3 .sr-lv { color: #ff8a7d; }
+:root[data-theme="dark"] .sr-chip.l2, :root[data-theme="dark"] .sr-list > li.l2 .sr-lv { color: #ffb36b; }
+:root[data-theme="dark"] .sr-chip.l1, :root[data-theme="dark"] .sr-list > li.l1 .sr-lv { color: #eed37a; }
+:root[data-theme="dark"] .sr-chip.l0, :root[data-theme="dark"] .sr-list > li.l0 .sr-lv { color: #7fe0b5; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .sr-chip.l3, :root:not([data-theme="light"]) .sr-list > li.l3 .sr-lv { color: #ff8a7d; }
+  :root:not([data-theme="light"]) .sr-chip.l2, :root:not([data-theme="light"]) .sr-list > li.l2 .sr-lv { color: #ffb36b; }
+  :root:not([data-theme="light"]) .sr-chip.l1, :root:not([data-theme="light"]) .sr-list > li.l1 .sr-lv { color: #eed37a; }
+  :root:not([data-theme="light"]) .sr-chip.l0, :root:not([data-theme="light"]) .sr-list > li.l0 .sr-lv { color: #7fe0b5; }
+}
+.sr-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.sr-list > li { border-left: 3px solid transparent; padding: 4px 0 4px 8px; }
+.sr-list > li.l3 { border-color: #ff6b5b; } .sr-list > li.l2 { border-color: #ffa24a; } .sr-list > li.l1 { border-color: #e9c75a; } .sr-list > li.l0 { border-color: rgba(111, 211, 166, .5); }
+.sr-row { all: unset; cursor: pointer; display: flex; gap: 8px; align-items: baseline; }
+.sr-row:focus-visible { outline: 2px solid var(--accent, #5fe3ff); outline-offset: 2px; }
+.sr-lv { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; min-width: 5.2em; }
+.sr-list ul { margin: 2px 0 0; padding-left: 16px; font-size: 12.5px; color: var(--ink-2); }
+.sr-list small { color: var(--ink-2); }
+.sr-rules { color: var(--ink-2); margin-top: 10px; }
+.pin.site { background: #6fd3a6; box-shadow: 0 0 0 2px #6fd3a6; }
+.pin.site.l1 { background: #e9c75a; box-shadow: 0 0 0 2px #e9c75a, 0 0 12px 2px rgba(233, 199, 90, .45); }
+.pin.site.l2 { background: #ffa24a; box-shadow: 0 0 0 2px #ffa24a, 0 0 14px 3px rgba(255, 162, 74, .5); }
+.pin.site.l3 { background: #ff6b5b; box-shadow: 0 0 0 2px #ff6b5b, 0 0 18px 4px rgba(255, 107, 91, .6); }
+
+/* v2.69 Style studio (studio.js) */
+.st-howto { margin: 0 0 6px; }
+.st-presets, .st-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.st-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 6px; }
+.st-sw, .st-opt { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid var(--line); border-radius: var(--r-ctl); cursor: pointer; font-size: var(--fs-caption); }
+.st-sw input, .st-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.st-sw:has(input:checked), .st-opt:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: var(--accent-dim); }
+.st-sw:has(input:focus-visible), .st-opt:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.st-sw i { width: 18px; height: 18px; border-radius: 50%; flex: none; background: linear-gradient(135deg, var(--sw-d) 50%, var(--sw-n) 50%); box-shadow: 0 0 0 1px var(--line); }
+.st-slide { display: grid; gap: 2px; margin: 6px 0; font-size: var(--fs-caption); }
+.st-slide span { display: flex; justify-content: space-between; }
+.st-slide input { width: 100%; accent-color: var(--accent); }
+.st-note { color: var(--ink-2); }
+
+/* v2.70 Flight watch dock (flightwatch.js) */
+.fw-dock { position: absolute; left: 12px; bottom: 12px; width: 288px; max-width: calc(100% - 24px); z-index: 6; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r-panel, 12px); box-shadow: 0 8px 24px rgba(0, 0, 0, .25); font-size: var(--fs-caption, 12.5px); }
+.fw-dock[hidden] { display: none; }
+.fw-dock header { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; }
+.fw-dock header small { color: var(--ink-2); margin-right: auto; }
+.fw-fold, .fw-x { min-width: 28px; min-height: 28px; border: 0; background: none; color: var(--ink-2); border-radius: 6px; cursor: pointer; font-size: 16px; line-height: 1; }
+.fw-fold:hover, .fw-x:hover { color: var(--ink); background: var(--sunk, rgba(127, 127, 127, .15)); }
+.fw-dock ul { list-style: none; margin: 0; padding: 0 6px 6px; display: grid; gap: 4px; max-height: 40vh; overflow: auto; }
+.fw-dock li { display: flex; align-items: stretch; border-radius: 8px; border-left: 3px solid var(--accent); background: var(--sunk, rgba(127, 127, 127, .08)); }
+.fw-dock li.lost { border-left-color: var(--ink-2); opacity: .75; }
+.fw-dock li.em { border-left-color: #e5484d; box-shadow: inset 0 0 0 1px rgba(229, 72, 77, .55); }
+.fw-row { flex: 1; min-width: 0; display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "c t s" "n n s"; gap: 0 8px; align-items: baseline; text-align: left; padding: 6px 8px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.fw-row > b { grid-area: c; } .fw-row > small { grid-area: t; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fw-row .fw-num { grid-area: n; font-variant-numeric: tabular-nums; }
+.fw-row .fw-spark { grid-area: s; align-self: center; }
+.fw-row em { grid-column: 1 / -1; font-style: normal; font-weight: 700; color: #b4232a; }
+:root[data-theme="dark"] .fw-row em { color: #ff8a8d; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .fw-row em { color: #ff8a8d; } }
+.fw-row:focus-visible, .fw-x:focus-visible, .fw-fold:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.fw-spark path { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linejoin: round; }
+.fw-hdg { display: inline-block; font-style: normal; color: var(--accent); }
+.fw-log { margin: 0; padding: 6px 12px 8px; border-top: 1px solid var(--line); color: var(--ink-2); }
+@media (max-width: 760px) { .fw-dock { bottom: 8px; left: 8px; width: auto; right: 8px; } }
+
+/* v2.70 Live from the ISS (isslive.js) */
+.il-lede { margin: 0 0 8px; }
+.il-pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.il-frame { position: relative; aspect-ratio: 16 / 9; width: 100%; border-radius: 10px; overflow: hidden; background: #050b14 url("../textures/earth-loading.jpg") center / cover; }
+.il-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.il-play { position: absolute; inset: 0; margin: auto; width: max-content; height: max-content; padding: 10px 18px; border: 0; border-radius: 999px; background: rgba(5, 11, 20, .78); color: #fff; font-weight: 700; cursor: pointer; }
+.il-play:hover, .il-play:focus-visible { background: rgba(5, 11, 20, .92); outline: 2px solid #fff; outline-offset: 2px; }
+.il-note { color: var(--ink-2); margin: 8px 0 0; }
+.il-play small { display: block; font-weight: 400; font-size: 11px; opacity: .85; margin-top: 2px; }

@@ -17,7 +17,7 @@
 
 <sub><a href="https://normansrule.github.io/global-intelligence-atlas/">Website</a> · <a href="#-get-the-app">Install it from the browser, or which download to pick</a></sub>
 
-[![Version](https://img.shields.io/badge/version-2.68.0-1f4e9c)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.70.0-1f4e9c)](CHANGELOG.md)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 [![Deploy to Pages](https://github.com/Normansrule/global-intelligence-atlas/actions/workflows/pages.yml/badge.svg)](https://github.com/Normansrule/global-intelligence-atlas/actions/workflows/pages.yml)
 [![Tests](https://github.com/Normansrule/global-intelligence-atlas/actions/workflows/tests.yml/badge.svg)](https://github.com/Normansrule/global-intelligence-atlas/actions/workflows/tests.yml)
@@ -46,6 +46,25 @@
 <sub>Global Intelligence Atlas (GIA) is built on the basis of <a href="https://github.com/koala73/worldmonitor">World Monitor</a> by Elie Habib.</sub>
 
 </div>
+
+---
+
+## ✈️ New in v2.70: Flight watch and Live from the ISS
+
+<p align="center"><img src="site/docs-media/v270-watch-iss.jpg" alt="The globe over the west coast of North America with live flights. Bottom left, the Flight watch dock lists two watched flights with their height, speed and heading. Right, the Live from the ISS panel: three camera choices, a Play button over a picture of the Earth, and a note that the station is over the Pacific Ocean right now." width="900"></p>
+
+- **Flight watch:** press Watch on up to eight plane cards and follow them side by side, with a note when one squawks an emergency, lands, takes off or drops out of the feed.
+- **Live from the ISS:** three live cameras outside the space station next to where it is now; nothing loads from YouTube until you press Play. Both after Osiris.
+
+---
+
+## ⚡ New in v2.69: faster start-up, Sites at risk and Style studio
+
+<p align="center"><img src="site/docs-media/v269-sites-studio.jpg" alt="Left: the Sites at risk panel with twelve example places checked: 3 High (Kyiv inside a conflict zone, Santiago and Tokyo near strong earthquakes) and 9 Clear, each with its reasons, and the places pinned on the globe. Right: the Style studio with the Vivid preset chosen: violet accent, larger words, round corners and sliders for the globe's brightness, contrast and colour." width="900"></p>
+
+- **Starts faster:** the first seconds now fetch 7.8 MB instead of 13.9 MB: the cameras start as positions only, no file is downloaded twice, and the loading screen has its own small Earth.
+- **Sites at risk:** your own list of places checked against the week's earthquakes, fires, disaster alerts, storms, volcanoes, floods and conflict zones, each with a level, its reasons, a pin and a CSV to save.
+- **Style studio:** accent colour, size of the words, corners and the globe picture's look, with presets; both after Osiris.
 
 ---
 
@@ -914,7 +933,9 @@ Fifteen lessons on the [Learn page](https://normansrule.github.io/global-intelli
 | v2.10 | The Global Intelligence Atlas (GIA) repository launch: this README, browser tuning, release branding |
 | v2.11 | Cameras from 22 more agencies and Osiris's worldwide webcam list, the rest of World Monitor's map datasets, markers that share a spot, economy, property and industry |
 | v2.12 | A News tab: headlines from 16 publishers' own feeds around the world and free live news channels from broadcasters' official streams |
-| **v2.68** | **Where was this? gives a radius you can defend: a circle on the globe holding 80 % of the clues' weight, with the evidence for and against** |
+| **v2.70** | **Flight watch (up to eight flights side by side, with emergency, landing and lost alerts) and Live from the ISS** |
+| v2.69 | Faster start-up (7.8 MB instead of 13.9 MB), Sites at risk for your own list of places, Style studio |
+| v2.68 | Where was this? gives a radius you can defend: a circle on the globe holding 80 % of the clues' weight, with the evidence for and against |
 | v2.67 | NASA data in three tools: an asteroid tracker in the space view, an exoplanet hunter, a fire map for any of the last 7 days |
 | v2.66 | Motion after anime.js: cards that assemble themselves, a front page whose dots ripple and orbits draw themselves, Calm motion |
 | v2.65 | Transit routes and whole networks (click a bus or tram for its line and stops), a click that zooms to fit the thing, landing gear to scale, GitHub checks green again |

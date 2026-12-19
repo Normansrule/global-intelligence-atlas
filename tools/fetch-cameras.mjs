@@ -4,6 +4,7 @@
 // Runs daily in GitHub Actions (.github/workflows/data.yml). Each source is optional: if one is down,
 // the others are still written. Only camera metadata is stored; images always load from the agency.
 import { writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { writeCameraPoints } from './camera-points.mjs';
 // v2.11: sources adapted from Osiris (simplifaisoul, MIT), one module per region in tools/cameras/.
 import { sources as northAmerica } from './cameras/north-america.mjs';
 import { sources as westAsiaPacific } from './cameras/west-asia-pacific.mjs';
@@ -298,4 +299,5 @@ if (process.env.GITHUB_STEP_SUMMARY) {
 }
 if (!cams.length) { console.error('No cameras collected; leaving the existing file alone.'); process.exit(prev ? 0 : 1); }
 writeFileSync(OUT, JSON.stringify({ generatedAt: now, sources, cams }));
+writeCameraPoints(OUT, OUT.replace('cameras.json', 'cameras-pts.json')); // v2.69 the small file the globe starts with
 console.log(`wrote ${cams.length} cameras to ${OUT}`);

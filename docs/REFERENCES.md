@@ -360,6 +360,8 @@ International Air Transport Association. (2024, January 31). *Air travel demand 
 
 International Atomic Energy Agency. (n.d.). *Power Reactor Information System (PRIS)* [Data set]. https://pris.iaea.org
 
+International Civil Aviation Organization. (2014). *Annex 10 to the Convention on International Civil Aviation: Aeronautical telecommunications: Vol. IV. Surveillance and collision avoidance systems* (5th ed.). https://store.icao.int/en/annex-10-aeronautical-telecommunications-volume-iv-surveillance-and-collision-avoidance-systems
+
 International Civil Aviation Organization. (n.d.). *Aircraft type designators* (Doc 8643). https://www.icao.int/publications/DOC8643/Pages/Search.aspx
 
 International Electrotechnical Commission. (n.d.). *World plugs*. https://www.iec.ch/world-plugs
@@ -740,6 +742,8 @@ Seager, S., & Mallén-Ornelas, G. (2003). A unique solution of planet and star p
 
 Sectigo. (n.d.). *crt.sh: Certificate search* [Data set]. Retrieved October 14, 2026, from https://crt.sh
 
+Sen. (2026). *Live 4K video of Earth from the International Space Station* [Video stream]. YouTube. Retrieved December 18, 2026, from https://www.youtube.com/watch?v=fO9e9jnhYK8
+
 Sidhu, B. (2026). *God’s Eye View* [Computer software]. GitHub. https://github.com/bilawalsidhu/gods-eye-view
 
 Simon, B. (2019). *folio-2019* [Computer software]. GitHub. https://github.com/brunosimon/folio-2019
@@ -1029,7 +1033,9 @@ Zippenfenig, P. (2023). *Open-Meteo.com weather API* [Computer software]. Zenodo
 | (Fintraffic, n.d.) | Live ships in the Baltic and Finnish road cameras. | CC BY 4.0 — Fintraffic / digitraffic.fi |
 | (The Space Devs, n.d.) | Upcoming and recent rocket launches, pads and webcasts, and the launch page: flight timeline, rocket, booster, crew and pad records. | Free API (15 requests/hour anonymous); community data |
 | (Global Disaster Alert and Coordination System, n.d.) | Orange and red disaster alerts. | Free public alerts; cite GDACS |
-| (simplifaisoul, 2026) | Design of the Intelligence toolkit (domain, network, vulnerability, sanctions and wallet lookups), the conflict-zone list in the conflict monitor, and the camera source list (tools/cameras/, v2.11). | MIT |
+| (simplifaisoul, 2026) | Design of the Intelligence toolkit (domain, network, vulnerability, sanctions and wallet lookups), the conflict-zone list in the conflict monitor, and the camera source list (tools/cameras/, v2.11); v2.69: the ideas for Sites at risk (its supplier risk overlay) and Style studio; v2.70: the ideas for Flight watch (its FlightWatchPanel) and Live from the ISS (its SpaceCam, with the three stream ids it found playable in other sites). | MIT |
+| (International Civil Aviation Organization, 2014) | v2.70 Flight watch: the emergency transponder codes 7500, 7600 and 7700. | Cited, not copied |
+| (Sen, 2026) | v2.70 Live from the ISS: three live camera streams from outside the station, loaded only when the viewer presses Play. | © each publisher; played in their own YouTube player (youtube-nocookie.com), not copied |
 | (Google, n.d.) | Domain Name System (DNS) records in the Intelligence toolkit. | Google Public DNS terms of service |
 | (Hollenbeck & Newton, 2015) | Who registered a domain, internet address block or network, and when. | Public registration data; each registry’s terms apply |
 | (Sectigo, n.d.) | Security certificates and subdomains of a domain. | Free public service |

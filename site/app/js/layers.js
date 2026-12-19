@@ -259,7 +259,7 @@ export const LAYERS = [
         title: p.name, sub: p.snapshot ? `Offline snapshot — positions as if it were ${p.snapshotEpoch?.toISOString().slice(0, 10)}` : 'Live from CelesTrak elements',
         rows: [['Altitude', `${Math.round(p.altKm)} km`], ['Speed', `${p.speedKms?.toFixed(2)} km/s (${Math.round(p.speedKms * 3600).toLocaleString()} km/h)`],
           ['Orbital period', `${per.toFixed(1)} min — ${(1440 / per).toFixed(1)} orbits a day`], ['NORAD id', p.norad], ['Position', `${fmtLat(p.lat)}, ${fmtLng(p.lng)}`]],
-        html: satHtml(p), wiki: purposeOf(p.name, p.group).wiki,
+        html: (/ISS \(ZARYA\)|^ISS$/.test(p.name) ? '<p class="row"><button class="btn" data-isslive="0">Live video from the ISS</button></p>' : '') + satHtml(p), wiki: purposeOf(p.name, p.group).wiki, // v2.70
         /** The satellite page: what it is, live speed and light, its orbit to scale, where next, what it sees, its record (satdetail.js). */
         async fill(stillOpen) { const gi = window.gia; await satFill(p, { stillOpen, countryAt: (a, b) => gi.countryAt(a, b), refresh: () => gi.refreshLayer('stations', { soft: true }) }); },
         body: 'At this height the station is still inside a thin trace of atmosphere, so drag slowly lowers its orbit and it needs periodic re-boosts. The yellow line is its ground track: the orbit stays fixed in space while Earth turns underneath, so each pass shifts about 23° west.',

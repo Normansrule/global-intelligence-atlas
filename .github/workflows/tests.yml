@@ -33,6 +33,18 @@ jobs:
           node tests/hilltop/test-hillmath.mjs
           AXE_JS=/tmp/axe/node_modules/axe-core/axe.min.js bash tests/e2e/run.sh test_v240.py | tee v240.log
           grep -q "SUMMARY 32 / 32" v240.log
+      - name: v2.70 Flight watch and Live from the ISS (after Osiris)
+        shell: bash
+        run: |
+          node tests/fw270/test-fw.mjs
+          AXE_JS=/tmp/axe/node_modules/axe-core/axe.min.js bash tests/e2e/run.sh test_v270.py | tee v270.log
+          grep -q "SUMMARY 19 / 19" v270.log
+      - name: v2.69 faster start-up, Sites at risk and Style studio (after Osiris)
+        shell: bash
+        run: |
+          node tests/sites269/test-sites.mjs
+          AXE_JS=/tmp/axe/node_modules/axe-core/axe.min.js bash tests/e2e/run.sh test_v269.py | tee v269.log
+          grep -q "SUMMARY 17 / 17" v269.log
       - name: v2.68 a radius you can defend in Where was this? (circle holding 80 % of the clues' weight, evidence for and against)
         shell: bash
         run: |

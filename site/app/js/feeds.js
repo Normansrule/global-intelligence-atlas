@@ -176,11 +176,19 @@ export async function getSnapshot(id, name, { type = 'json', ttl = 60_000, branc
 }
 
 /** Load a file that ships with the site (relative to app/). */
+// v2.69 speed: two callers asking for the same file at once (the breadcrumbs and the Countries layer both want
+// countries.geojson at start-up) share one download instead of fetching it twice.
+const pending = new Map();
 export async function getLocal(path, type = 'json') {
   if (cache.has(path)) return cache.get(path).v;
-  const res = await fetch(path);
-  if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
-  const v = type === 'text' ? await res.text() : await res.json();
-  cache.set(path, { t: Date.now(), v });
-  return v;
+  const key = `${type} ${path}`; if (pending.has(key)) return pending.get(key);
+  const p = (async () => {
+    const res = await fetch(path);
+    if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
+    const v = type === 'text' ? await res.text() : await res.json();
+    cache.set(path, { t: Date.now(), v });
+    return v;
+  })();
+  pending.set(key, p); p.then(() => pending.delete(key), () => pending.delete(key));
+  return p;
 }

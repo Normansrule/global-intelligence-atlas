@@ -6,6 +6,7 @@
 // with distances and the light-speed delay of each hop. All from public data; no people are tracked.
 import { THREE } from '../vendor/vendor.min.mjs';
 import { getLocal } from './feeds.js';
+import { camerasFull } from './cameras.js';
 import { haversineKm, fmtLat, fmtLng } from './astro.js';
 import { worldMonitorData } from './layers.js';
 import { loadGroup, positions } from './satellites.js';
@@ -72,7 +73,7 @@ export function installTrace(api) {
     const plants = nearest(D.plants, lat, lng, 60, 150).sort((a, b) => b.it.mw - a.it.mw);
     const airport = nearest(D.airports, lat, lng, 1)[0];
     const radio = nearest(D.radios, lat, lng, 1)[0];
-    const camsAll = state.data.cameras?.cams ?? (await getLocal('data/cameras.json').then((d) => d.cams.map(([id, name, la, lo, img, stream, si]) => ({ id, name, lat: la, lng: lo, img, source: d.sources[si]?.name }))).catch(() => []));
+    const camsAll = (await camerasFull(state).catch(() => null))?.cams ?? []; // v2.69 the full list, shared with the camera layer
     const cams = nearest(camsAll, lat, lng, 3, 50);
     const flights = (state.data.aircraft?.ac ?? []).filter((a) => haversineKm(lat, lng, a.lat, a.lng) < 100);
     const groups = await Promise.all(['stations', 'visual', 'gps-ops', 'weather'].map((g) => loadGroup(g).then((x) => (x.snapshot ? null : x)).catch(() => null)));

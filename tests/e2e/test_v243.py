@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.68');localStorage.setItem('gia-theme','%s')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.70');localStorage.setItem('gia-theme','%s')}catch(e){}"
 AXE_PATHS=[os.environ.get('AXE_JS', ''), '/tmp/axe/node_modules/axe-core/axe.min.js', '/tmp/claude-0/axe/node_modules/axe-core/axe.min.js']
 AXE_SHA='b511cd9dec01c76f4b2ad1723b66b6db37d4c2eb4ed199076e1829d9ee7b75e3'
 AXE=next((open(p).read() for p in AXE_PATHS if p and os.path.exists(p)), None)
@@ -26,7 +26,7 @@ with sync_playwright() as p:
         pg.goto('http://localhost:8765/app/#@50,0,1.4&l=sun,borders,aircraft', wait_until='commit')
         pg.wait_for_function("() => window.gia && gia.analyst && gia.analyst() && gia.state.chan?.aircraft && gia.state.data.aircraft?.ac?.length", timeout=60000); pg.wait_for_timeout(2500)
         if theme == 'dark':
-            check('version 2.68', pg.evaluate("() => gia.VERSION")=='2.68')
+            check('version 2.70', pg.evaluate("() => gia.VERSION")=='2.70')
             # ------------------------------------------------------------ the Analyst, from the key
             pg.evaluate("() => document.activeElement?.blur()"); pg.keyboard.press('a'); pg.wait_for_timeout(500)
             check('A opens the Analyst with the question box focused and examples', pg.evaluate("() => document.activeElement?.id === 'an-q' && document.querySelectorAll('.an-ex .chip-q').length >= 5"))

@@ -4,6 +4,23 @@ Release notes for Global Intelligence Atlas (GIA), newest first. Versions before
 
 ---
 
+## ✈️ v2.70: Flight watch and Live from the ISS (after Osiris)
+
+- **Flight watch:** press **Watch** on a plane card to keep it in a small dock at the bottom left of the globe, up to eight flights side by side: height (or flight level), speed, heading, and a line of its height over the last hour. A note comes up when one squawks an emergency code (7500, 7600, 7700), lands, takes off, drops out of the feed for 5 minutes or comes back. Click a row to go to that flight; × takes it off; the list is kept in this browser. After Osiris's FlightWatchPanel; Track (F) still follows one flight with the camera.
+- **Live from the ISS (Tools → Flights and space, the ISS card, the space stations panel):** three live cameras outside the International Space Station, with where the station is over right now. Nothing loads from YouTube until you press Play (youtube-nocookie.com); each camera has a link to watch it on YouTube itself. After Osiris's SpaceCam.
+- **GitHub Tests check:** the v2.66 motion test that failed on the published v2.68 (it looked at one moment that a slow runner could miss) now watches every frame for up to 2 seconds.
+
+---
+
+## ⚡ v2.69: faster start-up, Sites at risk and Style studio (after Osiris)
+
+- **Starts faster:** the globe now opens with the 36,000 traffic cameras as positions only (155 kB instead of about 1 MB compressed) and loads their names and pictures when you zoom in or open one; two parts of the app asking for the same file now share one download; the loading screen's Earth is a 27 kB picture of its own. The files fetched in the first seconds fell from 13.9 MB to 7.8 MB.
+- **Sites at risk (Tools → Monitor):** paste or open your own list of places (a spreadsheet saved as CSV, GeoJSON, or "name, lat, lng" lines) and each is checked against the last week's earthquakes, fire hot spots, disaster alerts, storms, volcanoes, floods and conflict zones: High, Elevated, Watch or Clear, with the reasons and distances, a pin on the globe and a CSV to save. After the supplier risk overlay in Osiris; the list stays in your browser.
+- **Style studio (Tools → Look):** pick the accent colour (six, each readable in day and night), the size of the words, the corners, and the globe picture's brightness, contrast and colour, or start from a preset (Night ops, Vivid, Calm, Large print). After Osiris's Style Studio; applied before the first paint, so there is no flash.
+- **What else from Osiris, and what not:** almost everything Osiris does was already in the atlas; its Telegram war-channel feed, people lookups, port scanner and paid-key prediction engine are left out on purpose (docs/ASSUMPTIONS.md, v2.69).
+
+---
+
 ## 📍 v2.68: a radius you can defend in Where was this?
 
 - **A radius, not just a country:** Where was this? now says how far its answer can be trusted: "within 325 km of the middle of Japan, on 80 % of the clues' weight", and draws that circle on the globe as a dashed ring. A city the photo AI is sure of narrows it to the city; a position in the file, to about 50 m.

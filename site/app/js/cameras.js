@@ -15,6 +15,23 @@ const tip = (t, s = '') => `<div class="tip"><b>${t}</b>${s ? `<span>${s}</span>
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const inView = (v, lat, lng) => Math.abs(lat - v.lat) * 111 < v.radiusKm && haversineKm(v.lat, v.lng, lat, lng) < v.radiusKm; // cheap latitude test first
 
+// v2.69 speed: the globe starts with cameras-pts.json (positions only, 155 kB compressed, built by
+// tools/camera-points.mjs) and loads the full list (names, pictures, streams; about 1 MB) only when something needs
+// it: zooming in, opening a camera, a search, a city close-up. camerasFull() is that one shared load; when it lands it
+// takes the place of the light list in state.data.cameras, so every later reader sees the full one.
+let fullP = null;
+const fullOf = (d) => { const src = d.sources.map((s) => s.name); return { at: d.generatedAt, src: d.sources, cams: d.cams.map(([id, name, lat, lng, img, stream, si, extra]) => ({ id, name, lat, lng, img, stream, source: src[si], extra })) }; };
+export function camerasFull(state = null) {
+  const cur = state?.data?.cameras; if (cur && !cur.light) return Promise.resolve(cur);
+  fullP ??= getLocal('data/cameras.json').then(fullOf).catch((e) => { fullP = null; throw e; });
+  return fullP.then((f) => { if (state?.data?.cameras?.light) state.data.cameras = f; return f; });
+}
+/** The full camera a light dot stands for: same place in the list, checked by position (the two files can be a day apart). */
+export async function camFor(c, state) {
+  if (!c || c.name != null || !Number.isInteger(c.i)) return c;
+  const f = await camerasFull(state); const same = (x) => x && Math.abs(x.lat - c.lat) <= 0.0015 && Math.abs(x.lng - c.lng) <= 0.0015; // a thousandth of a degree, rounded either way
+  return same(f.cams[c.i]) ? f.cams[c.i] : f.cams.find(same) ?? null;
+}
 let camTimer = null; let hls = null;
 export function stopCameraMedia() { clearInterval(camTimer); camTimer = null; if (hls) { hls.destroy(); hls = null; } }
 
@@ -23,14 +40,19 @@ export function camerasLayer(api) {
   return {
     id: 'cameras', group: 'cams', label: 'Live traffic cameras', swatch: '#7ed6c4', on: false, viewDependent: true, pin: 'camera',
     sources: ['caltrans', 'nycdot', 'tfl', 'hktd', 'digitraffic', 'on511', 'ab511', 'autobahn', 'drivebc', 'nzta', 'twfreeway', 'qc511', 'nswlive', 'vegagerdin', 'dgt', 'az511', 'fl511', 'ga511', 'drivenc', 'la511', 'yegtraffic', 'indot', 'midrive', 'wsdot', 'ottawatraffic', 'torontocams', 'transtar', 'ndot', 'udot', 'odot', 'ltasg', 'mlitriver', 'autostrade', 'trafikverket', 'nadmorski24', 'eurocams', 'osiris', 'otcm'],
-    async load() {
-      const d = await getLocal('data/cameras.json').catch(() => { throw new Error('the camera list has not been collected yet — run the “Refresh camera data” workflow once (see the README)'); });
-      const src = d.sources.map((s) => s.name);
-      return { at: d.generatedAt, src: d.sources, cams: d.cams.map(([id, name, lat, lng, img, stream, si, extra]) => ({ id, name, lat, lng, img, stream, source: src[si], extra })) };
+    async load(opts, ctx) {
+      const none = () => { throw new Error('the camera list has not been collected yet — run the “Refresh camera data” workflow once (see the README)'); };
+      if (fullP || (ctx?.view?.altitude ?? 9) < 1.2) return camerasFull().catch(none);
+      try { // v2.69 positions only, until something needs the rest
+        const d = await getLocal('data/cameras-pts.json'); const p = d.p; const cams = new Array(d.n);
+        for (let i = 0; i < d.n; i++) cams[i] = { lat: p[2 * i] / 1000, lng: p[2 * i + 1] / 1000, i };
+        return { at: d.generatedAt, src: d.sources, cams, light: true };
+      } catch { return camerasFull().catch(none); }
     },
     channels(d, ctx) {
       const v = ctx.view;
-      const near = v.altitude < 1.2 ? d.cams.filter((c) => inView(v, c.lat, c.lng)).slice(0, 1500) : [];
+      if (d.light && v.altitude < 1.2) { camerasFull(api.state).then(() => api.refreshLayer('cameras', { soft: true })).catch(() => {}); } // names and pictures for the dots in view
+      const near = v.altitude < 1.2 && !d.light ? d.cams.filter((c) => inView(v, c.lat, c.lng)).slice(0, 1500) : [];
       return {
         particles: (d._particles ??= [{ color: '#7ed6c4', size: 1.4, pts: d.cams.map((c) => ({ lat: c.lat, lng: c.lng, alt: 0.001 })) }]), // memoised: a new particle set would force a shader rebuild
         points: near.map((c) => ({ lat: c.lat, lng: c.lng, alt: 0.004, r: 0.06, color: '#7ed6c4', tip: tip(esc(c.name), `${esc(c.source)} · click for the live view`), ref: { layer: 'cameras', d: c }, label: c.name })),
@@ -38,7 +60,7 @@ export function camerasLayer(api) {
       };
     },
     describeLayer: (d) => ({ rows: [['Cameras', d.cams.length.toLocaleString()], ['Collected', new Date(d.at).toUTCString()], ...d.src.map((s) => [s.name, `${s.count.toLocaleString()} cameras`])] }),
-    open: (c) => openCamera(c, api),
+    open: (c) => (c?.name == null && Number.isInteger(c?.i) ? camFor(c, api.state).then((f) => f && openCamera(f, api)) : openCamera(c, api)),
     learn: {
       what: 'Public road cameras published by transport agencies: California, Washington, Oregon, Nevada, Utah, Arizona, Texas, Louisiana, Florida, Georgia, North Carolina, Indiana, Michigan and New York City; British Columbia, Alberta, Ontario, Québec, Edmonton, Ottawa and Toronto; London, Finland, Germany, Spain, Italy, Sweden, Poland, Iceland and the Balkans; Hong Kong, Taiwan, Singapore and Japan; New Zealand and New South Wales. Zoom in to see camera pins; click one to watch it. Most show a still image that refreshes every 15 seconds; many Caltrans cameras stream live video, London’s JamCams play a short recent clip and Taiwan’s freeway cameras are live motion pictures. Mainland China’s road agencies publish no open camera feeds, so Hong Kong and Taiwan are the cameras in the region.',
       how: 'Agencies publish open lists of their cameras with a snapshot address. A GitHub Action collects the lists every day into one file for this site; the pictures themselves always come straight from the agency when you open a camera, so they are as fresh as the agency makes them.',

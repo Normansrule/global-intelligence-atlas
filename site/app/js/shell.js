@@ -96,6 +96,7 @@ export function installShell(x) {
       <div class="toolgrid">
         <button class="tool" data-tool="firemap">${g('flame', '#ff6a3c')}<b>NASA fire map</b><small>Any of the last 7 days: NASA's satellite picture, its fire detections and the named fires.</small></button>
         <button class="tool" data-tool="wildfires">${g('flame', '#ff9a3c')}<b>Wildfire tracker</b><small>The biggest fires now, how they spread, and the view from the ground.</small></button>
+        <button class="tool" data-tool="sites">${g('pin', '#ffcf7a')}<b>Sites at risk</b><small>Your own list of places checked against quakes, fires, alerts, storms and conflict.</small></button>
         <button class="tool" data-watch="open">${g('alert', '#e3b55b')}<b>Watch areas</b><small>Get notified about quakes, alerts, emergencies and fires in places you choose.</small></button>
         <button class="tool" data-health="open">${g('server', '#7ed6c4')}<b>Data health</b><small>Is every source working? Last update, counts and errors.</small></button>
         <button class="tool" data-offline="open">${g('server', '#e3b55b')}<b>Offline kit</b><small>What works with no internet, save it all, where am I.</small></button>
@@ -105,6 +106,7 @@ export function installShell(x) {
         <button class="tool" data-board="1">${g('plane', '#8ecbff')}<b>Flights board</b><small>Fastest, highest, emergencies.</small></button>
         <button class="tool" data-ride="on">${g('sat', '#ffd37a')}<b>Ride with the ISS</b><small>The camera follows the station.</small></button>
         <button class="tool" data-tool="exoplanets">${g('sun', '#ffd27a')}<b>Exoplanet hunter</b><small>Every planet found round another star, and a hunt for one yourself.</small></button>
+        <button class="tool" data-isslive="0">${g('camera', '#9fe6ff')}<b>Live from the ISS</b><small>Video from cameras outside the station, with where it is now.</small></button>
         <button class="tool" data-dock>${g('rocket', '#7ef0b0')}<b>Dock with the ISS</b><small>Fly a capsule to its docking port.</small></button>
         <button class="tool" data-tool="find">${g('plane', '#e3b55b')}<b>Find a flight</b><small>Callsign, airline, registration or type.</small></button>
         <button class="tool" data-wall="1">${g('camera', '#7ed6c4')}<b>Camera wall</b><small>Every live camera in view.</small></button>
@@ -114,6 +116,10 @@ export function installShell(x) {
         <button class="tool" data-tool="clock">${g('clock', '#9fe6ff')}<b>World clock</b><small>The time in 16 cities, and when their working hours overlap.</small></button>
         <button class="tool" data-tool="time">${g('sun', '#ffd37a')}<b>Time machine</b><small>Run the planet forwards or back, up to 7 days.</small></button>
         <button class="tool" data-start="replay">${g('quake', '#f79d5c')}<b>Replay quakes</b><small>A week of earthquakes at an hour a second.</small></button>
+      </div>
+      <h4>Look</h4>
+      <div class="toolgrid">
+        <button class="tool" data-tool="studio">${g('eye', '#c4adff')}<b>Style studio</b><small>Accent colour, size of the words, corners and the globe's picture.</small></button>
       </div>
       <h4>Share and keep</h4>
       <div class="toolgrid">
