@@ -10,7 +10,7 @@ res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.70');localStorage.setItem('gia-theme','dark')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.76');localStorage.setItem('gia-theme','dark')}catch(e){}"
 spec = importlib.util.spec_from_file_location('fwe', os.path.join(ROOT, 'tools', 'fetch-where-examples.py')); fwe = importlib.util.module_from_spec(spec); spec.loader.exec_module(fwe)
 PIC = fwe.strip_app_segments(open(os.path.join(ROOT, 'site', 'docs-media', 'download.jpg'), 'rb').read())
 TMP = os.path.join(SHOTS, 'v261-files'); os.makedirs(TMP, exist_ok=True)
@@ -50,7 +50,7 @@ with sync_playwright() as p:
     pg.on('console', lambda m: shader.append(m.text[:200]) if 'Shader Error' in m.text or 'not compiled' in m.text else None)
     pg.goto('http://localhost:8765/app/#@30,10,2.2&l=quakes,cities', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.globe && gia.scenes", timeout=60000); pg.wait_for_timeout(2500)
-    check('version 2.70', pg.evaluate("() => gia.VERSION")=='2.70')
+    check('version 2.76', pg.evaluate("() => gia.VERSION")=='2.76')
     shown = """() => Object.fromEntries(['#detect', '#hud', '#crumbs'].map((s) => { const e = document.querySelector(s); return [s, !!e && !e.hidden && getComputedStyle(e).display !== 'none']; }))"""
     # ---- overlays in space
     pg.keyboard.press('d'); pg.wait_for_timeout(400); pg.keyboard.press('5'); pg.wait_for_timeout(600)

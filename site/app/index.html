@@ -101,6 +101,7 @@
   <link rel="modulepreload" href="js/theme.js" />
   <link rel="modulepreload" href="js/cosmos.js" />
   <link rel="modulepreload" href="js/gevtools.js" />
+  <link rel="modulepreload" href="js/pegman.js" />
   <link rel="modulepreload" href="js/photos.js" />
   <link rel="modulepreload" href="js/tracker.js" />
   <link rel="modulepreload" href="js/analyst.js" />
@@ -119,6 +120,7 @@
   <link rel="modulepreload" href="js/flightstatus.js" />
   <link rel="modulepreload" href="js/surroundings.js" />
   <link rel="modulepreload" href="js/ais.js" />
+  <link rel="modulepreload" href="js/shipfleet.js" />
   <link rel="modulepreload" href="js/citytiles.js" />
   <link rel="modulepreload" href="js/redaction.js" />
   <link rel="modulepreload" href="js/photo-osint.js" />
@@ -137,6 +139,7 @@
   <link rel="modulepreload" href="js/economy.js" />
   <link rel="modulepreload" href="js/dams.js" />
   <link rel="modulepreload" href="js/shipwrecks.js" />
+  <link rel="modulepreload" href="js/homes.js" />
   <link rel="modulepreload" href="js/bodies.js" />
   <link rel="modulepreload" href="js/landings.js" />
   <link rel="modulepreload" href="js/spacedetail.js" />
@@ -147,23 +150,28 @@
   <link rel="modulepreload" href="js/spacecraft.js" />
   <link rel="modulepreload" href="js/interstellar.js" />
   <link rel="modulepreload" href="js/gev.js" />
+  <link rel="modulepreload" href="js/svmath.js" />
   <link rel="modulepreload" href="js/trackmath.js" />
   <link rel="modulepreload" href="js/realism.js" />
+  <link rel="modulepreload" href="js/shipmodels.js" />
   <link rel="modulepreload" href="js/newsangles.js" />
   <link rel="modulepreload" href="js/osint-core.js" />
+  <link rel="modulepreload" href="js/planemodels-more.js" />
   <link rel="modulepreload" href="js/landscape.js" />
   <link rel="modulepreload" href="js/planeflight.js" />
   <link rel="modulepreload" href="js/flightstatusmath.js" />
   <link rel="modulepreload" href="js/plss.js" />
+  <link rel="modulepreload" href="js/homesmath.js" />
   <!-- preload:end -->
   <link rel="manifest" href="../manifest.webmanifest" />
   <link rel="apple-touch-icon" href="../icons/icon-192.png" />
 </head>
 <body class="left-open">
+  <a class="skip" href="#" data-tool="maplist">Skip to a list of what is in view</a>
   <header class="topbar">
     <a class="brand" href="#" id="brand" title="Back to the whole Earth">
       <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" /><path d="M5 32h54M32 5c11 9 11 45 0 54M32 5c-11 9-11 45 0 54" /></svg>
-      <span>Global Intelligence Atlas</span><small class="ver">v2.70</small>
+      <span>Global Intelligence Atlas</span><small class="ver">v2.76</small>
     </a>
     <form class="search" id="search" role="search">
       <label class="sr" for="q">Search places and layers</label>
@@ -261,6 +269,7 @@
       <button id="locate" title="Go to my location" aria-label="Go to my location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
       <button id="space-open" data-space="system" title="Fly out into the solar system: every planet where it is now" aria-label="Fly into space"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10" ry="3.6" transform="rotate(-24 12 12)"/></svg></button>
       <button id="tilt" title="Hilltop view: stand on the hills and look across the city in 3D (V). Shift + drag up or down tilts the globe by hand" aria-label="Hilltop view: tilt into 3D" aria-pressed="false"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 8 8h8l5 10z"/><path d="M6 13h12M10.5 8 9 18M13.5 8 15 18"/></svg></button>
+      <button id="pegman" class="pegman" title="Drop in: drag the figure onto the map to walk through street-level pictures or see the spot in everyone’s photos. Click it to drop in at the middle of the view (P)" aria-label="Drop in: street view and photo view of a spot (P). Drag onto the map, or press to drop in at the middle" aria-pressed="false"><svg class="ui-i peg-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.6" r="2.4" fill="currentColor" stroke="none"/><path d="M12 7.8v6.6M12 9.6l-4.2 3.4M12 9.6l4.2 3.4M12 14.4l-3 6.4M12 14.4l3 6.4"/></svg></button>
       <button id="zin" title="Zoom in (+)" aria-label="Zoom in"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
       <button id="zout" title="Zoom out (−)" aria-label="Zoom out"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
       <div class="scalebar" id="scalebar" aria-hidden="true"><i></i><span></span></div>

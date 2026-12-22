@@ -10,7 +10,7 @@ res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
 ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.70');localStorage.setItem('gia-theme','dark')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.76');localStorage.setItem('gia-theme','dark')}catch(e){}"
 MOUNT="""async ([t, c, ground]) => { const fdb = await import('/app/js/flightdb.js'); await fdb.loadFlightDb(); window.__v250?.remove();
   const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:0;top:0;width:900px;z-index:9999;background:#000'; document.body.append(box); window.__v250 = box;
   const pv = await import('/app/js/planeview.js'); const P = pv.mountPlaneView(box, { lat: 51.47, lng: -0.45, altFt: ground ? 0 : 3000, ground, gs: 0, trk: 90, call: c, type: t });
@@ -22,7 +22,8 @@ credits=open(os.path.join(ROOT, 'site/app/models/aircraft/CREDITS.md')).read()
 models=sorted(f[:-4] for f in os.listdir(os.path.join(ROOT, 'site/app/models/aircraft')) if f.endswith('.glb'))
 check('every model file is credited with its FlightGear source', all(f'`{m}.glb`' in credits for m in models) and len(models) >= 35, (len(models), [m for m in models if f'`{m}.glb`' not in credits]))
 check('the models’ own licence (GPL-2.0) is in LICENSES', 'GNU GENERAL PUBLIC LICENSE' in open(os.path.join(ROOT, 'LICENSES/fr24-3d-models-GPL-2.0.txt')).read() and 'Version 2' in open(os.path.join(ROOT, 'LICENSES/fr24-3d-models-GPL-2.0.txt')).read())
-check('the set stays small enough to serve (under 45 MB with the v2.64 helicopters, none over 4 MB)', sum(os.path.getsize(os.path.join(ROOT, 'site/app/models/aircraft', m + '.glb')) for m in models) < 45e6 and max(os.path.getsize(os.path.join(ROOT, 'site/app/models/aircraft', m + '.glb')) for m in models) < 4e6)
+own=[m for m in models if not m.startswith('p-')]  # the v2.50 set, the helicopters (h-) and the business jets (j-); the v2.74 p- aircraft are checked by their own test
+check('the set stays small enough to serve (under 70 MB with the v2.74 helicopters, none over 4 MB)', sum(os.path.getsize(os.path.join(ROOT, 'site/app/models/aircraft', m + '.glb')) for m in own) < 70e6 and max(os.path.getsize(os.path.join(ROOT, 'site/app/models/aircraft', m + '.glb')) for m in models) < 4e6)
 with sync_playwright() as p:
     b=p.chromium.launch(args=ARGS)
     ctx=b.new_context(viewport={'width':1440,'height':900}); pg=ctx.new_page(); pg.route('**/*', handler); pg.add_init_script(INIT)
@@ -30,10 +31,10 @@ with sync_playwright() as p:
     pg.on('console', lambda m: csp.append(m.text) if 'Content Security Policy' in m.text and ('WebAssembly' in m.text or 'eval' in m.text) else None)
     pg.goto('http://localhost:8765/app/#@20,80,3.2&l=', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.globe", timeout=60000)
-    check('version 2.70', pg.evaluate("() => gia.VERSION")=='2.70')
+    check('version 2.76', pg.evaluate("() => gia.VERSION")=='2.76')
     t=pg.evaluate("""async () => { const pm = await import('/app/js/planemodels.js'); const files = [...new Set(Object.values(pm.REAL).map((r) => r[0]))];
       const ok = await Promise.all(files.map((f) => fetch(pm.realModel(Object.keys(pm.REAL).find((k) => pm.REAL[k][0] === f)).url, { method: 'HEAD' }).then((r) => r.ok, () => false)));
-      return { missing: files.filter((f, i) => !ok[i]), n: Object.keys(pm.REAL).length, w: pm.realModel('b77w'), a: pm.realModel('A320'), none: pm.realModel('B712') }; }""")
+      return { missing: files.filter((f, i) => !ok[i]), n: Object.keys(pm.REAL).length, w: pm.realModel('b77w'), a: pm.realModel('A320'), none: pm.realModel('T204') }; }""")
     check('every type in the table points at a model file that is there', not t['missing'] and t['n'] >= 60, t['missing'])
     check('a type with no model of its own names the relative it borrows (777-300ER → 777-300)', t['w']['file'] == 'b773' and t['w']['as'] == '777-300' and t['a']['as'] is None, t)
     check('…and a type with no model at all has none', t['none'] is None)
@@ -48,13 +49,13 @@ with sync_playwright() as p:
     check('a 777-300ER is drawn with the 777-300 model, stretched to its 73.9 m and saying so', r.get('file') == 'b773' and abs(r.get('L', 0) - 73.9) < 0.05 and 'close relative the 777-300' in s['note'], (r, s['note'][:200]))
     pg.wait_for_timeout(600); pg.screenshot(path=os.path.join(SHOTS, 'v250-b77w.png'), clip={'x':0,'y':0,'width':900,'height':640})
     s=pg.evaluate(MOUNT, ['EC35', 'CHX1', True])
-    check('the helicopter stands on its own skids (no added wheels)', (s.get('real') or {}).get('file') == 'heli' and not s.get('gear'), s)
-    s=pg.evaluate(MOUNT, ['B712', 'BAW117', True])
+    check('the helicopter stands on its own skids (no added wheels)', (s.get('real') or {}).get('file') == 'h-ec135' and not s.get('gear'), s)
+    s=pg.evaluate(MOUNT, ['T204', 'BAW117', True])
     check('a type with no model keeps the drawn one, with the airline’s name on the side', not s.get('real') and not s.get('realWanted') and s.get('name') and s.get('aerofoil'), s)
     pg.evaluate("() => window.__v250?.remove()")
     ctx.close()
     # ---------------------------------------------------------------- What's new
-    ctx=b.new_context(viewport={'width':1440,'height':900}, bypass_csp=True); pg=ctx.new_page(); pg.route('**/*', handler); pg.add_init_script(INIT.replace("'2.70'", "'2.49'"))
+    ctx=b.new_context(viewport={'width':1440,'height':900}, bypass_csp=True); pg=ctx.new_page(); pg.route('**/*', handler); pg.add_init_script(INIT.replace("'2.76'", "'2.49'"))
     pg.on('pageerror', lambda e: errors.append(str(e)))
     pg.goto('http://localhost:8765/app/#@20,80,3.2&l=', wait_until='commit'); pg.wait_for_function("() => /What’s new in v2\.[5-9][0-9]/.test(document.querySelector('#notes')?.textContent ?? '')", timeout=60000)
     check('What’s new leads with real 3D aircraft', pg.evaluate("() => /Real 3D aircraft/.test(document.querySelector('#notes')?.textContent ?? '')"))

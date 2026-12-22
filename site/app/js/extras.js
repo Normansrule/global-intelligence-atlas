@@ -54,6 +54,7 @@ export function installExtras(x) {
     c('Action', 'Camera wall for this view', () => x.openWall(), 'live cameras');
     c('Action', 'What’s new in this version', () => x.whatsNew());
     c('Action', 'Where was this? Find a place from a photo or a sound', () => x.where?.(), 'or drop a file on the globe, press W');
+    c('Action', 'Drop in: street view and photo view of the middle of the map', () => x.dropIn?.(), 'or drag the figure onto the map, press P');
     c('Action', 'Keyboard shortcuts', () => x.keys?.open(), 'every key, press ?');
     for (const l of LAYERS) c('Layer', `${state.on.has(l.id) ? 'Hide' : 'Show'} ${l.label}`, () => { x.toggleLayer(l.id, !state.on.has(l.id)); x.renderLayerPanel(); toast(`${state.on.has(l.id) ? 'Showing' : 'Hidden'}: ${l.label}`); }, l.group);
     for (const l of LAYERS) c('Learn', `About ${l.label}`, () => x.showLearn(l.id));

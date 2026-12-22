@@ -15,7 +15,7 @@ def axe(pg, ctx):
     except Exception: pass
     pg.evaluate(AXE)
     return pg.evaluate("async () => (await axe.run(%s, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'] }, resultTypes: ['violations'] })).violations.map((v) => v.id + ' ' + v.nodes.length + ' ' + v.nodes[0].target.join(' '))" % ctx)
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.70');if(!sessionStorage.getItem('t270')){localStorage.setItem('gia-theme','dark');localStorage.removeItem('gia-flightwatch');sessionStorage.setItem('t270','1')}}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.76');if(!sessionStorage.getItem('t270')){localStorage.setItem('gia-theme','dark');localStorage.removeItem('gia-flightwatch');sessionStorage.setItem('t270','1')}}catch(e){}"
 errors=[]; got=[]
 with sync_playwright() as p:
     b=p.chromium.launch(args=ARGS)
@@ -25,7 +25,7 @@ with sync_playwright() as p:
     pg.goto('http://localhost:8765/app/#@51,-20,1.6&l=borders,aircraft', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.boot && gia.boot.stats().gone", timeout=90000)
     pg.wait_for_function("() => (gia.state.data.aircraft?.ac ?? []).filter((a) => !a.ground && a.call).length > 3", timeout=60000); pg.wait_for_timeout(800)
-    check('version 2.70', pg.evaluate("() => gia.VERSION")=='2.70')
+    check('version 2.76', pg.evaluate("() => gia.VERSION")=='2.76')
     check('Flight watch is not loaded at start-up when nothing is watched', not any('flightwatch.js' in u for u in got) and not pg.evaluate("() => !!document.getElementById('fw-dock')"))
     ids=pg.evaluate("() => gia.state.data.aircraft.ac.filter((a) => !a.ground && a.call && a.altFt > 5000).slice(0, 3).map((a) => String(a.id))")
     # ---- the Watch button on a plane card

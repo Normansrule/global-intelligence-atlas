@@ -15,7 +15,7 @@ def axe(pg, ctx):
     except Exception: pass
     pg.evaluate(AXE)
     return pg.evaluate("async () => (await axe.run(%s, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'] }, resultTypes: ['violations'] })).violations.map((v) => v.id + ' ' + v.nodes.length + ' ' + v.nodes[0].target.join(' '))" % ctx)
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.70');if(!sessionStorage.getItem('t269')){localStorage.setItem('gia-theme','dark');localStorage.removeItem('gia-studio');localStorage.removeItem('gia-sites');sessionStorage.setItem('t269','1')}}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.76');if(!sessionStorage.getItem('t269')){localStorage.setItem('gia-theme','dark');localStorage.removeItem('gia-studio');localStorage.removeItem('gia-sites');sessionStorage.setItem('t269','1')}}catch(e){}"
 errors=[]; got=[]
 def tools(pg, key):
     pg.evaluate("() => { const r = document.querySelector('.rail [data-section=\"tools\"]'); if (document.body.classList.contains('left-open')) r.click(); r.click(); }"); pg.wait_for_timeout(400)
@@ -28,7 +28,7 @@ with sync_playwright() as p:
     pg.goto('http://localhost:8765/app/', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.boot && gia.boot.stats().gone", timeout=90000)
     pg.wait_for_function("() => gia.state.data.cameras", timeout=60000); pg.wait_for_timeout(800)
-    check('version 2.70', pg.evaluate("() => gia.VERSION")=='2.70')
+    check('version 2.76', pg.evaluate("() => gia.VERSION")=='2.76')
     # ---- start-up
     n=lambda s: sum(1 for u in got if u.split('?')[0].endswith(s))
     check('start-up: the globe starts with the light camera file (positions only), not the 6 MB list', n('/data/cameras-pts.json')==1 and n('/data/cameras.json')==0, [u for u in got if 'camera' in u])
@@ -40,7 +40,9 @@ with sync_playwright() as p:
     pg.wait_for_function("() => document.querySelector('#notes.open') && /Live camera/.test(document.querySelector('#notes').textContent)", timeout=30000)
     t=pg.evaluate("() => ({ title: document.querySelector('#notes h3')?.textContent ?? '', full: !gia.state.data.cameras.light })")
     check('clicking a dot opens that camera with its name (the full list loads then)', t['title'] and t['full'] and n('/data/cameras.json')==1, t)
-    pg.evaluate("() => gia.globe.pointOfView({ lat: 34.05, lng: -118.25, altitude: 0.3 }, 0)"); pg.wait_for_timeout(1500)
+    pg.evaluate("() => gia.globe.pointOfView({ lat: 34.05, lng: -118.25, altitude: 0.3 }, 0)")
+    try: pg.wait_for_function("() => (gia.state.chan.cameras?.points ?? []).some((p) => p.label)", timeout=30000)  # a slow runner takes a few seconds
+    except Exception: pass
     check('zoomed in, the cameras in view are named points again', pg.evaluate("() => (gia.state.chan.cameras?.points ?? []).filter((p) => p.label).length") > 0)
     pg.evaluate("() => gia.globe.pointOfView({ lat: 20, lng: 0, altitude: 2.4 }, 0)"); pg.wait_for_timeout(500)
     # ---- Sites at risk

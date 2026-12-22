@@ -3,7 +3,7 @@
 // boxes, the heads-up display's reticle and counts, the tracking reticle and bar, the where-am-I trail, the Future
 // view's card, the ISS ride chip, the hover tip); out in space, docking with the ISS, on a hilltop or in a fire's
 // ground view they mean nothing, so they go when you leave the globe and the ones that were on come back when you return.
-//   Scene: 'globe' | 'space' | 'dock' | 'hilltop' | 'fire', on <body data-scene>, so the style sheet hides what the
+//   Scene: 'globe' | 'space' | 'dock' | 'hilltop' | 'fire' | 'street' (v2.72), on <body data-scene>, so the style sheet hides what the
 //   JavaScript does not switch off (atlas.css "v2.61"). A tool that follows the globe camera (tracking, the ISS ride)
 //   is stopped rather than paused: coming back, the view is yours.
 
@@ -13,6 +13,7 @@ export function sceneOf(doc = document, inSpace = () => false) {
   if (shown('.dock')) return 'dock';
   if (shown('.ht-overlay')) return 'hilltop';
   if (shown('.fv-overlay')) return 'fire';
+  if (shown('.sv-overlay')) return 'street'; // v2.72 drop in
   if (inSpace() || doc.body.classList.contains('in-space')) return 'space';
   return 'globe';
 }

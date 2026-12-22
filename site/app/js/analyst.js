@@ -129,7 +129,7 @@ export function installAnalyst(x) {
     shell.show('tools', 'Analyst', `
       <form class="an-form" role="search" data-an-form="1"><label for="an-q" class="sr">Ask about what is on the globe</label>
         <input id="an-q" type="search" placeholder="Fastest planes in view" value="${esc(q)}" autocomplete="off" /><button class="btn" type="submit">Ask</button></form>
-      <div class="an-ex">${EXAMPLES.map((e) => `<button class="chip-q" data-an-q="${esc(e)}">${esc(e)}</button>`).join('')}</div>
+      <div class="an-ex" translate="no">${EXAMPLES.map((e) => `<button class="chip-q" data-an-q="${esc(e)}">${esc(e)}</button>`).join('')}</div>
       <div id="an-out">${result || '<p class="muted gev-hint">Counts and ranks what is loaded on the globe, on this device. Nothing is sent anywhere.</p>'}</div>`, 'tool:analyst');
     if (!q) setTimeout(() => document.getElementById('an-q')?.focus(), 50);
   }

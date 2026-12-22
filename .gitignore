@@ -8,3 +8,4 @@ live/
 __pycache__/
 tests/e2e/.intel/
 proxy/.wrangler/
+/*.log

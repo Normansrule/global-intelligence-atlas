@@ -10,14 +10,15 @@ PROBE="""async ([id, alt]) => {
   const it = arr[Math.floor(arr.length / 3)]; const lat = it.lat ?? it.geometry.coordinates[1]; const lng = it.lng ?? it.lon ?? it.geometry.coordinates[0];
   gia.globe.pointOfView({ lat, lng, altitude: alt }, 0); await new Promise((r) => setTimeout(r, 2500));
   const el = gia.globe.renderer().domElement; const W = el.clientWidth, H = el.clientHeight; const cam = gia.globe.camera();
-  const sc = gia.globe.getScreenCoords(lat, lng, 0); const v = new (cam.position.constructor)(); let near = 0;
+  const sc = gia.globe.getScreenCoords(it.lat ?? lat, it.lng ?? it.lon ?? lng, 0); // v2.73: a ship has moved on since
+ const v = new (cam.position.constructor)(); let near = 0;
   for (const sp of gia.markers.pool) { if (!sp.visible || !sp.userData.pin) continue; sp.getWorldPosition(v); v.project(cam);
     if (v.z < 1 && Math.hypot((v.x + 1) / 2 * W - sc.x, (1 - v.y) / 2 * H - sc.y) < 80) near++; }
   return near;
 }"""
 with sync_playwright() as p:
     b=p.chromium.launch(args=ARGS); pg=b.new_page(viewport={'width':1280,'height':800}); pg.route('**/*', handler)
-    pg.add_init_script("try{localStorage.setItem('global-intelligence-atlas-version','2.70')}catch(e){}")
+    pg.add_init_script("try{localStorage.setItem('global-intelligence-atlas-version','2.76')}catch(e){}")
     pg.goto('http://localhost:8765/app/#@30,-40,2.2&b=bluemarble&l=ships,quakes,power', wait_until='commit'); pg.wait_for_timeout(15000)
     for id in ['ships', 'quakes', 'power']:
         got = {alt: pg.evaluate(PROBE, [id, alt]) for alt in [0.3, 0.05, 0.01, 0.002, 0.0005, 0.00009]}

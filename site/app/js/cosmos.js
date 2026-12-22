@@ -688,7 +688,11 @@ export function installCosmos({ globe, now, earthMaterial, eclipse, watchEclipse
     starPts.visible = !!starInfo.ready && (st.sky || !!st.focus);
     const names = !!st.focus && st.starNames; if (names && !conInfo.ready) loadConstellations();
     conLines.visible = names && conInfo.ready;
-    for (const l of orbitLines()) l.visible = st.orbits || !!st.focus;
+    // v2.71 the whole solar system shows every path. Close to one body they crossed the picture as stray white streaks
+    // (comets', asteroids' and planets' paths seen edge-on from inside), so there only that body's own moons' paths
+    // are drawn, unless Orbits is switched on.
+    { const f = st.focus; const own = f && f !== 'system' ? (moonOrbits[f] ?? moonOrbits[hostOf(f)] ?? null) : null; const jov = f === 'jupiter' || hostOf(f) === 'jupiter';
+      for (const l of orbitLines()) l.visible = st.orbits || f === 'system' || (!!own && l.parent === own) || (jov && l.parent === jovian); }
     if (earthMesh) earthMesh.visible = !!st.focus;
   }
 
@@ -989,6 +993,62 @@ export function installCosmos({ globe, now, earthMaterial, eclipse, watchEclipse
       if (el.hidden === vis) el.hidden = !vis;
     }
   }
+  // v2.71 Pop-ups in space, as on the Earth: point at (or tab to) a name and a small card says what it is, how far
+  // it is right now and what a click does. One element, filled on demand; the names' title texts moved into it.
+  const tipEl = document.createElement('div'); tipEl.className = 'tip space-tip'; tipEl.setAttribute('role', 'tooltip'); tipEl.id = 'space-tip'; tipEl.hidden = true; host.appendChild(tipEl);
+  function tipHtml(el) {
+    if (el.dataset.site) { // v2.75 a landing site: who landed, when, and what it was
+      const [body, i] = el.dataset.site.split(':'); const x = LANDINGS[body]?.[Number(i)]; if (!x) return '';
+      const when = new Date(`${x.date}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+      return `<b>${esc(x.name)}</b><span class="st-kind">Landed on ${body === 'moon' ? 'the Moon' : esc(BODY[body]?.name ?? body)} · ${esc(x.who)} · ${when}</span><span>${esc(x.what)}</span><span class="st-do">Click for its story</span>`;
+    }
+    const id = el.dataset.space; const name = el.querySelector('span')?.textContent ?? '';
+    if (id && BODY[id]) {
+      const b = BODY[id]; const rows = [];
+      if (id !== 'earth' && B[id]?.pos && st.ready) { const km = B[id].pos.length() / KM; rows.push(`${fmtKm(km)} from the Earth now`, `its light takes ${fmtLight(km / 299792.458)}`); }
+      return `<b>${esc(b.name)}</b><span class="st-kind">${esc(b.kind ?? (id === 'sun' ? 'Star' : 'Planet'))}</span>${rows.length ? `<span>${rows.map(esc).join(' · ')}</span>` : ''}<span class="st-do">Click to fly there</span>`;
+    }
+    const kind = el.classList.contains('neo') ? 'Asteroid passing the Earth' : el.classList.contains('comet') ? 'Comet' : el.classList.contains('asteroid') ? 'Asteroid' : el.classList.contains('visitor') ? 'Interstellar object' : 'Spacecraft';
+    const said = (el.dataset.tip ?? '').replace(/^[^:]+:\s*/, '');
+    return `<b>${esc(name)}</b><span class="st-kind">${kind}</span>${said ? `<span>${esc(said.charAt(0).toUpperCase() + said.slice(1))}</span>` : ''}<span class="st-do">Click for its card</span>`;
+  }
+  function showTip(el) {
+    if (el.title) { el.dataset.tip = el.title; el.removeAttribute('title'); }
+    tipEl.innerHTML = tipHtml(el); tipEl.hidden = false; el.setAttribute('aria-describedby', 'space-tip');
+    const r = el.getBoundingClientRect(); const h = host.getBoundingClientRect(); const w = tipEl.offsetWidth; const th = tipEl.offsetHeight;
+    const x = Math.max(6, Math.min(h.width - w - 6, r.left - h.left + r.width / 2 - w / 2)); const above = r.top - h.top - th - 8;
+    tipEl.style.transform = `translate(${x.toFixed(0)}px, ${(above > 50 ? above : r.bottom - h.top + 8).toFixed(0)}px)`;
+  }
+  const hideTip = () => { if (!tipEl.hidden) { tipEl.hidden = true; host.querySelector('[aria-describedby="space-tip"]')?.removeAttribute('aria-describedby'); } };
+  layer.addEventListener('pointerover', (e) => { const el = e.target.closest?.('.space-label'); if (el) showTip(el); });
+  layer.addEventListener('pointerout', (e) => { if (e.target.closest?.('.space-label') && !e.relatedTarget?.closest?.('.space-label')) hideTip(); });
+  layer.addEventListener('focusin', (e) => { const el = e.target.closest?.('.space-label'); if (el) showTip(el); });
+  layer.addEventListener('focusout', hideTip); layer.addEventListener('click', hideTip);
+  const siteTips = (root) => { // v2.75 the same pop-ups on the landing-site pins
+    root.addEventListener('pointerover', (e) => { const el = e.target.closest?.('.space-site'); if (el) showTip(el); });
+    root.addEventListener('pointerout', (e) => { if (e.target.closest?.('.space-site') && !e.relatedTarget?.closest?.('.space-site')) hideTip(); });
+    root.addEventListener('focusin', (e) => { const el = e.target.closest?.('.space-site'); if (el) showTip(el); });
+    root.addEventListener('focusout', hideTip); root.addEventListener('click', hideTip);
+  };
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') hideTip(); });
+  // v2.71 Names no longer pile on top of each other: where two would overlap, the more important one stays (the Sun
+  // and the planets first, then spacecraft, comets, visitors, asteroids) and the other steps aside until you zoom in
+  // or turn the view. A name being pointed at or holding the keyboard focus always stays.
+  const RANK = ['earth', 'sun', 'jupiter', 'saturn', 'mars', 'venus', 'mercury', 'uranus', 'neptune', 'pluto', 'moon'];
+  const rankOf = (el) => { const id = el.dataset.space; if (id) { const i = RANK.indexOf(id); return i >= 0 ? i : 20; } return el.classList.contains('neo') ? 70 : el.classList.contains('asteroid') ? 60 : el.classList.contains('visitor') ? 50 : el.classList.contains('comet') ? 40 : 30; };
+  let tidyN = 0;
+  function tidyLabels() {
+    if (tidyN++ % 3) return; // every third frame is plenty
+    const els = [...layer.querySelectorAll('.space-label:not([hidden])')].map((el) => ({ el, r: el.getBoundingClientRect(), k: rankOf(el) })).sort((a, b) => a.k - b.k);
+    const kept = [];
+    for (const o of els) {
+      const hold = o.el.matches(':hover, :focus-visible');
+      const hit = !hold && kept.some((q) => o.r.left < q.right + 2 && o.r.right > q.left - 2 && o.r.top < q.bottom + 1 && o.r.bottom > q.top - 1);
+      if (o.el.classList.contains('crowded') !== hit) o.el.classList.toggle('crowded', hit);
+      if (!hit) kept.push(o.r);
+    }
+    if (!skyLayer.hidden) for (const s of skyEls) { if (s.el.hidden) continue; const r = s.el.getBoundingClientRect(); const hit = kept.some((q) => r.left < q.right + 4 && r.right > q.left - 4 && r.top < q.bottom + 2 && r.bottom > q.top - 2); if (s.el.classList.contains('crowded') !== hit) s.el.classList.toggle('crowded', hit); }
+  }
   const ndc = new THREE.Vector3();
   function labels() {
     const exploring = !!st.focus; const show = exploring || (st.bodies && st.dark);
@@ -1018,7 +1078,7 @@ export function installCosmos({ globe, now, earthMaterial, eclipse, watchEclipse
       if (el.hidden === vis) el.hidden = !vis;
     }
     probeLabels(rect, host0); cometLabels(rect, host0); asteroidLabels(rect, host0); neoLabels(rect, host0); visitorLabels(rect, host0); skyLabels(rect, host0);
-    sites();
+    sites(); tidyLabels();
   }
   // v2.47 names of the brightest stars and of the constellations, fixed on the sky (not buttons: they only name)
   const skyLayer = document.createElement('div'); skyLayer.className = 'sky-labels'; skyLayer.setAttribute('aria-hidden', 'true'); skyLayer.hidden = true; host.appendChild(skyLayer);
@@ -1047,7 +1107,7 @@ export function installCosmos({ globe, now, earthMaterial, eclipse, watchEclipse
   // ---------------------------------------------------------------- landing sites: pins on the Moon and Mars
   // Each pin sits on the body's own surface (its latitude and longitude turned by the body's spin), so it rides
   // round with it and hides when it turns away. Names show once the body fills the view; a click tells its story.
-  const siteLayer = document.createElement('div'); siteLayer.className = 'space-sites'; siteLayer.hidden = true; siteLayer.setAttribute('aria-label', 'Landing sites'); host.appendChild(siteLayer);
+  const siteLayer = document.createElement('div'); siteLayer.className = 'space-sites'; siteLayer.hidden = true; siteLayer.setAttribute('aria-label', 'Landing sites'); host.appendChild(siteLayer); siteTips(siteLayer);
   let siteFor = null; let siteEls = [];
   const siteW = new THREE.Vector3(); const siteN = new THREE.Vector3(); const siteC = new THREE.Vector3(); const siteV = new THREE.Vector3();
   function sitePoint(id, s, out) {
@@ -1405,6 +1465,7 @@ export function installCosmos({ globe, now, earthMaterial, eclipse, watchEclipse
   // ---------------------------------------------------------------- start
   (window.requestIdleCallback ?? ((f) => setTimeout(f, 1500)))(() => loadEngine().then(() => { compute(); wake?.(); }), { timeout: 5000 }); // v2.21: at most 5 s, even on a device that is never idle
   return active = {
+    orbitsShown: () => orbitLines().filter((l) => l.visible).length, // v2.71 for the tests: how many paths are drawn now
     explore, neo: { state: () => NEO, load: () => loadNeo(), open: (id) => neoCardOpen(id) }, comet: (id) => showComet(id), asteroid: (id) => showAsteroid(id), craft: (id) => showCraft(id), visitor: (id) => showVisitor(id), leave: () => st.focus && explore('earth'), eclipses: () => eclipseCard(), eclipseList: () => (A ? eclipseList() : []),
     focus: () => st.focus, flying: () => !!st.fly,
     setDark(on) { st.dark = !!on; st.sky = !!on; wake?.(); },

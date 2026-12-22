@@ -11,7 +11,7 @@ res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
 ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.70');localStorage.setItem('gia-theme','dark')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.76');localStorage.setItem('gia-theme','dark')}catch(e){}"
 JPG=open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tile.jpg'), 'rb').read()
 nasa_calls=[]
 def nasa(route):
@@ -48,7 +48,7 @@ with sync_playwright() as p:
     pg.on('console', lambda m: csp.append(m.text) if 'Content Security Policy' in m.text and ('WebAssembly' in m.text or 'eval' in m.text) else None)
     pg.goto('http://localhost:8765/app/#@20,80,3.2&l=', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.globe && gia.boot", timeout=60000)
-    check('version 2.70', pg.evaluate("() => gia.VERSION")=='2.70')
+    check('version 2.76', pg.evaluate("() => gia.VERSION")=='2.76')
     # ---------------------------------------------------------------- loading screen
     pg.wait_for_function("() => gia.boot.stats().gone", timeout=30000)
     bs=pg.evaluate("() => ({ ...gia.boot.stats(), steps: document.querySelectorAll('#loading .ld-steps li').length, done: document.querySelectorAll('#loading .ld-steps li.done').length })")
@@ -72,9 +72,9 @@ with sync_playwright() as p:
     check('the shortcuts sheet lists X for the crosshair', "[['X'], 'Crosshair" in open(os.path.join(ROOT, 'site/app/js/keys.js')).read())
     # ---------------------------------------------------------------- helicopters
     t=pg.evaluate("""async () => { const pm = await import('/app/js/planemodels.js'); const types = ['R44', 'B06', 'AS50', 'EC45', 'A139', 'H60', 'UH1', 'B407', 'S92'];
-      const out = {}; for (const ty of types) { const m = pm.realModel(ty); const r = await pm.loadRealModel(ty, {}); let n = 0; r.group.traverse((o) => { if (o.isMesh) n += o.geometry.attributes.position.count / 3; });
+      const out = {}; for (const ty of types) { const m = pm.realModel(ty); const r = await pm.loadRealModel(ty, {}); let n = 0; r.group.traverse((o) => { if (o.isMesh && !/-disc$/.test(o.name)) n += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3; }); /* v2.74 the files are indexed: count triangles, not the drawn rotor discs */
         out[ty] = { file: m.file, as: m.as, L: r.L, S: r.S, H: r.H, tris: n, heli: pm.isHeliFile(m.file) }; } return out; }""")
-    check('nine helicopter types get a real model (B407 and S-92 borrow a relative and say which)', all(v['heli'] for v in t.values()) and t['B407']['as']=='Bell 206' and t['S92']['file']=='h-uh60' and t['R44']['as'] is None, {k: (v['file'], v['as']) for k, v in t.items()})
+    check('nine helicopter types get a real model (the S-92 borrows a relative and says which; since v2.74 the Bell 407 has its own)', all(v['heli'] for v in t.values()) and t['B407']['file']=='h-b407' and t['B407']['as'] is None and t['S92']['file']=='h-uh60' and 'Black Hawk' in t['S92']['as'] and t['R44']['as'] is None, {k: (v['file'], v['as']) for k, v in t.items()})
     check('each one is a detailed model (over 8,000 triangles), not the drawn stand-in', all(v['tris'] > 8000 for v in t.values()), {k: int(v['tris']) for k, v in t.items()})
     check('…at its real size: an R44 about 11.7 m long with its rotors, a Black Hawk about 20 m', 10.5 < t['R44']['L'] < 13 and 18 < t['H60']['L'] < 21.5 and all(2.5 < v['H'] < 6 for v in t.values()), {k: (round(v['L'], 1), round(v['H'], 1)) for k, v in t.items()})
     MOUNT="""async ([ty, alt]) => { const fdb = await import('/app/js/flightdb.js'); await fdb.loadFlightDb(); window.__h?.remove();

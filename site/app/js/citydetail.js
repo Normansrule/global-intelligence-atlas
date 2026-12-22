@@ -99,7 +99,7 @@ export async function cityFill(c, { stillOpen, data, countryAt, refresh }) {
   if (wEl) {
     const cur = w?.current; const d = w?.daily;
     wEl.innerHTML = cur ? `<div class="cy-wx"><span class="cy-wx-g tone-${cur.is_day ? 'ochre' : 'blue'}">${unitSvg(weatherGlyph(cur.weather_code), 34)}</span>
-        <div><b class="cy-temp">${fmt(cur.temperature_2m)}°C</b><span>${esc(weatherWords(cur.weather_code))}${cur.apparent_temperature != null && Math.abs(cur.apparent_temperature - cur.temperature_2m) >= 2 ? `, feels like ${fmt(cur.apparent_temperature)}°` : ''}</span></div>
+        <div><b class="cy-temp">${fmt(cur.temperature_2m)}°C</b><span><span class="cy-ww">${esc(weatherWords(cur.weather_code))}</span>${cur.apparent_temperature != null && Math.abs(cur.apparent_temperature - cur.temperature_2m) >= 2 ? `, feels like ${fmt(cur.apparent_temperature)}°` : ''}</span></div>
         <dl class="cy-wx-dl"><dt>Today</dt><dd>${d ? `${fmt(d.temperature_2m_min?.[0])}° to ${fmt(d.temperature_2m_max?.[0])}°` : '—'}</dd><dt>Wind</dt><dd>${fmt(cur.wind_speed_10m)} km/h${cur.wind_gusts_10m ? `, gusts ${fmt(cur.wind_gusts_10m)}` : ''}</dd><dt>Humidity</dt><dd>${fmt(cur.relative_humidity_2m)}%</dd>${d?.uv_index_max?.[0] != null ? `<dt>UV index</dt><dd>${fmt(d.uv_index_max[0], 1)}</dd>` : ''}</dl></div>
       ${hourly(w.hourly)}` : '<p class="muted">Open-Meteo did not answer, so there is no weather for now.</p>';
   }

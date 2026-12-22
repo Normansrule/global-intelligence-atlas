@@ -19,6 +19,7 @@ export const KEYS = [
   ]],
   ['Open', [
     [['L'], 'Layers'],
+    [['I'], 'In view, as a list: everything the view shows, as text (for the keyboard and screen readers)'],
     [['T'], 'Guided tours'],
     [['A'], 'Ask the Analyst about what is in view'],
     [['G'], 'Global context: what is happening around the view'],
@@ -28,8 +29,10 @@ export const KEYS = [
   ]],
   ['Tools', [
     [['M'], 'Measure a distance'],
+    [['B'], 'Radar: a small map of the whole world with everything on it; click it to fly there'],
     [['C'], 'Trace connections: cables, power, airports'],
     [['W'], 'Where was this? Find a place from a photo or a sound (or drop or paste one on the globe)'],
+    [['P'], 'Drop in at the middle of the view: street view you can walk through, and photo view (or drag the figure onto the map)'],
     [['Q'], 'Quiz'],
     [['F'], 'Track the open plane, ship or satellite (again to stop)'],
     [['D'], 'Detect boxes around everything in view'],

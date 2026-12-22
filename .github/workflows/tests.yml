@@ -14,7 +14,8 @@ jobs:
     runs-on: ubuntu-24.04 # Playwright 1.56 does not support ubuntu-latest (26.04) yet
     # The whole suite took 26 of the old 30 minutes by v2.22; v2.23–v2.25 add about six more (v2.25 raised the limit).
     # v2.57: about 50 minutes on a 4-core build machine with software graphics by v2.57, so the limit is raised to 75.
-    timeout-minutes: 75
+    # v2.75: 92 steps took 76 minutes on the 4-core build machine once v2.71 to v2.75 were joined, so the limit is raised to 100.
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -33,6 +34,56 @@ jobs:
           node tests/hilltop/test-hillmath.mjs
           AXE_JS=/tmp/axe/node_modules/axe-core/axe.min.js bash tests/e2e/run.sh test_v240.py | tee v240.log
           grep -q "SUMMARY 32 / 32" v240.log
+      - name: v2.76 the cards in Spanish, French, German and Portuguese, and a Translate link on headlines
+        shell: bash
+        run: |
+          AXE_JS=/tmp/axe/node_modules/axe-core/axe.min.js bash tests/e2e/run.sh test_v276.py | tee v276.log
+          grep -q "SUMMARY 17 / 17" v276.log
+      - name: v2.75 Spanish, French, German and Portuguese for the frame, and landing-site pop-ups
+        shell: bash
+        run: |
+          node tests/i18n275/test-i18n.mjs
+          AXE_JS=/tmp/axe/node_modules/axe-core/axe.min.js bash tests/e2e/run.sh test_v275.py | tee v275.log
+          grep -q "SUMMARY 21 / 21" v275.log
+      - name: v2.74 Helicopters with turning rotors
+        shell: bash
+        run: |
+          bash tests/e2e/run.sh test_v274_heli.py | tee v274h.log
+          grep -q "SUMMARY 42 / 42" v274h.log
+      - name: v2.74 Warships, cruise ships and service boats
+        shell: bash
+        run: |
+          bash tests/e2e/run.sh test_v274_ships.py | tee v274s.log
+          grep -q "SUMMARY 38 / 38" v274s.log
+      - name: v2.74 More aeroplanes, wheels up and level in flight
+        shell: bash
+        run: |
+          bash tests/e2e/run.sh test_v274_aircraft.py | tee v274a.log
+          grep -q "SUMMARY 35 / 35" v274a.log
+      - name: v2.73 Homes for sale and sold, and every kind of ship
+        shell: bash
+        run: |
+          node tests/homes273/test-homes.mjs
+          AXE_JS=/tmp/axe/node_modules/axe-core/axe.min.js bash tests/e2e/run.sh test_v273.py | tee v273.log
+          grep -q "SUMMARY 30 / 30" v273.log
+      - name: v2.72 drop in (street view and photo view)
+        shell: bash
+        run: |
+          node tests/sv272/test-svmath.mjs
+          AXE_JS=/tmp/axe/node_modules/axe-core/axe.min.js bash tests/e2e/run.sh test_v272.py | tee v272.log
+          grep -q "SUMMARY 36 / 36" v272.log
+      - name: v2.71 In view, as a list, and high contrast (roadmap item 11)
+        shell: bash
+        run: |
+          node tests/a11y271/test-maplist.mjs
+          AXE_JS=/tmp/axe/node_modules/axe-core/axe.min.js bash tests/e2e/run.sh test_v271.py | tee v271.log
+          grep -q "SUMMARY 17 / 17" v271.log
+      - name: v2.71 Business jets, ships in detail, the solar system's pop-ups, the Command look and the radar
+        shell: bash
+        run: |
+          node tests/cmd271/test-radar.mjs
+          AXE_JS=/tmp/axe/node_modules/axe-core/axe.min.js bash tests/e2e/run.sh test_v271b.py | tee v271b.log
+          grep -q "SUMMARY 27 / 27" v271b.log
       - name: v2.70 Flight watch and Live from the ISS (after Osiris)
         shell: bash
         run: |

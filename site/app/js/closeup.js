@@ -10,6 +10,9 @@
 //     on town roads; ships draw a foam wake at the Kelvin angle (19.5°) that grows with speed; after dark ships
 //     carry their navigation lights (white masthead and stern, red to port, green to starboard) and vehicles their
 //     headlights and red tail lights.
+//   • v2.74: a ship of 80 m or more whose kind has a detailed real model (shipmodels.js: warships, chosen by
+//     length, cruise ships and large trawlers) is shown with it, loaded the first time one is in view and shared between ships; at most 6 at once
+//     and at most 2 of the heavy ones (a carrier or a cruiser). Everything else keeps the drawn model.
 //   • v2.19: the world around the roads (world.js): buildings with windows that light up after dark and are lit by
 //     the real Sun, parks, woods, rivers and lakes with moving ripples, trees, pavements, lane lines, zebra
 //     crossings and street lamps.
@@ -18,6 +21,7 @@
 import { THREE } from '../vendor/vendor.min.mjs';
 import { getFeed } from './feeds.js';
 import { shipClass, shipDims, buildShip } from './shipview.js';
+import { realShipModel, loadShipModel } from './shipmodels.js';
 import { toLocal } from './landscape.js';
 import { solarElevation, subsolarPoint } from './astro.js';
 import { buildWorld, sunLocal, aerialPhoto } from './world.js';
@@ -221,6 +225,22 @@ export function installCloseup({ globe, R = 100, ships = () => null, onBusy = ()
   const root = new THREE.Group(); root.name = 'closeups'; root.matrixAutoUpdate = false; scene.add(root);
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
   const shipGeo = new Map(); const shipMesh = new Map();
+  // v2.74 real models for the kinds that have one: the file is fetched once, every ship of the kind shares its
+  // geometry, and its materials are swapped for plain lit ones like the drawn ships' (one per source material)
+  const REAL_MAX = 6; const REAL_HEAVY_MAX = 2; const REAL_MIN_L = 80; const HEAVY_TRIS = 20_000; const EMPTY = new THREE.BufferGeometry(); const realMats = new Map(); let shade = 1;
+  const plain = (src) => { let m2 = realMats.get(src.uuid); if (!m2) { m2 = new THREE.MeshLambertMaterial({ map: src.map ?? null, color: src.color?.clone() ?? new THREE.Color(0xffffff), side: THREE.DoubleSide, transparent: !!src.transparent, opacity: src.opacity ?? 1, alphaTest: src.alphaTest ?? 0 }); m2.userData.base = m2.color.clone(); m2.color.multiplyScalar(shade); realMats.set(src.uuid, m2); } return m2; };
+  function tryReal(m, cid, d, meta) {
+    if (!(d.L >= REAL_MIN_L)) return; // a small boat is a few pixels from up here: the drawn one is as good and far cheaper
+    const r = realShipModel(cid, d, meta); if (!r) return;
+    let n = 0; let heavy = 0; for (const o of shipMesh.values()) if (o.userData.real) { n++; if (o.userData.heavy) heavy++; }
+    const big = r.model.tris > HEAVY_TRIS; if (n >= REAL_MAX || (big && heavy >= REAL_HEAVY_MAX)) return;
+    m.userData.real = r.file; m.userData.heavy = big; // counted from now, so a burst of new ships cannot overshoot the cap
+    loadShipModel(cid, d, meta).then((res) => {
+      if (m.parent !== root) return; // it left the view while the file was on its way
+      res.group.traverse((o) => { if (o.isMesh) { o.material = Array.isArray(o.material) ? o.material.map(plain) : plain(o.material); o.castShadow = false; o.receiveShadow = false; o.frustumCulled = false; } });
+      m.geometry = EMPTY; m.add(res.group); m.userData.realOn = true;
+    }).catch(() => { m.userData.real = null; m.userData.heavy = false; }); // the drawn ship stays
+  }
   const street = new THREE.Group(); street.matrixAutoUpdate = false; root.add(street);
   // the asphalt, half see-through so sharp satellite imagery still shows the real road markings under it
   const asphalt = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0x3b4148, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }));
@@ -268,6 +288,7 @@ export function installCloseup({ globe, R = 100, ships = () => null, onBusy = ()
           let g = shipGeo.get(key); if (!g) { g = buildShip(c.id, d, Number(s.mmsi) % 997 || 7).geometry; shipGeo.set(key, g); }
           m = new THREE.Mesh(g, mat); m.matrixAutoUpdate = false; m.frustumCulled = false; root.add(m); shipMesh.set(s.mmsi, m);
           m.userData.dims = d; m.userData.lamps = shipLamps(d); m.add(m.userData.lamps);
+          tryReal(m, c.id, d, meta);
         }
         const kt = Number(s.sog) || 0; const wk = kt < 0.5 ? 0 : Math.round(kt); // the wake, rebuilt only when the speed changes by a knot
         if (m.userData.wk !== wk) {
@@ -322,6 +343,7 @@ export function installCloseup({ globe, R = 100, ships = () => null, onBusy = ()
       inv.copy(street.matrixWorld).invert(); camL.copy(globe.camera().position).applyMatrix4(inv);
       net.world.update({ night: net.night, t: simClock, camLocal: camL, sunLocal: net.sun, haze: 9000, hour: ((net.when ?? new Date()).getUTCHours() + (net.when ?? new Date()).getUTCMinutes() / 60 + net.lng / 15 + 48) % 24 });
       mat.color.setScalar(1 - net.night * 0.78);
+      if (shade !== 1 - net.night * 0.78) { shade = 1 - net.night * 0.78; for (const rm of realMats.values()) rm.color.copy(rm.userData.base).multiplyScalar(shade); }
     }
     const counts = fleets.map(() => 0);
     const side = net.left ? -1 : 1;
@@ -375,7 +397,7 @@ export function installCloseup({ globe, R = 100, ships = () => null, onBusy = ()
     sun: () => ({ live: sunAt == null && isLive(), when: sunWhen(), lat: net.lat, lng: net.lng, world: !!net.world && street.visible, shadow: net.world?.stats().shadow ?? null }),
     setEnabled(v) { enabled = !!v; try { localStorage.setItem('global-intelligence-atlas-closeups', v ? 'on' : 'off'); } catch { /* private mode */ } api.update(pov); },
     enabled: () => enabled,
-    stats: () => ({ on, ships: shipMesh.size, wakes: [...shipMesh.values()].filter((m) => m.userData.wake).length, shipLamps: [...shipMesh.values()].filter((m) => m.userData.lamps?.visible).length, carLamps: lamps.visible ? lampGeo.drawRange.count : 0, stopped: net.cars.filter((c) => c.cur === 0).length, night: dark.night, roads: net.roads.length, vehicles: net.cars.length, buildings: !!net.buildings, world: net.world?.stats() ?? null, photo: net.photo ?? null, left: net.left, busy: net.busy, err: net.err, street: street.visible }),
+    stats: () => ({ on, ships: shipMesh.size, realShips: [...shipMesh.values()].filter((m) => m.userData.realOn).length, realFiles: [...new Set([...shipMesh.values()].filter((m) => m.userData.realOn).map((m) => m.userData.real))], wakes: [...shipMesh.values()].filter((m) => m.userData.wake).length, shipLamps: [...shipMesh.values()].filter((m) => m.userData.lamps?.visible).length, carLamps: lamps.visible ? lampGeo.drawRange.count : 0, stopped: net.cars.filter((c) => c.cur === 0).length, night: dark.night, roads: net.roads.length, vehicles: net.cars.length, buildings: !!net.buildings, world: net.world?.stats() ?? null, photo: net.photo ?? null, left: net.left, busy: net.busy, err: net.err, street: street.visible }),
   };
   return api;
 }

@@ -17,7 +17,7 @@
 
 <sub><a href="https://normansrule.github.io/global-intelligence-atlas/">Website</a> · <a href="#-get-the-app">Install it from the browser, or which download to pick</a></sub>
 
-[![Version](https://img.shields.io/badge/version-2.70.0-1f4e9c)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.76.0-1f4e9c)](CHANGELOG.md)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 [![Deploy to Pages](https://github.com/Normansrule/global-intelligence-atlas/actions/workflows/pages.yml/badge.svg)](https://github.com/Normansrule/global-intelligence-atlas/actions/workflows/pages.yml)
 [![Tests](https://github.com/Normansrule/global-intelligence-atlas/actions/workflows/tests.yml/badge.svg)](https://github.com/Normansrule/global-intelligence-atlas/actions/workflows/tests.yml)
@@ -46,6 +46,70 @@
 <sub>Global Intelligence Atlas (GIA) is built on the basis of <a href="https://github.com/koala73/worldmonitor">World Monitor</a> by Elie Habib.</sub>
 
 </div>
+
+---
+
+## 🌐 New in v2.76: The cards in Spanish, French, German and Portuguese too
+
+<p align="center"><img src="site/docs-media/v276-cards.jpg" alt="Two city cards for Paris side by side. Left, in Spanish: the card titled Nombres de ciudades, with the weather labelled Hoy, Viento, Humedad and Índice UV and the Luz del día section, the name Paris kept as it is. Right, in German: the same card titled Städtenamen, with Heute, Wind, Luftfeuchtigkeit and UV-Index. Sentences built from numbers, such as feels like 9°, are still in English." width="900"></p>
+
+- **The cards speak your language:** labels, buttons, notes and each layer's description, about 6,000 phrases per language.
+- **Names stay names:** places, ships, flights and quoted text are left as they are.
+- **Headlines:** as their publishers wrote them, with a Translate link on each.
+
+## 🌐 New in v2.75: The atlas in Spanish, French, German and Portuguese
+
+<p align="center"><img src="site/docs-media/v275-languages.jpg" alt="Two pictures of the atlas side by side. Left: in Spanish at night, with the sections Capas, Mapa, En vivo, Explorar, Herramientas and the panel El mundo ahora mismo. Right: in German, with the sections Ebenen, Karte, Live, Entdecken, Werkzeuge and the layers Erdbeben, Naturereignisse, Live-Flüge." width="900"></p>
+
+- **Four more languages:** Español, Français, Deutsch, Português for the frame of the atlas: menus, layers, tools, shortcuts, Style studio (about 700 phrases each).
+- **By itself or by choice:** a browser set to one of them gets it; or choose in Tools → Style studio → Language.
+- **Honest limits:** cards and live data stay in English for now, and the translations (written with an AI model) await a native speaker's review.
+- **Landing-site pop-ups:** point at a landing-site pin in the space view for the mission, who landed it and when.
+
+---
+
+## 🚁 New in v2.74: Helicopters with turning rotors, warships and cruise ships, and 105 more aeroplanes in 3D
+
+<p align="center"><img src="site/docs-media/v274-models.jpg" alt="Two pictures. Left: a white Airbus EC135 helicopter with red and blue stripes on the apron in Close up, a detailed 3D model with its four main rotor blades and its tail fan, next to an orange figure of a person for scale. Right: the aircraft carrier USS Harry S. Truman under way on a blue sea, a detailed 3D model with its island, the number 75 and aircraft parked on the flight deck, and the white wake behind it." width="900"></p>
+
+- **33 helicopters with turning rotors:** from the Robinson R22 to the Chinook, the Apache and the V-22 Osprey, each a detailed 3D model at its real size; the rotors turn in every view and stand still when your system asks for reduced motion.
+- **105 more aeroplanes:** light aircraft, turboprops, older airliners, military transports, bombers, trainers and fighters, from the Cessna 172 and the DC-3 to the C-130, the B-52 and the F-16. In flight their wheels go up and tail-draggers fly level.
+- **Warships, cruise ships and service boats:** an aircraft carrier, a cruiser, a frigate and an amphibious ship from real models, a cruise ship and a large trawler, and 19 new drawn kinds for navy, coast guard, pilot, rescue and work boats. The card always says what the model shows and how near it is to the real ship.
+- All the new models come from FlightGear's volunteers (GPL-2.0 and GNU GPL; ship models partly from the Scenario Authoring and Visualization for Advanced Graphical Environments (SAVAGE) library), credited in each models folder's CREDITS.md.
+
+---
+
+## 🏠 New in v2.73: homes for sale and sold, and every kind of ship
+
+<p align="center"><img src="site/docs-media/v273-homes-ships.jpg" alt="Two views of the atlas side by side. Left: the Live ships panel counting cargo ships, tankers, fishing vessels, navy ships and coast guard, with the navy and coast guard ships listed by name, and a cargo ship's card. Right: homes in a town as price tags, with one home's card showing its price, bedrooms, bathrooms and size." width="920" /></p>
+
+- **Homes:** zoom in to a town and homes appear as price tags, red for sale and violet sold; click one for price, rooms, size, history and the spot from above. Sold homes come from the open records of France and of England and Wales; homes for sale in the United States come from RentCast with your own free key.
+- **Every kind of ship:** cargo, tankers, ferries, fishing boats, navy ships, coast guard and more, each in its colour and counted in the panel, and every ship keeps moving along its course between reports.
+
+---
+
+## 🚶 New in v2.72: drop in
+
+<p align="center"><img src="site/docs-media/v272-dropin.jpg" alt="Left: Street view inside a 360° panorama, with a card naming the photographer, date and licence, an arrow on the ground to walk on, a small map with dots for the other pictures, and Street view and Photo view buttons. Right: Photo view, a ring of photos standing on the satellite picture where each was taken, facing the square they show, with a strip of the photos along the foot. Both drawn from the made-up test street, not a real place." width="900"></p>
+
+- **Drag the figure onto the map** (or press P) to drop in. Dots show where street-level pictures exist while you carry it.
+- **Street view:** look around inside openly shared 360° panoramas (Panoramax; Mapillary with your own token) and walk from picture to picture.
+- **Photo view:** the spot pieced together from openly licensed photos (Wikimedia Commons), each standing where it was taken and facing the way the camera faced.
+
+---
+
+## 🎖️ New in v2.71: Modern business jets, ships in detail, a Command look with a radar, and a list view
+
+<p align="center"><img src="site/docs-media/v271-list-contrast.jpg" alt="Left: the In view, as a list panel over Europe, saying 4,346 things are in view around Paris, France, from 5 layers, then the Landmarks list: Notre-Dame de Paris at the middle, the Louvre 1.5 km north-west, the Eiffel Tower 4.2 km west, and so on. Right: Style studio in high contrast, white panels with black words, with Contrast of the words and panels set to High." width="900"></p>
+
+<p align="center"><img src="site/docs-media/v271-command-jets.jpg" alt="Four pictures. Top left: the atlas in the Command look, dark olive panels with amber capitals, Style studio open, the globe in a frame and a small radar map of the whole world in the corner. Top right: a white Bombardier Challenger 650 business jet on the apron, a detailed 3D model with its landing gear down. Bottom left: four ships in detail, a container ship, a bulk carrier with ribbed hatch covers, a tanker with pipe runs and a gas carrier with four domes. Bottom right: the solar system with a pop-up on Saturn saying it is a planet 1.38 billion km from the Earth now and its light takes 76.4 light-minutes." width="900"></p>
+
+- **Modern business jets:** six real 3D models (Gulfstream G550, Challenger 650, Citation X, Falcon 50, PC-24, Phenom 100) cover about 50 private-jet types, each at its own length.
+- **Ships and boats in detail:** rails, cranes, lifeboats, pipe runs, hatch covers, fenders, flybridges: every kind of ship carries what its kind carries.
+- **Command look and radar:** Style studio → Command gives the screen the feel of a strategy game's command console (drawn from scratch, by day and by night). The radar (B) is a small map of the whole world: click it to fly there.
+- **A tidier solar system:** no stray lines near a planet, no piled-up names, and a pop-up on every name.
+- **In view, as a list:** press I (or Tab once from the top of the page) for everything the view shows as text, grouped by layer, nearest the middle first, with how far and which way; Enter opens a card.
+- **High contrast:** white or black panels, full-strength words, wide focus rings; on by itself when your system asks for more contrast, or chosen in Style studio. Roadmap item 11 is started.
 
 ---
 
@@ -904,7 +968,7 @@ Fifteen lessons on the [Learn page](https://normansrule.github.io/global-intelli
 
 ## 📊 Progress
 
-**Roadmap:** `█████████████████████░░░░░░░░░` **71 %** (8 of 12 items done, 1 in progress; [`HANDOFF.md`](HANDOFF.md) section 9 has the details)
+**Roadmap:** `███████████████████████░░░░░░░` **76 %** (8 of 12 items done, 2 in progress; [`HANDOFF.md`](HANDOFF.md) section 9 has the details)
 
 | # | Roadmap item | Status | Shipped in |
 |---|---|---|---|
@@ -918,7 +982,7 @@ Fifteen lessons on the [Learn page](https://normansrule.github.io/global-intelli
 | 8 | Layer plug-in system and editions | ✅ Done | v2.5 |
 | 9 | Open data in place of World Monitor’s lists | 🟡 In progress: 7 of 12 layers `███████░░░░░` | v2.9 |
 | 10 | Desktop polish: code signing, signed auto-updates, offline snapshot | ⬜ Planned | |
-| 11 | Accessibility and languages | ⬜ Planned | |
+| 11 | Accessibility and languages | 🟡 In progress: list view, high contrast, four languages for the frame and the cards done; sentences built from numbers next | v2.71, v2.75, v2.76 |
 | 12 | Code health: type checks, linting, splitting `main.js` | ⬜ Planned | |
 
 **Still to move to open data (item 9):** pipelines (Global Energy Monitor), AI data centres (Epoch AI), trade routes, conflict zones and watch regions.
@@ -933,7 +997,13 @@ Fifteen lessons on the [Learn page](https://normansrule.github.io/global-intelli
 | v2.10 | The Global Intelligence Atlas (GIA) repository launch: this README, browser tuning, release branding |
 | v2.11 | Cameras from 22 more agencies and Osiris's worldwide webcam list, the rest of World Monitor's map datasets, markers that share a spot, economy, property and industry |
 | v2.12 | A News tab: headlines from 16 publishers' own feeds around the world and free live news channels from broadcasters' official streams |
-| **v2.70** | **Flight watch (up to eight flights side by side, with emergency, landing and lost alerts) and Live from the ISS** |
+| **v2.76** | **The cards in Spanish, French, German and Portuguese (about 6,000 phrases each); a Translate link on headlines** |
+| v2.75 | The frame of the atlas in Spanish, French, German and Portuguese (roadmap item 11); landing-site pop-ups |
+| **v2.74** | **Helicopters with turning rotors (33 real models), 105 more aeroplanes in 3D with wheels up in flight, warships, cruise ships and 19 new kinds of service boat** |
+| **v2.73** | **Homes for sale and sold as price tags (France, England and Wales, United States), every kind of ship coloured and counted with navies and coast guards, ships that keep moving between reports** |
+| **v2.72** | **Drop in: drag the figure onto the map for a street view you can walk through (open panoramas) and a photo view of the spot from openly licensed photos** |
+| v2.71 | Modern business jets (6 real models, about 50 types), ships in detail, the Command look and radar, solar-system pop-ups; In view, as a list, and high contrast (roadmap item 11 started) |
+| v2.70 | Flight watch (up to eight flights side by side, with emergency, landing and lost alerts) and Live from the ISS |
 | v2.69 | Faster start-up (7.8 MB instead of 13.9 MB), Sites at risk for your own list of places, Style studio |
 | v2.68 | Where was this? gives a radius you can defend: a circle on the globe holding 80 % of the clues' weight, with the evidence for and against |
 | v2.67 | NASA data in three tools: an asteroid tracker in the space view, an exoplanet hunter, a fire map for any of the last 7 days |

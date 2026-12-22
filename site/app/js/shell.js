@@ -117,8 +117,10 @@ export function installShell(x) {
         <button class="tool" data-tool="time">${g('sun', '#ffd37a')}<b>Time machine</b><small>Run the planet forwards or back, up to 7 days.</small></button>
         <button class="tool" data-start="replay">${g('quake', '#f79d5c')}<b>Replay quakes</b><small>A week of earthquakes at an hour a second.</small></button>
       </div>
-      <h4>Look</h4>
+      <h4>Look and access</h4>
       <div class="toolgrid">
+        <button class="tool" data-tool="radar" aria-pressed="false">${g('radio', '#ffc266')}<b>Radar</b><small>A small map of the whole world in the corner, a dot for everything on the layers that are on. Click it to fly there (B).</small></button>
+        <button class="tool" data-tool="maplist">${g('eye', '#9fe6ff')}<b>In view, as a list</b><small>Everything the view shows as text, nearest first, for the keyboard and screen readers (I).</small></button>
         <button class="tool" data-tool="studio">${g('eye', '#c4adff')}<b>Style studio</b><small>Accent colour, size of the words, corners and the globe's picture.</small></button>
       </div>
       <h4>Share and keep</h4>

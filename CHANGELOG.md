@@ -4,6 +4,74 @@ Release notes for Global Intelligence Atlas (GIA), newest first. Versions before
 
 ---
 
+## 🌐 v2.76: The cards in Spanish, French, German and Portuguese
+
+- **The cards speak the atlas's language:** in Español, Français, Deutsch or Português, the cards' labels, buttons, notes, "About this layer" and each layer's description are now translated as well as the frame: about 6,000 phrases per language (from about 700).
+- **Labels with values:** a text such as "Nearest airport: Orly" now swaps its label and keeps its value.
+- **Names stay names:** a card's title and subtitle, Wikipedia's text and quoted data are marked `translate="no"`, so a city called Orange stays Orange. The Analyst's example questions stay English, the language it reads.
+- **Headlines:** stay as their publishers wrote them, each with a Translate link (Google Translate, new tab, only on a click).
+- **Honest limits:** sentences the atlas builds from numbers and names stay English; the translations await a native speaker's review.
+- **Tests:** `tests/e2e/test_v276.py` (17 checks, with axe-core on a card in Spanish) and the v2.75 dictionary checks over the larger dictionaries.
+
+## 🌐 v2.75: The atlas in Spanish, French, German and Portuguese
+
+- **Four more languages for the frame of the atlas:** Español, Français, Deutsch and Português. The top bar, the sections, the layers and their groups, the tools, the shortcuts sheet, Style studio and the status bar are translated (about 700 phrases each). Choose one in Tools → Style studio → Language; a browser set to one of them gets it by itself. Cards, live data and the news stay in English for now.
+- **How it works:** the English stays in the code; `site/app/js/i18n.js` swaps whole phrases from `site/app/i18n/<language>.json`, in the page and in anything drawn later. An unknown phrase stays in English. English loads nothing extra. Adding a language is one more file and one line.
+- **Honest limits:** the translations were written by an AI model and checked by rules, not yet by native speakers (see `docs/ASSUMPTIONS.md`).
+- **Landing sites have pop-ups:** in the space view, pointing at a landing-site pin (Apollo 11, Perseverance, Chang'e 6) shows the mission, who landed it and when, and what it did.
+- **Roadmap item 11 (accessibility and languages):** the list view, high contrast and the first translations are all in. What is left is the words of the cards.
+- **Tests:** `tests/i18n275/test-i18n.mjs` (29 checks) and `tests/e2e/test_v275.py` (21 checks, with axe-core in Spanish).
+- **Types, not owners:** the Yak-18T no longer carries Aeroflot's name and badge, and the Cessna 337, Piper PA-34 and YS-11 models no longer carry a registration; the marks are painted out of their textures.
+
+---
+
+## 🚁 v2.74: Helicopters with turning rotors, warships and cruise ships, and 105 more aeroplanes in 3D
+
+- **33 real helicopters with turning rotors:** from the Robinson R22 to the Chinook, the Apache and the V-22 Osprey, each a detailed 3D model from FlightGear (GPL-2.0) at its real size. The rotors turn in every view of the plane card (Close up, In flight, From the ground, Binoculars, Street level): slowly enough to follow on the ground, blurred in the air, and still when your system asks for reduced motion. The card gives each rotor's real speed, and says so when a type is drawn as a similar helicopter that is not a relative.
+- **105 more aeroplanes in 3D:** light aircraft, turboprops, older airliners, military transports, bombers, trainers and fighters, from the Cessna 172 and the DC-3 to the C-130, the B-52 and the F-16, each converted from a FlightGear model (GPL-2.0). In flight a model's own landing gear goes up, fixed wheels stay down as on the real aircraft, and tail-draggers (DC-3, An-2, Piper Cub and others) are drawn level instead of sitting on their tail wheel. Military aircraft are shown in a typical air force's colours, and the card says so.
+- **Warships, cruise ships and service boats:** an aircraft carrier (Nimitz class), a cruiser (Ticonderoga class), a frigate (Oliver Hazard Perry class) and an amphibious ship (San Antonio class) from real models, plus a cruise ship, a large trawler and a sailing yacht. Nineteen new drawn kinds cover navy, coast guard, pilot, rescue, police and work boats, a surfaced submarine and a hovercraft. Ships are recognised from their Automatic Identification System (AIS) type, name and size, and the card always says what the model shows and how near it is to the real ship.
+- **Type classes:** more aircraft types now get the right drawn shape when there is no model (for example the Tu-134, An-12, Canadair water bombers and the Pitts Special), and the Sukhoi Superjet (SU95) is no longer drawn as a fighter.
+- **Tests:** three new browser test files (helicopters, ships, aircraft). The flight-search test now waits for the first search, which builds its index on the first key press and can take over 3 seconds on a slow machine.
+
+---
+
+## 🏠 v2.73: Homes for sale and sold, and every kind of ship
+
+- **Homes (Layers → Economy, property and industry → Homes for sale and sold):** zoom in to a town and each home is a price tag, red for sale and violet sold. Click one for the card: price, bedrooms, bathrooms, size, price per square foot or metre, days on the market, price history, the listing office, an aerial picture of the spot, photos taken nearby, and links to the listing sites for that place.
+  - **Sold, France:** every sale registered with the tax authority (Demandes de valeurs foncières, DVF, open data through Cerema), last three years. No key.
+  - **Sold, England and Wales:** HM Land Registry Price Paid Data for the postcodes round the view, last two years. No key. Street and postcode only: house numbers are left out.
+  - **For sale, United States:** RentCast's public sale listings with your own free key, which stays in your browser. Each area is asked once a day so the free plan lasts.
+  - **Everywhere:** the panel links to the listing sites for the country in view (Zillow opens on the same area), because listings elsewhere are not open data.
+- **Every kind of ship:** Live ships are now coloured by kind: cargo, tankers, passenger ships and ferries, fishing vessels, navy ships, coast guard, police and rescue, tugs, work boats, high-speed craft, sailing and pleasure boats. The panel counts each kind on the map (press one to show only it) and lists the navy and coast guard ships broadcasting nearest the view. Navy and coast guard ships that leave their type blank are recognised by name (USNS, HMS, COAST GUARD…) and the card says so.
+- **Ships keep moving:** between reports a ship under way slides along its course at its last speed for up to 20 minutes, and its card shows where it should be now. Moored and anchored ships stay put.
+
+---
+
+## 🚶 v2.72: drop in (street view you can walk through, and the spot in everyone's photos)
+
+- **The figure:** a little walker sits with the map controls. Drag it onto the map and let go, click it, or press **P**, to drop in. While you carry it over a town, blue dots show where street-level pictures exist (brighter for 360° panoramas).
+- **Street view:** stand inside the 360° panoramas people have shared openly, drag to look around, and follow the arrows on the ground (or ↑ and ↓) from picture to picture. Each picture shows who took it, when, and its licence. Pictures come from Panoramax with no key, and from Mapillary too if you add your own free token under Sources (it stays in your browser). A small map shows where you stand and where else you can walk.
+- **Photo view:** the openly licensed photos taken within about 450 m (Wikimedia Commons, plus ordinary street photos), each standing where it was taken and turned the way the camera faced, over the satellite picture. Drag to walk round, click a photo to step into it, ← and → turn to the next. It says how many photos were turned by guess, and that the arrangement is a representation, not a 3D scan.
+- **Where there is nothing:** it says there is no data, and points to where you can add your own pictures.
+- The point card (click empty map) has **Street view here** and **Photo view** buttons; Find anything (Ctrl+K) has "Drop in".
+- **Fix:** a pop-up message no longer slides over the map buttons for a moment while it springs in.
+
+---
+
+## 🎖️ v2.71: Modern business jets, ships in detail, the Command look with a radar, a tidier solar system, a list view and high contrast
+
+- **In view, as a list (I, Tools → Look and access, or the "Skip to a list" link the first Tab reaches):** everything the view shows, as text, grouped by layer: the 30 nearest the middle of each, with how far and which way ("4.2 km west"), and the layer with something nearest the middle first. Tab through it; Enter opens that thing's card. "Update to this view" after moving. Made for the keyboard and screen readers, useful for anyone.
+- **High contrast:** pure white or black panels, full-strength words and lines, wide focus rings. It comes on by itself when your system asks for more contrast, and can be chosen in Style studio (Contrast of the words and panels → High, or the High contrast preset). Windows contrast themes keep borders on buttons.
+- **Modern business jets:** private jets no longer look like old aircraft. Six real 3D models (Gulfstream G550, Bombardier Challenger 650, Cessna Citation X, Dassault Falcon 50, Pilatus PC-24, Embraer Phenom 100; FlightGear, GPL-2.0) now cover about 50 business-jet types, each at its own length with landing gear to scale on the ground. Before, all but one were a generic drawn shape.
+- **Every ship and boat in more detail:** guard rails, stores cranes, lifeboats in davits and satellite domes on cargo ships; lashing bridges on container ships; ribbed hatch covers on bulk carriers; pipe runs, vents, hose cranes and a helicopter mark on tankers; domes on gas tanks; vents and a stern ramp on car carriers; a pool, radomes and tenders on cruise ships; a net drum and floats on trawlers; tyre fenders and a towing winch on tugs; a flybridge, radar arch and tender on yachts; a boom, wheel and guard wires on sailing boats.
+- **Solar system, tidied:** close to a planet or moon, the stray white lines across the picture are gone (they were every orbit, seen from inside); names no longer pile on top of each other; and every name has a pop-up, as on the Earth: what it is, how far it is now, how long its light takes and what a click does. It works from the keyboard too.
+- **Command look (Style studio → Command):** the feel of a strategy game's command screen, drawn from scratch: square steel panels, amber on olive, capitals, the globe in a frame, with its own day and night colours. Nothing from any game is used.
+- **Radar (B, or Tools):** a small map of the whole world in the corner with a dot for everything on the layers that are on and the outline of what the globe shows. Click or drag on it to fly there; the arrow keys move the view. It comes with the Command look and works without it.
+- **Roadmap item 11** (accessibility and languages) is started: the list view and high contrast are done; translations are next.
+- **GitHub Tests check:** the v2.69 test step that failed on the published v2.70 (it waited a fixed 1.5 seconds for camera names) now waits for them.
+
+---
+
 ## ✈️ v2.70: Flight watch and Live from the ISS (after Osiris)
 
 - **Flight watch:** press **Watch** on a plane card to keep it in a small dock at the bottom left of the globe, up to eight flights side by side: height (or flight level), speed, heading, and a line of its height over the last hour. A note comes up when one squawks an emergency code (7500, 7600, 7700), lands, takes off, drops out of the feed for 5 minutes or comes back. Click a row to go to that flight; × takes it off; the list is kept in this browser. After Osiris's FlightWatchPanel; Track (F) still follows one flight with the camera.

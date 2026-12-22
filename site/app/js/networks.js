@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Global Intelligence Atlas — the connected planet: power plants, internet buildings, radio receivers you can listen to,
 // live ships, and NASA satellite overlays wrapped around the globe.
-import { mmsiInfo, shipTypeName, shipKind, KIND_LABEL, canalFit, niceDestination } from './shipdb.js';
+import { mmsiInfo, shipTypeName, canalFit, niceDestination } from './shipdb.js';
 import { THREE } from '../vendor/vendor.min.mjs';
 import { getFeed, getLocal, getSnapshot, isDesktop, liveProxy } from './feeds.js';
 import { createAisStore, parseFrame, viewBoxes } from './ais.js';
 import { haversineKm, fmtLat, fmtLng } from './astro.js';
 import { shipWakes } from './wakes.js';
+import { FLEET, FLEET_LABEL, FLEET_ONE, FLEET_COLOUR, fleetKind, kindNote, fleetCounts, deadReckon, advance, NAVY_LINKS } from './shipfleet.js'; // v2.73
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const tip = (t, s = '') => `<div class="tip"><b>${esc(t)}</b>${s ? `<span>${esc(s)}</span>` : ''}</div>`;
@@ -173,8 +174,11 @@ export function shipMeta(s) {
   const draught = pick('draught', 6);
   return { name: s.meta.name ?? pick('name', 1), shipType: s.meta.shipType ?? pick('type', 2), callSign: pick('call', 3), imo: pick('imo', 4), destination: pick('dest', 5), draught: draught ? draught * 10 : null, length: pick('len', 7), width: pick('beam', 8) };
 }
-/** The ships filter (card button or search): one broad kind (shipdb.js shipKind) or null for every ship. */
+/** The ships filter (card button or search): one broad kind (v2.73 shipfleet.js fleetKind) or null for every ship. */
 export const shipState = { kind: null, all: [] };
+/** v2.73 every ship's broad kind (shipfleet.js), kept on the ship object: type code first, then its name or radio number. */
+const fleetOf = (s) => (s._fk ??= fleetKind(s.meta?.shipType ?? shipMeta(s).shipType, s.meta?.name ?? shipMeta(s).name, s.mmsi));
+export const kindOfShip = (s) => fleetOf(s).kind;
 let shipViewNow = null; // the open ship card's 3D view
 const shipTip = (s) => { const f = mmsiInfo(s.mmsi); const t = shipTypeName(s.meta?.shipType);
   return tip(s.meta?.name ?? `MMSI ${s.mmsi}`, [t, f?.flag ? `${f.flag} flag` : '', `${s.sog ?? 0} kn`, NAV[s.nav]].filter(Boolean).join(' · ')); };
@@ -182,8 +186,8 @@ export const shipsLayer = {
   id: 'ships', group: 'live', label: 'Live ships', swatch: '#4aa3ff', on: false, refresh: 60_000, viewDependent: true,
   get reloadOnView() { return !!liveMode(); }, // ships in view follow the camera on the desktop app or with a proxy
   pin: (s) => shipGlyph(s.meta?.shipType),
-  legend: [['ship', 'Cargo'], ['tanker', 'Tanker'], ['ferry', 'Passenger and ferry'], ['sailboat', 'Sailing and pleasure'], ['fishing', 'Fishing'], ['tug', 'Tug and towing']],
-  sources: ['aisstream', 'digitraffic', 'itu585', 'pyais'],
+  legend: [['ship', 'Cargo', FLEET_COLOUR.cargo], ['tanker', 'Tanker', FLEET_COLOUR.tanker], ['ferry', 'Passenger and ferry', FLEET_COLOUR.passenger], ['fishing', 'Fishing', FLEET_COLOUR.fishing], ['ship', 'Navy', FLEET_COLOUR.military], ['ship', 'Coast guard, police, rescue', FLEET_COLOUR.government], ['tug', 'Tug and towing', FLEET_COLOUR.tug], ['sailboat', 'Sailing and pleasure', FLEET_COLOUR.leisure]],
+  sources: ['aisstream', 'digitraffic', 'itu585', 'pyais', 'usnifleet'],
   options: [{ id: 'src', label: 'Source', choices: [['auto', 'Worldwide when available'], ['world', 'Worldwide only (AISStream)'], ['baltic', 'Baltic only (Fintraffic)']], value: 'auto' }],
   async load(o, ctx) {
     if (o.src !== 'baltic') {
@@ -193,47 +197,92 @@ export const shipsLayer = {
   },
   channels(all, ctx) {
     shipState.all = all;
-    const ss = shipState.kind ? (all._only?.k === shipState.kind ? all._only.ss : (all._only = { k: shipState.kind, ss: Object.assign(all.filter((s) => shipKind(s.meta?.shipType ?? shipMeta(s).shipType) === shipState.kind), { src: all.src }) }).ss) : all;
-    const v = ctx.view; const wakes = shipWakes(); wakes.set(ss); // moving ships trail a Kelvin wake (wakes.js): one draw call for all of them
+    // v2.73 every ship is moved on along its course since its last report (at most 20 minutes), at most every 3 s
+    const t = Date.now(); let moved = false; if (!(t - (all._adv ?? 0) < 3000)) { all._adv = t; if (advance(all, t)) { moved = true; delete all._pick; delete all._particles; if (all._only) { delete all._only.ss._pick; delete all._only.ss._particles; } } }
+    const ss = shipState.kind ? (all._only?.k === shipState.kind ? all._only.ss : (all._only = { k: shipState.kind, ss: Object.assign(all.filter((s) => kindOfShip(s) === shipState.kind), { src: all.src }) }).ss) : all;
+    const v = ctx.view; const wakes = shipWakes(); wakes.set(ss, moved); // moving ships trail a Kelvin wake (wakes.js): one draw call for all of them
     return {
       custom: [wakes.wrap],
       particles: (ss._particles ??= [{ color: '#4aa3ff', size: 1.8, pts: ss.map((s) => ({ lat: s.lat, lng: s.lng, alt: 0.0015 })) }]),
-      points: (v.altitude < 0.6 ? ss.filter((s) => inView(v, s.lat, s.lng)) : []).slice(0, 1200).map((s) => ({ lat: s.lat, lng: s.lng, alt: 0.003, r: 0.05, color: s.sog > 0.5 ? '#5cc8ff' : '#c9dcec', label: s.meta?.name ?? String(s.mmsi), tip: shipTip(s), ref: { layer: 'ships', d: s } })),
+      // v2.73 coloured by kind
+      points: (v.altitude < 0.6 ? ss.filter((s) => inView(v, s.lat, s.lng)) : []).slice(0, 1200).map((s) => { return { lat: s.lat, lng: s.lng, alt: 0.003, r: 0.05, color: s.sog > 0.5 ? FLEET_COLOUR[kindOfShip(s)] : '#c9dcec', label: s.meta?.name ?? String(s.mmsi), tip: shipTip(s), ref: { layer: 'ships', d: s } }; }),
       pick: (ss._pick ??= ss.map((s) => ({ lat: s.lat, lng: s.lng, alt: 0.0015, ref: { layer: 'ships', d: s } }))),
     };
   },
   describe(s) {
     const m = shipMeta(s); const ago = s.t ? Math.max(0, Math.round((Date.now() - s.t) / 60_000)) : null;
-    const f = mmsiInfo(s.mmsi); const type = shipTypeName(m.shipType); const kind = shipKind(m.shipType);
+    const f = mmsiInfo(s.mmsi); const type = shipTypeName(m.shipType); const fk = fleetOf(s); const kind = fk.kind === 'other' ? null : fk.kind; const fnote = kindNote(fk);
+    const now = deadReckon(s, Date.now()); const navy = kind === 'military' || kind === 'government';
     const dest = niceDestination(m.destination); const draught = m.draught ? m.draught / 10 : null;
     const sameFlag = f?.cc ? shipState.all.filter((x) => x.mmsi !== s.mmsi && mmsiInfo(x.mmsi)?.cc === f.cc).length : 0;
     const on = !!shipState.kind && shipState.kind === kind;
+    const label = (k) => FLEET_LABEL[k].charAt(0).toLowerCase() + FLEET_LABEL[k].slice(1);
     return {
-      photo: { imo: m.imo, name: m.name, kind: { cargo: 'Cargo ship', tanker: 'Oil tanker', passenger: 'Passenger ferry', fishing: 'Fishing vessel', tug: 'Tugboat', leisure: 'Sailing yacht' }[kind] }, // real photo by IMO number, name, then (v2.42, said so) its kind (photos.js)
+      photo: { imo: m.imo, name: m.name, kind: { cargo: 'Cargo ship', tanker: 'Oil tanker', passenger: 'Passenger ferry', fishing: 'Fishing vessel', tug: 'Tugboat', leisure: 'Sailing yacht', military: 'Warship', government: 'Coast guard vessel' }[kind] }, // real photo by IMO number, name, then (v2.42, said so) its kind (photos.js)
       title: m.name || `Vessel ${s.mmsi}`, sub: [type, dest ? `bound for ${dest}` : '', NAV[s.nav]].filter(Boolean).join(' · '),
-      rows: [['Type', type ?? '—'], ['Flag', f?.flag ? `${f.flag}${f.kind !== 'Ship' ? ` (${f.kind.toLowerCase()})` : ''}` : f?.kind ?? '—'], ...(dest ? [['Destination', dest !== m.destination ? `${dest} (${m.destination})` : dest]] : []),
+      rows: [['Type', type ?? '—'], ...(kind ? [['Kind', `${FLEET_ONE[kind]}${fnote ? ` (${fnote})` : ''}`]] : []), ['Flag', f?.flag ? `${f.flag}${f.kind !== 'Ship' ? ` (${f.kind.toLowerCase()})` : ''}` : f?.kind ?? '—'], ...(dest ? [['Destination', dest !== m.destination ? `${dest} (${m.destination})` : dest]] : []),
         ['Speed', `${s.sog ?? 0} knots (${Math.round((s.sog ?? 0) * 1.852)} km/h)`], ['Course', s.cog != null ? `${Math.round(s.cog)}°` : '—'],
         ...(m.length ? [['Size', `${m.length} m long${m.width ? ` × ${m.width} m wide` : ''}`]] : []), ['Draught', draught ? `${draught} m` : '—'],
         ...(canalFit(m.length, m.width, draught) ? [['Panama Canal', canalFit(m.length, m.width, draught)]] : []),
         ['MMSI (Maritime Mobile Service Identity)', s.mmsi], ['Call sign', m.callSign || '—'], ['IMO (International Maritime Organization) number', m.imo || '—'],
         ...(sameFlag ? [[`Other ships under this flag`, `${sameFlag.toLocaleString()} on the map now`]] : []),
-        ['Position', `${fmtLat(s.lat)}, ${fmtLng(s.lng)}`], ...(ago != null ? [['Last report', ago < 1 ? 'just now' : `${ago} min ago`]] : []), ['Source', s.via === 'live' ? (liveMode() === 'desktop' ? 'AISStream, live in view' : 'AISStream through your proxy') : s.via === 'snapshot' ? 'AISStream (live-data snapshot)' : 'Fintraffic Digitraffic']],
+        ['Position', `${fmtLat(s.lat0 ?? s.lat)}, ${fmtLng(s.lng0 ?? s.lng)}`], ...(now.min ? [['Where it should be now', `${fmtLat(now.lat)}, ${fmtLng(now.lng)}: ${now.min} min on along its course at its last speed`]] : []), ...(ago != null ? [['Last report', ago < 1 ? 'just now' : `${ago} min ago`]] : []), ['Source', s.via === 'live' ? (liveMode() === 'desktop' ? 'AISStream, live in view' : 'AISStream through your proxy') : s.via === 'snapshot' ? 'AISStream (live-data snapshot)' : 'Fintraffic Digitraffic']],
       /** What it looks like: its kind of ship in 3D at its real size, with its cargo (shipview.js). */
       async fill(stillOpen) { if (!stillOpen()) return; shipViewNow?.dispose(); shipViewNow = mountShipView(document.getElementById('ship-3d'), m, { seed: s.mmsi, sog: s.sog }); /* v2.60 with its speed, for Under way */ },
-      html: `<div id="ship-3d" class="ship-3d"></div>` + (kind ? `<div class="row"><button class="btn ghost" data-shipkind="${on ? '' : kind}" data-kind="${kind}" data-label="Show only ${KIND_LABEL[kind]}" aria-pressed="${on}">${on ? 'Show every ship again' : `Show only ${KIND_LABEL[kind]}`}</button></div>` : ''),
+      html: `<div id="ship-3d" class="ship-3d"></div>` + (kind ? `<div class="row"><button class="btn ghost" data-shipkind="${on ? '' : kind}" data-kind="${kind}" data-label="Show only ${label(kind)}" aria-pressed="${on}">${on ? 'Show every ship again' : `Show only ${label(kind)}`}</button></div>` : '')
+        + (navy ? `<p class="shipnote">${kind === 'military' ? 'Navy ships do not have to broadcast AIS, and warships often switch it off on operations, so only some are ever on the map: usually in port, near busy straits or on training.' : 'Coast guard, police, customs and rescue boats broadcast AIS on most patrols, so they show where a country is watching its waters.'} Military bases are a layer of their own (Layers → Military bases).</p>` : ''),
       body: 'Ships broadcast the Automatic Identification System (AIS) every few seconds on marine VHF (very high frequency) radio so they can see each other in fog and darkness. Coastal and volunteer receivers pick the signals up; AISStream relays them worldwide and Finland’s Fintraffic publishes the Baltic openly.',
-      links: [{ label: 'VesselFinder', url: `https://www.vesselfinder.com/?mmsi=${s.mmsi}` }, { label: 'MarineTraffic', url: `https://www.marinetraffic.com/en/ais/details/ships/mmsi:${s.mmsi}` }],
+      links: [{ label: 'VesselFinder', url: `https://www.vesselfinder.com/?mmsi=${s.mmsi}` }, { label: 'MarineTraffic', url: `https://www.marinetraffic.com/en/ais/details/ships/mmsi:${s.mmsi}` }, ...(kind === 'military' ? NAVY_LINKS : [])],
     };
   },
-  describeLayer: (ss) => ({ rows: [['Showing', ss.src === 'world' ? 'Worldwide (AISStream)' : 'Baltic Sea (Fintraffic)'], ['Vessels', ss.length.toLocaleString()], ...(ss.src === 'world' ? [['Snapshot', ss.at ? `${ss.snapCount.toLocaleString()} vessels, ${new Date(ss.at).toLocaleTimeString()}` : ss.snapErr || '—'], ...(ss.liveNote ? [['In view', ss.liveNote]] : [])] : shipsLayer.fallback ? [['Why not worldwide', shipsLayer.fallback]] : [])] }),
+  describeLayer: (ss) => ({ rows: [...fleetRows(ss), ['Showing', ss.src === 'world' ? 'Worldwide (AISStream)' : 'Baltic Sea (Fintraffic)'], ['Vessels', ss.length.toLocaleString()], ...(ss.src === 'world' ? [['Snapshot', ss.at ? `${ss.snapCount.toLocaleString()} vessels, ${new Date(ss.at).toLocaleTimeString()}` : ss.snapErr || '—'], ...(ss.liveNote ? [['In view', ss.liveNote]] : [])] : shipsLayer.fallback ? [['Why not worldwide', shipsLayer.fallback]] : [])] }),
   panel(ss) {
     const src = ss?.src === 'world' ? `Worldwide: ${ss.length.toLocaleString()} vessels from AISStream.` : `Baltic only (Fintraffic). ${isDesktop ? 'Add a free AISStream key below for ships in view anywhere.' : 'Worldwide ships appear when the site’s live-data job has an AISSTREAM_KEY secret.'}`;
-    return `<p class="shipnote">${esc(src)}</p>${isDesktop ? `<form class="aiskey" data-ais-form><input type="password" autocomplete="off" placeholder="AISStream key (free at aisstream.io)" aria-label="AISStream key" value="${esc(aisKey())}"><button class="btn" type="submit">Save</button></form>` : ''}`;
+    return `<p class="shipnote">${esc(src)}</p>${fleetPanel(ss)}${isDesktop ? `<form class="aiskey" data-ais-form><input type="password" autocomplete="off" placeholder="AISStream key (free at aisstream.io)" aria-label="AISStream key" value="${esc(aisKey())}"><button class="btn" type="submit">Save</button></form>` : ''}`;
   },
-  learn: { what: 'Ships broadcasting AIS around the world: worldwide from AISStream when the site’s live-data job has a key (or on the desktop app with your own), otherwise every ship in the Baltic Sea and nearby Nordic waters from Fintraffic. Blue ships are moving; grey ones are moored or anchored. Click one for its flag (from the first three digits of its radio identity), its type, size, destination and whether it fits the Panama Canal, and show only cargo ships, tankers or any other kind. The card also shows the ship in 3D at its real size with its cargo: its kind (container ship, bulk carrier, tanker, gas carrier, car carrier, cruise ship and more) is read from its type, size and name, because ships do not broadcast what they carry. Each moving ship trails a wake that ripples back from its stern: two arms at 19.5° either side of its course and churned water behind it, longer the faster it goes.', how: 'AISStream relays AIS heard by volunteer receivers as a WebSocket stream. It needs a free key and does not allow web pages to connect, so the live-data job listens for a minute every few minutes and keeps every vessel heard in the last 30 minutes; the desktop app (or your proxy) adds ships in view. Fintraffic’s Digitraffic service publishes Baltic AIS openly (CC BY 4.0) and needs no key, so it remains the fallback.', try: 'Zoom into the Strait of Singapore or the English Channel, then compare with the Gulf of Finland at night. Every wake opens at the same angle, about 19.5°, whatever the ship’s speed: Lord Kelvin showed in 1887 that this follows from how waves spread on deep water.', refs: ['aisstream', 'digitraffic', 'itu1371', 'itu585', 'pyais', 'panamacanal', 'kelvin1887'] },
+  learn: { what: 'Ships broadcasting AIS around the world: worldwide from AISStream when the site’s live-data job has a key (or on the desktop app with your own), otherwise every ship in the Baltic Sea and nearby Nordic waters from Fintraffic. Each kind has its colour (v2.73): green cargo ships, red tankers, blue passenger ships and ferries, orange fishing boats, lavender navy ships, yellow coast guard, police and rescue boats; grey ones are moored or anchored. The Live ships panel counts every kind on the map (press one to show only it) and lists the navy and coast guard ships broadcasting nearest the view. Between reports a moving ship keeps sliding along its course at its last speed, for up to 20 minutes, so the map shows where it should be now. Click one for its flag (from the first three digits of its radio identity), its type, size, destination and whether it fits the Panama Canal, and show only cargo ships, tankers or any other kind. The card also shows the ship in 3D at its real size with its cargo: its kind (container ship, bulk carrier, tanker, gas carrier, car carrier, cruise ship and more) is read from its type, size and name, because ships do not broadcast what they carry. Each moving ship trails a wake that ripples back from its stern: two arms at 19.5° either side of its course and churned water behind it, longer the faster it goes.', how: 'AISStream relays AIS heard by volunteer receivers as a WebSocket stream. It needs a free key and does not allow web pages to connect, so the live-data job listens for a minute every few minutes and keeps every vessel heard in the last 30 minutes; the desktop app (or your proxy) adds ships in view. Fintraffic’s Digitraffic service publishes Baltic AIS openly (CC BY 4.0) and needs no key, so it remains the fallback.', try: 'Zoom into the Strait of Singapore or the English Channel, then compare with the Gulf of Finland at night. Every wake opens at the same angle, about 19.5°, whatever the ship’s speed: Lord Kelvin showed in 1887 that this follows from how waves spread on deep water.', refs: ['aisstream', 'digitraffic', 'itu1371', 'itu585', 'pyais', 'panamacanal', 'kelvin1887', 'usnifleet'] },
 };
 
+// v2.73 every kind of ship at a glance: one button per kind with how many are on the map (press one to show only
+// that kind, again for all), and the navy and coast guard ships now broadcasting, nearest the view first.
+const fleetMemo = new WeakMap();
+const countsOf = (ss) => { if (!ss) return null; let c = fleetMemo.get(ss); if (!c) { c = fleetCounts(ss, kindOfShip); fleetMemo.set(ss, c); } return c; };
+function fleetRows(ss) { const c = countsOf(ss); if (!c) return []; return [['Navy ships broadcasting', c.military.toLocaleString()], ['Coast guard, police and rescue', c.government.toLocaleString()]]; }
+export function fleetPanel(ss) {
+  const c = countsOf(ss); if (!c?.total) return '';
+  const chips = FLEET.filter(([k]) => c[k]).map(([k, l, col]) => `<button class="fleet-chip" data-fleet="${k}" aria-pressed="${shipState.kind === k}" style="--fc:${col}"><i aria-hidden="true"></i>${esc(l)} <b>${c[k].toLocaleString()}</b></button>`).join('');
+  const v = window.gia?.view?.(); const near = (s) => (v ? haversineKm(v.lat, v.lng, s.lat, s.lng) : 0);
+  const navy = ss.filter((s) => { const k = kindOfShip(s); return k === 'military' || k === 'government'; }).map((s) => [near(s), s]).sort((a, b) => a[0] - b[0]).slice(0, 8);
+  const list = navy.length ? `<h4 class="fleet-h">Navy and coast guard ships on the map</h4><ul class="fleet-list">${navy.map(([, s]) => `<li><button data-ship-go="${s.mmsi}"><i style="--fc:${FLEET_COLOUR[kindOfShip(s)]}" aria-hidden="true"></i>${esc(s.meta?.name || shipMeta(s).name || `MMSI ${s.mmsi}`)}</button> <span>${esc(mmsiInfo(s.mmsi)?.flag ?? '')}${s.sog > 0.5 ? ` · ${s.sog} kn` : ' · stopped'}</span></li>`).join('')}</ul>` : '';
+  return `<div class="fleet" role="group" aria-label="Show one kind of ship">${chips}${shipState.kind ? '<button class="fleet-chip all" data-fleet="">Every ship</button>' : ''}</div>${list}`;
+}
+// Ships keep moving between reports: while the layer is on and you are close enough to see single ships, their
+// symbols are moved on along their course every few seconds (no new download; shipfleet.js deadReckon).
+let fleetTimer = null;
+function fleetMotion() {
+  if (fleetTimer || typeof window === 'undefined') return;
+  fleetTimer = setInterval(() => {
+    const g = window.gia; if (!g?.state?.on?.has('ships') || !g.state.data.ships || document.hidden) return;
+    if ((g.view?.().altitude ?? 9) < 0.6) g.refreshLayer('ships', { soft: true });
+  }, 4000);
+}
+
 if (typeof document !== 'undefined') {
+  fleetMotion();
+  if (!document.querySelector('link[data-fleet-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../css/fleet.css', import.meta.url).href; l.dataset.fleetCss = '1'; document.head.appendChild(l); }
+  document.addEventListener('click', (e) => {
+    const f = e.target.closest?.('[data-fleet]');
+    if (f) {
+      shipState.kind = f.dataset.fleet && shipState.kind !== f.dataset.fleet ? f.dataset.fleet : null;
+      window.gia?.refreshLayer?.('ships', { soft: true });
+      const lp = document.querySelector('[data-lpanel="ships"]'); if (lp) lp.innerHTML = shipsLayer.panel(shipState.all);
+      lp?.querySelector(`[data-fleet="${shipState.kind ?? ''}"]`)?.focus();
+      return;
+    }
+    const g = e.target.closest?.('[data-ship-go]'); if (!g) return;
+    const s = shipState.all.find((x) => String(x.mmsi) === g.dataset.shipGo); if (!s) return;
+    window.gia?.globe?.pointOfView({ lat: s.lat, lng: s.lng, altitude: 0.05 }, 1200); window.gia?.select?.({ layer: 'ships', d: s });
+  });
   document.addEventListener('submit', (e) => {
     const f = e.target.closest?.('[data-ais-form]'); if (!f) return;
     e.preventDefault();

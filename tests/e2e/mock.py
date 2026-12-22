@@ -3,6 +3,7 @@
 import json, random, time, os
 import watchmock
 import gevmock
+import svmock
 SP=os.path.dirname(os.path.abspath(__file__))
 random.seed(3); now=int(time.time()*1000)
 TLE=open(os.path.join(SP,'tle-fresh.txt')).read()
@@ -195,6 +196,8 @@ def handler(route):
         if not os.path.exists(f): return route.fulfill(status=404, body='', headers={'Access-Control-Allow-Origin':'*'})
         return route.fulfill(status=200, body=open(f,'rb').read(), headers={'Content-Type':'model/gltf-binary' if f.endswith('.glb') else 'application/json','Access-Control-Allow-Origin':'*'})
     if 'clouds.matteason.co.uk/images/' in u: return route.fulfill(status=200, body=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'clouds-test.jpg'),'rb').read(), headers={'Content-Type':'image/jpeg','Access-Control-Allow-Origin':'*'})  # v2.52 a made-up cloud map (noise), not real clouds
+    sv=svmock.route(u)  # v2.72 a made-up street of panoramas and a square of photos (svmock.py), only with MOCK_SV=1
+    if sv: return route.fulfill(status=sv[0], body=sv[1], headers={'Content-Type':sv[2],'Access-Control-Allow-Origin':'*'})
     gv=gevmock.route(u)  # v2.41 radio, routes, transit, bikes, photos (gevmock.py)
     if gv: return route.fulfill(status=gv[0], body=gv[1], headers={'Content-Type':gv[2],'Access-Control-Allow-Origin':'*'})
     w=watchmock.route(u)  # v2.25 live watch layers: sample answers in each service's own format (watchmock.py)

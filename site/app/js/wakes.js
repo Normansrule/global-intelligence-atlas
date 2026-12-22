@@ -60,8 +60,8 @@ export function createWakes(R = 100, MAX = 30000) {
     wrap: { obj },
     count: () => geo.instanceCount,
     /** ships: [{lat, lng, sog (knots), cog (degrees)}]; only ships under way with a known course get a wake */
-    set(ships) {
-      if (ships === last) return; last = ships;
+    set(ships, moved) { // moved: the same list, but its ships have been moved on (v2.73)
+      if (ships === last && !moved) return; last = ships;
       const A = geo.attributes; let n = 0;
       for (const s of ships) {
         if (n >= MAX) break;

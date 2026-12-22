@@ -36,6 +36,7 @@ import { housePricesLayer, homeValuesLayer, propertySalesLayer, exportsLayer, in
 import { worldRadioLayer, transitLayer, bikeLayer, drawingsLayer } from './gevtools.js';
 import { damsLayer } from './dams.js'; // v2.43
 import { shipwrecksLayer } from './shipwrecks.js'; // v2.44
+import { homesLayer } from './homes.js'; // v2.73
 import { SOURCES } from './sources.js';
 
 /** Groups the registry adds to the core ones, with the index they take. */
@@ -86,6 +87,7 @@ export const REGISTRY = [
   { make: (api) => housePricesLayer(api), after: 'wqp' },
   { make: (api) => homeValuesLayer(api), after: 'houseprices' },
   { make: (api) => propertySalesLayer(api), after: 'homevalues' },
+  { make: (api) => homesLayer(api), after: 'homevalues' }, // v2.73 homes for sale and sold, as price tags (homes.js)
   { make: (api) => exportsLayer(api), after: 'propsales' },
   { make: (api) => industryLayer(api), after: 'exports' },
   { make: (api) => osmWorksLayer(api), after: 'industry' },

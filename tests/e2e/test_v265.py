@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.70');localStorage.setItem('gia-theme','dark')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.76');localStorage.setItem('gia-theme','dark')}catch(e){}"
 errors=[]; csp=[]
 with sync_playwright() as p:
     b=p.chromium.launch(args=ARGS)
@@ -19,11 +19,11 @@ with sync_playwright() as p:
     pg.on('console', lambda m: csp.append(m.text) if 'Content Security Policy' in m.text and ('WebAssembly' in m.text or 'eval' in m.text) else None)
     pg.goto('http://localhost:8765/app/#@20,-40,2.6&l=quakes', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.globe && gia.boot && gia.fit", timeout=60000)
-    check('version 2.70', pg.evaluate("() => gia.VERSION")=='2.70')
+    check('version 2.76', pg.evaluate("() => gia.VERSION")=='2.76')
     pg.wait_for_function("() => gia.boot.stats().gone", timeout=30000)
     # ---------------------------------------------------------------- landing gear to scale
     g=pg.evaluate("""async () => { const pm = await import('/app/js/planemodels.js'); const { THREE } = await import('/app/vendor/vendor.min.mjs');
-      const files = [...new Set(Object.values(pm.REAL).map((r) => r[0]))]; const out = {};
+      const files = [...new Set(Object.values(pm.REAL).map((r) => r[0]))].filter((f) => !/^[ph]-/.test(f)); /* v2.74: the 138 p-* and h-* models have their own checks (test_v274_aircraft, test_v274_heli); loading all 182 here took over 5 minutes */ const out = {};
       for (const f of files) { const ty = Object.keys(pm.REAL).find((k) => pm.REAL[k][0] === f && !pm.REAL[k][1]) ?? Object.keys(pm.REAL).find((k) => pm.REAL[k][0] === f);
         const m = await pm.loadRealModel(ty, {}); if (!m) continue; const inner = m.group.children[0]; inner.updateMatrixWorld(true);
         let belly = Infinity; let lines = 0; const v = new THREE.Vector3();

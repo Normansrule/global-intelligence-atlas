@@ -9,6 +9,8 @@
 import { THREE } from '../vendor/vendor.min.mjs';
 import { CLASSES, CLASS_TYPE, classOf, nameDecal, planeGeometry, typeModel } from './planes3d.js';
 import { realModel, loadRealModel, isHeliFile } from './planemodels.js';
+import { LIVERY_MORE } from './planemodels-more.js';
+const MILITARY = new Set(LIVERY_MORE.military); // v2.74 models shown in an air force's colours
 import { model as typeInfo, decodeCall } from './flightdb.js';
 import { solarElevation } from './astro.js';
 import { skyEnvironment, filmic, paint, contactShadow, apron } from './realism.js';
@@ -39,9 +41,31 @@ function typeNote(info, tm, airline, real = null) {
   const kind = { J: 'jet', T: 'turboprop', P: 'piston' }[info.engineKind] ?? '';
   const eng = tm.n ? `${WORDS[tm.n] ?? tm.n} ${kind} engine${tm.n === 1 ? '' : 's'} ${where}` : '';
   const fit = info.length ? `${info.length} m long, ${info.span} m wingspan` : `about ${Math.round(tm.L)} m long (typical of its class)`;
-  if (real && isHeliFile(real.file)) return `${info.name}, a detailed 3D model of the helicopter${real.as ? ` (its close relative the ${real.as}${info.length ? ', scaled to this type’s length' : ', at that model’s own size'})` : ''}, to scale: ${Math.round(real.L * 10) / 10} m long with the rotors turning, ${Math.round(real.H * 10) / 10} m tall. Shown in one owner’s colours, not this one’s. The orange figure is a 1.8 m person.`;
-  if (real) return `${info.name}, a detailed 3D model of the type${real.as ? ` (its close relative the ${real.as}, scaled to this type’s length)` : ''}, to scale: ${info.length ? `${info.length} m long` : `${Math.round(real.L)} m long`}, ${Math.round(real.S * 10) / 10} m wingspan as drawn. Shown in the maker’s plain colours, not ${airline ? 'the airline’s' : 'an airline’s'} paint. The orange figure is a 1.8 m person.`;
+  if (real && isHeliFile(real.file)) return `${info.name}, a detailed 3D model of the ${TILTROTOR.test(info.type ?? '') ? 'tiltrotor, shown with its rotors pointing up as it has them to hover and land (in fast flight the real one tilts them forwards like propellers)' : 'helicopter'}${real.as ? ` (${real.like ? `no model of this type is available, so it is drawn as a helicopter of about its size and layout that is not a relative, the ${real.as}` : `its close relative the ${real.as}`}${info.overall ?? info.length ? ', scaled to this type’s length' : ', at that model’s own size'})` : ''}, to scale: ${Math.round(real.L * 10) / 10} m long with the rotors turning, ${Math.round(real.H * 10) / 10} m tall. ${rotorNote(real)} Shown in one owner’s colours, not this one’s. The orange figure is a 1.8 m person.`;
+  if (real) return `${info.name}, a detailed 3D model of the type${real.as ? ` (its close relative the ${real.as}, scaled to this type’s length)` : ''}, to scale: ${info.length ? `${info.length} m long` : `${Math.round(real.L)} m long`}, ${Math.round(real.S * 10) / 10} m wingspan as drawn${eng ? `, ${eng}` : ''}${tm.tTail ? ', T-tail' : ''}. ${paintNote(real.file, airline)} The orange figure is a 1.8 m person.`;
   return `${info.name}, drawn to scale: ${fit}${eng ? `, ${eng}` : ''}${tm.tTail ? ', T-tail' : ''}.${tm.livery ? ' Tail in the airline’s colours.' : ''} The orange figure is a 1.8 m person.`;
+}
+
+/** v2.74 How the model is painted, said truthfully: a military type keeps a typical air force's colours and national
+ *  markings; the more aeroplanes of v2.74 wear one of the type's own colour schemes (plain, the maker's, or a former
+ *  operator's with its name painted out); the airliners of v2.50 and the business jets of v2.71 the maker's plain colours. */
+function paintNote(file, airline) {
+  if (MILITARY.has(file)) return 'Shown in a typical air force’s colours, with its national markings, not this aircraft’s own.';
+  if (/^p-/.test(String(file))) return `Shown in one of the type’s usual colour schemes, not ${airline ? 'the airline’s' : 'this aircraft’s own'} paint.`;
+  return `Shown in the maker’s plain colours, not ${airline ? 'the airline’s' : 'an airline’s'} paint.`;
+}
+
+/** v2.74 A tiltrotor is drawn with the helicopters; its notes say how it differs. */
+const TILTROTOR = /^(V22|B609|AW609)$/;
+/** v2.74 What the rotors are doing, said truthfully: turning (slowed for the eye, with the real speed), or still and why. */
+export function rotorNote(real) {
+  const list = real?.rotors?.list ?? []; const mains = list.filter((r) => r.kind === 'main');
+  if (!mains.length) return 'Its rotors are drawn still.';
+  const many = mains.length > 1; const rpm = mains[0].rpm;
+  if (real.rotors.look === 'stop') return `Its rotors are still here because your device asks for less motion; ${many ? 'each of its real main rotors' : 'the real main rotor'} turns about ${rpm} times a minute.`;
+  return real.rotors.look === 'flight'
+    ? `Its rotors are at flight speed, drawn as the blur the eye sees: ${many ? 'each of the real main rotors' : 'the real main rotor'} turns about ${rpm} times a minute.`
+    : `Its rotors turn slowly here so that the blades can be followed; ${many ? 'each of the real main rotors' : 'the real main rotor'} turns about ${rpm} times a minute in flight.`;
 }
 
 export function mountPlaneView(host, a) {
@@ -54,7 +78,7 @@ export function mountPlaneView(host, a) {
       <button role="radio" data-pv="bino" aria-checked="false">Binoculars 10×</button>
       <button role="radio" data-pv="street" aria-checked="false">Street level</button>
     </div>
-    <p class="repr" role="note">No photograph or 3D scan of this exact aircraft exists, so this is a representation: a model of its type at its real size, placed where its live position says. Its real photo, when one exists, is at the top of this card.</p>
+    <p class="repr" role="note">No photograph or 3D scan of this exact aircraft exists, so this is a representation: a model of its type (or, where there is none, of a close relative or a similar aircraft, as the note below says) at its real size, placed where its live position says. Its real photo, when one exists, is at the top of this card.</p>
     <canvas class="pv-canvas" aria-label="3D view of the aircraft"></canvas>
     <p class="pv-note muted"></p></div>`;
   const canvas = host.querySelector('canvas'); const note = host.querySelector('.pv-note');
@@ -72,7 +96,7 @@ export function mountPlaneView(host, a) {
   const setSky = (day) => { scene.environment = skyEnvironment(renderer, sun.position, day); };
   const fly = flightScene(scene); // v2.59 the plane in the air, for airborne planes (planeflight.js)
   setSky(1);
-  let mode = 'close'; let raf = 0; let t0 = performance.now(); let cls = null; let shapeKey = null; let dims = null; let tm = null;
+  let mode = 'close'; let raf = 0; let lastDraw = null; let t0 = performance.now(); let cls = null; let shapeKey = null; let dims = null; let tm = null;
   const mat = paint('metal', { color: 0xe9eef3, flat: true });
   const matType = paint('metal', { vertexColors: true }); matType.metalness = 0.3; // the exact type, with its airline's tail
   const plane = new THREE.Mesh(new THREE.BufferGeometry(), mat); plane.castShadow = true; scene.add(plane);
@@ -125,7 +149,7 @@ export function mountPlaneView(host, a) {
       // v2.64 a helicopter that sends no type is shown as the commonest one, the Airbus H125 (and the note says so)
       const rType = a.type ?? (c === 'heli' ? 'AS50' : null);
       const rm = rType ? realModel(rType) : null; realKey = rm ? key : null;
-      if (rm) loadRealModel(rType, { length: info?.length ?? null, cls: c }).then((r) => { if (realKey !== key || !renderer) return; real = r; scene.add(r.group); setup(); })
+      if (rm) loadRealModel(rType, { length: info?.length ?? info?.overall ?? null, cls: c }).then((r) => { if (realKey !== key || !renderer) return; real = r; dims = { ...dims, L: r.L, S: r.S }; scene.add(r.group); setup(); if (!raf && moving() && !reduceMotion) raf = requestAnimationFrame(loop); }) /* v2.71 frame the model as loaded (a type with no length on record) */
         .catch((e) => { realErr = String(e?.message ?? e); });
       decal = tm && !tm.generic ? nameDecal(tm, decodeCall(a.call)?.airline) : null; if (decal) plane.add(decal); // v2.48 the airline's name on the side
     }
@@ -135,7 +159,9 @@ export function mountPlaneView(host, a) {
     gear.visible = !!tm?.gear && (mode === 'close' || onGround);
     // v2.50 obj is what is drawn: the real model (in metres, k = 1) or the drawn one (model units, k = half its length)
     const obj = real ? real.group : plane; const k = real ? 1 : C.L / 2; plane.visible = !real;
-    if (real) { real.gear.visible = mode === 'close' || onGround; }
+    if (real) { const down = mode === 'close' || onGround; real.gear.visible = down; if (real.ownGear) real.ownGear.visible = down; real.level?.(!down && mode === 'flight'); } // v2.74 the model's own retractable gear goes up, and a tail-dragger flies level
+    // v2.74 a helicopter's rotors: turning slowly on the apron, a blur in the air; still when the device asks for less motion
+    if (real?.rotors) real.rotors.set(reduceMotion ? 'stop' : mode === 'close' || onGround ? 'idle' : 'flight');
     // with the wheels down, the lowest point is the bottom of the tyres
     const bb = real ? { min: { x: real.box.min.x, y: real.box.min.y, z: real.gear.visible ? real.wheelZ : real.box.min.z }, max: real.box.max }
       : gear.visible ? { min: { x: bb0.min.x, y: bb0.min.y, z: Math.min(bb0.min.z, tm.gear.boundingBox.min.z) }, max: bb0.max } : bb0;
@@ -158,7 +184,7 @@ export function mountPlaneView(host, a) {
       person.position.set(C.S * 0.25 + 3, C.L * 0.2, 0);
       ground.position.z = 0; grid.position.z = 0.01;
       cam.fov = 40; cam.near = 0.1; cam.far = 3000;
-      note.textContent = tm && info ? typeNote(info, tm, al, real) : real && c === 'heli' ? `Helicopter${a._clsHow === 'type' ? '' : ' (best guess from ' + (a._clsHow === 'category' ? 'its broadcast size category' : 'its speed and height') + ')'} · it does not say which type, so this is the commonest one, an Airbus H125 (AS350), in detail: ${Math.round(real.L * 10) / 10} m long with the rotors turning. The orange figure is a 1.8 m person.` : `${C.label}${a._clsHow === 'type' ? '' : ' (best guess from ' + (a._clsHow === 'category' ? 'its broadcast size category' : 'its speed and height') + ')'} · drawn as a typical ${C.eg}: ${C.L} m long, ${C.S} m ${c === 'heli' ? 'rotor' : 'wingspan'}. The orange figure is a 1.8 m person.`;
+      note.textContent = tm && info ? typeNote(info, tm, al, real) : real && c === 'heli' ? `Helicopter${a._clsHow === 'type' ? '' : ' (best guess from ' + (a._clsHow === 'category' ? 'its broadcast size category' : 'its speed and height') + ')'} · it does not say which type, so this is the commonest one, an Airbus H125 (AS350), in detail: ${Math.round(real.L * 10) / 10} m long with the rotors turning. ${rotorNote(real)} The orange figure is a 1.8 m person.` : `${C.label}${a._clsHow === 'type' ? '' : ' (best guess from ' + (a._clsHow === 'category' ? 'its broadcast size category' : 'its speed and height') + ')'} · drawn as a typical ${C.eg}: ${C.L} m long, ${C.S} m ${c === 'heli' ? 'rotor' : 'wingspan'}. The orange figure is a 1.8 m person.`;
     } else {
       scene.background = new THREE.Color(skyColor()); setSky(dayOf());
       // observer at the origin; the plane due north at the chosen elevation, flying its real heading
@@ -190,11 +216,19 @@ export function mountPlaneView(host, a) {
     const sky = new THREE.Color(skyColor()).lerp(new THREE.Color(e > 0 ? 0x2f68c0 : 0x050a1c), altFrac * 0.55); // the sky darkens with height
     scene.background = sky; setSky(dayOf()); scene.fog = new THREE.Fog(sky.getHex(), 4000, 45000);
     person.visible = false; ground.visible = false; shadow.visible = false; moon.visible = false; trail.visible = false;
-    const st = fly.show(a, obj, k, { engines: info?.engineCount ?? (CLASSES[cls]?.eng ?? 2), S: C.S, L: C.L });
+    const heli = cls === 'heli';
+    const tilt = heli && TILTROTOR.test(a.type ?? '');
+    const st = fly.show(tilt ? { ...a, kt: 0 } : a, obj, k, { engines: info?.engineCount ?? (CLASSES[cls]?.eng ?? 2), S: C.S, L: C.L, heli, skip: heli ? (o) => /^rotor-/.test(o.name) : null });
     cam.fov = 40; cam.near = 0.5; cam.far = 80000;
     const p = st.pose; const ft = Math.round(a.altFt ?? 0).toLocaleString();
     const how = p.climbing ? `climbing ${Math.round(p.fpm).toLocaleString()} ft a minute, nose up ${p.pitch.toFixed(1)}°` : p.descending ? `descending ${Math.round(-p.fpm).toLocaleString()} ft a minute, nose at ${p.pitch.toFixed(1)}°` : `level, nose up ${p.pitch.toFixed(1)}° as airliners cruise`;
-    note.textContent = `In flight at ${ft} ft, ${how}, wheels up. Its lights flash as the real ones do: red on the left wingtip, green on the right, white at the tail, white strobes and a red beacon.${st.trails ? ` At this height each engine leaves a contrail (${st.trails}).` : ''} The cloud deck below is drawn at a typical height, not today’s clouds (those are on the globe).${tm && info ? ` ${typeNote(info, tm, al, real)}` : ''}`;
+    if (heli) {
+      const move = tilt ? `flying at ${Math.round(a.kt ?? 0)} knots (drawn level with its rotors up; at this speed the real one may have them tilted forwards)` : p.hover ? 'hovering, level' : `flying forwards at ${Math.round(a.kt ?? 0)} knots, nose down ${Math.abs(p.pitch).toFixed(1)}° as helicopters do to pull themselves along`;
+      const rest = real && tm && info ? typeNote(info, tm, al, real) : real ? `Shown as the commonest helicopter, an Airbus H125 (AS350), because this one does not say which type it is. ${rotorNote(real)}` : 'Drawn as a typical helicopter, with its rotors still.';
+      note.textContent = `In flight at ${ft} ft, ${p.climbing ? `climbing ${Math.round(p.fpm).toLocaleString()} ft a minute, ` : p.descending ? `descending ${Math.round(-p.fpm).toLocaleString()} ft a minute, ` : ''}${move}. Its lights flash as the real ones do: red on the left side, green on the right, white at the tail and a red beacon. ${st.ground ? 'The surface below is plain ground at the height its altitude gives, not the real landscape (Street level shows that).' : 'The cloud deck below is drawn at a typical height, not today’s clouds (those are on the globe).'} ${rest}`;
+      return;
+    }
+    note.textContent = `In flight at ${ft} ft, ${how}, ${real?.fixedGear ? 'its fixed wheels down as on the real one' : 'wheels up'}${real?.sit ? ' (drawn level: on the ground it sits on its tail wheel)' : ''}. Its lights flash as the real ones do: red on the left wingtip, green on the right, white at the tail, white strobes and a red beacon.${st.trails ? ` At this height each engine leaves a contrail (${st.trails}).` : ''} The cloud deck below is drawn at a typical height, not today’s clouds (those are on the globe).${tm && info ? ` ${typeNote(info, tm, al, real)}` : ''}`;
   }
   // Street level: you stand where the plane is 30° above the horizon to the north (150 m away if it is on the ground).
   function street(C, k, bb, plane) {
@@ -236,17 +270,21 @@ export function mountPlaneView(host, a) {
     if (!host.isConnected || !canvas.isConnected) { dispose(); return; }
     size();
     if (mode === 'flight') fly.tick(now);
+    if (real?.rotors && !reduceMotion) real.rotors.tick((now - (lastDraw ?? now)) / 1000); // v2.74
+    lastDraw = now;
     if (mode === 'close' || mode === 'flight') {
       const C = dims ?? CLASSES[cls]; const r = Math.max(C.L, C.S) * (tm ? 0.95 : 1.15) * (mode === 'flight' ? 1.1 : 1); const ang = reduceMotion ? 0.8 : 0.8 + ((now - t0) / 1000) * 0.25;
       cam.position.set(Math.cos(ang) * r, Math.sin(ang) * r, r * 0.42); cam.lookAt(0, 0, (real ? real.group : plane).position.z * 0.7);
     }
     renderer.render(scene, cam);
   }
-  function loop(now) { raf = 0; if (document.hidden) { raf = requestAnimationFrame(loop); return; } draw(now); if ((mode === 'close' || mode === 'flight') && !reduceMotion && renderer) raf = requestAnimationFrame(loop); }
+  // v2.74 a helicopter's rotors keep the picture moving in every view (From the ground, Binoculars, Street level too)
+  const moving = () => mode === 'close' || mode === 'flight' || !!real?.rotors?.list.length;
+  function loop(now) { raf = 0; if (document.hidden) { raf = requestAnimationFrame(loop); return; } draw(now); if (moving() && !reduceMotion && renderer) raf = requestAnimationFrame(loop); }
   function dispose() { cancelAnimationFrame(raf); raf = 0; fly.dispose(); if (land) { disposeLandscape(land.group); land = null; } if (renderer) { renderer.dispose(); renderer.forceContextLoss?.(); renderer = null; } }
   host.querySelector('.pv-modes').addEventListener('click', (e) => {
     const b = e.target.closest('[data-pv]'); if (!b) return;
-    mode = b.dataset.pv; setup(); if (!raf && (mode === 'close' || mode === 'flight')) raf = requestAnimationFrame(loop);
+    mode = b.dataset.pv; setup(); if (!raf && moving()) raf = requestAnimationFrame(loop);
   });
   setup(); raf = requestAnimationFrame(loop);
   return {
@@ -254,6 +292,6 @@ export function mountPlaneView(host, a) {
     update() { if (renderer) setup(); },
     dispose,
     /** v2.47 for tests: how it is lit and what is drawn. */
-    stats: () => ({ mode, flight: fly.state() ? { pitch: fly.state().pose.pitch, deckZ: fly.state().deckZ, trails: fly.state().trails, lights: Object.fromEntries(Object.entries(fly.state().lights).filter(([kk]) => kk !== 'box').map(([kk, v]) => [kk, v ? [v.x, v.y, v.z] : null])), strobeOn: fly.strobeOn(), tickAt: fly.tickAt() } : null, filmic: renderer?.toneMapping === THREE.ACESFilmicToneMapping, env: !!scene.environment, gear: gear.visible, shadow: shadow.visible, verts: plane.geometry.attributes.position?.count ?? 0, name: !!decal?.parent && plane.visible, aerofoil: !!tm && !tm.generic, real: real ? { file: real.file, as: real.as, L: real.L, S: real.S, meshes: (() => { let n = 0; real.group.traverse((o) => { if (o.isMesh) n++; }); return n; })(), textured: (() => { let t = false; real.group.traverse((o) => { if (o.material?.map) t = true; }); return t; })() } : null, realWanted: !!realKey, realErr, sunShadow: sun.castShadow && renderer?.shadowMap.enabled }),
+    stats: () => ({ mode, flight: fly.state() ? { pitch: fly.state().pose.pitch, deckZ: fly.state().deckZ, trails: fly.state().trails, lights: Object.fromEntries(Object.entries(fly.state().lights).filter(([kk]) => kk !== 'box').map(([kk, v]) => [kk, v ? [v.x, v.y, v.z] : null])), strobeOn: fly.strobeOn(), tickAt: fly.tickAt() } : null, filmic: renderer?.toneMapping === THREE.ACESFilmicToneMapping, env: !!scene.environment, gear: gear.visible, shadow: shadow.visible, verts: plane.geometry.attributes.position?.count ?? 0, name: !!decal?.parent && plane.visible, aerofoil: !!tm && !tm.generic, rotors: real?.rotors ? { look: real.rotors.look, list: real.rotors.list.map((r) => ({ name: r.name, kind: r.kind, rpm: r.rpm, radius: r.radius, angle: r.angle, q: r.node.quaternion.toArray(), disc: r.disc.visible ? r.disc.material.opacity : 0, blade: r.mats[0]?.opacity ?? 1 })) } : null, real: real ? { file: real.file, as: real.as, L: real.L, S: real.S, H: real.H, ownGear: real.ownGear ? real.ownGear.visible : null, fixedGear: !!real.fixedGear, pitch: real.group.children[0].rotation.x * 180 / Math.PI, meshes: (() => { let n = 0; real.group.traverse((o) => { if (o.isMesh) n++; }); return n; })(), textured: (() => { let t = false; real.group.traverse((o) => { if (o.material?.map) t = true; }); return t; })() } : null, realWanted: !!realKey, realErr, sunShadow: sun.castShadow && renderer?.shadowMap.enabled }),
   };
 }

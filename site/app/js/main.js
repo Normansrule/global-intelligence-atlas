@@ -79,7 +79,7 @@ import { isOffline, servedSince } from './lastknown.js'; // offline mode
 import { isDesktop, feedsReady, appConfig } from './feeds.js';
 import { REGISTRY, EXTRA_GROUPS, EDITIONS, editionOf, manifest, validateLayer, pluginNames } from './registry.js';
 import { DATASET_MODES, OPEN_DATA, WM_ONLY, datasetMode, setDatasetMode, infraData, origins } from './opendata.js';
-export const VERSION = '2.70';
+export const VERSION = '2.76';
 const NEW_VERSION = (() => { try { return localStorage.getItem('global-intelligence-atlas-version') !== VERSION; } catch { return false; } })();
 
 import { glyphSvg, unitSvg } from './icons.js';
@@ -92,6 +92,7 @@ const layerGlyph = (l) => LAYER_GLYPH[l.id] ?? (typeof l.pin === 'string' ? l.pi
 const itemGlyph = (ref) => { const l = ref && layerById[ref.layer]; if (!l) return null; try { return (typeof l.pin === 'function' ? l.pin(ref.d) : l.pin) ?? layerGlyph(l); } catch { return layerGlyph(l); } };
 import { orbitOf } from './layers.js';
 import { installGev } from './gevtools.js'; // v2.41 radio, transit, bikes, directions, draw, detection, contacts
+import { installPegman } from './pegman.js'; // v2.72 the drop-in figure (streetview.js loads on first use)
 import { fillPhotos } from './photos.js'; // v2.41 real photos first
 import { installTracker } from './tracker.js'; // v2.42 track anything, global context, scene director
 import { installAnalyst } from './analyst.js'; // v2.43 ask about what is on the globe
@@ -453,6 +454,8 @@ function toggleTiltView() {
 $('#tilt')?.addEventListener('click', () => toggleTiltView());
 document.addEventListener('click', (e) => { if (e.target.closest?.('[data-try-where]')) openWhereWas(api); }); // What's new: v2.46, v2.54
 // v2.69 Sites at risk (sitesrisk.js): loaded the first time it is opened
+// v2.73 What's new: turn a layer on and open the Layers drawer at it
+document.addEventListener('click', (e) => { const b = e.target.closest?.('[data-new-layer]'); if (!b) return; const id = b.dataset.newLayer; toggleLayer(id, true); closeNotes(); shell?.open('layers'); setTimeout(() => { const g = document.querySelector(`[data-gtoggle="${layerById[id]?.group}"]`); if (g?.getAttribute('aria-expanded') === 'false') g.click(); document.getElementById(`ly-${id}`)?.scrollIntoView({ block: 'center' }); if (id === 'homes' && state.pov.altitude > 0.06) toast('Zoom in to a town to load homes'); }, 200); });
 // v2.70 Flight watch (flightwatch.js): loaded on the first Watch, or after start-up if flights are being watched
 let fwatch = null; const fwLoad = () => (fwatch ??= import('./flightwatch.js').then((m) => { const f = m.installFlightWatch(api); window.gia.flightWatch = f; return f; }));
 document.addEventListener('click', async (e) => { const b = e.target.closest?.('[data-fw-add]'); if (!b || fwatch) return; const f = await fwLoad(); f.add(state.data.aircraft?.ac?.find((a) => String(a.id) === b.dataset.fwAdd)); });
@@ -465,6 +468,36 @@ document.addEventListener('click', async (e) => {
   const iss = g ? satPositions(g, clock.date()).find((p) => /ISS \(ZARYA\)|^ISS$/.test(p.name)) : null;
   openNotes('Live from the ISS', m.issLiveHtml(i, play, iss ? placeName(iss.lat, iss.lng) : ''), 'isslive');
 });
+// v2.71 In view, as a list (maplist.js): everything the view shows as text, for the keyboard and screen readers (I)
+let mapList = null; const mapListOpen = async () => { mapList ??= import('./maplist.js').then((m) => m.installMapList(api, (t, h, k) => shell.show('tools', t, h, k))); const t = await mapList; window.gia.mapList = t; return t.open(); };
+// v2.75 languages (i18n.js): Spanish, French, German or Portuguese for the frame when one is chosen (Style studio)
+// or the browser is set to it; English loads nothing
+{ let saved = null; try { saved = localStorage.getItem('gia-lang'); } catch { /* private mode */ }
+  const want = /^(es|fr|de|pt)$/.test(saved ?? '') || (saved !== 'en' && /^(es|fr|de|pt)\b/i.test(navigator.language ?? ''));
+  if (want) import('./i18n.js').then((m) => m.installI18n()).then((t) => { window.gia.i18n = t; }).catch(() => {});
+  document.addEventListener('input', (e) => { const l = e.target?.dataset?.lang; if (l) import('./i18n.js').then((m) => m.setLang(l)); }); }
+// v2.71 the radar (radar.js): a small map of the whole world with a dot for everything on the layers that are on (B)
+let radarP = null; const radarTool = async () => { radarP ??= import('./radar.js').then((m) => m.installRadar(api)); const t = await radarP; window.gia.radar = t; return t; };
+document.addEventListener('click', (e) => { if (e.target.closest?.('[data-tool="radar"]')) radarTool().then((t) => t?.toggle()); });
+{ const want = () => { try { const s = localStorage.getItem('gia-radar'); return s === '1' || (s === null && document.documentElement.dataset.console === 'command'); } catch { return false; } };
+  if (want()) setTimeout(radarTool, 2600);
+  new MutationObserver(() => { if (!radarP && want()) radarTool(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-console'] }); }
+document.addEventListener('click', (e) => { if (!e.target.closest?.('[data-tool="maplist"]')) return; e.preventDefault(); mapListOpen().then(() => document.querySelector('.ml-sum')?.focus()); });
+// v2.72 drop in: drag the figure (pegman.js) onto the map, click it or press P; streetview.js opens street-level
+// pictures you can walk through, or the spot pieced together from everyone's photos
+let dropIn = null;
+async function openDropIn(lat, lng, how = 'middle', mode = 'street') {
+  dropIn?.close();
+  const m = await import('./streetview.js');
+  if (how !== 'middle') fly(lat, lng, Math.min(state.pov.altitude, 0.004), false);
+  dropIn = m.openStreetView({ lat, lng, mode, label: placeName(lat, lng) || `${astro.fmtLat(lat)}, ${astro.fmtLng(lng)}`, toast,
+    onClose: ({ at }) => { dropIn = null; if (at) fly(at.lat, at.lng, Math.min(state.pov.altitude, 0.004), false); } });
+  window.gia.streetView = dropIn; return dropIn;
+}
+const pegman = $('#pegman') ? installPegman({ globe, globeEl: $('#globe'), button: $('#pegman'), getFeed, state, inSpace: () => inSpace(), toast, open: (a, b, how) => openDropIn(a, b, how) }) : null;
+document.addEventListener('click', (e) => { if (e.target.closest?.('[data-dropin-here]')) pegman?.dropMiddle(); });
+document.addEventListener('click', (e) => { const b = e.target.closest?.('[data-dropin]'); if (!b) return; const [a, c] = b.dataset.dropin.split(',').map(Number); openDropIn(a, c, 'card', b.dataset.dropinMode || 'street'); });
+document.addEventListener('keydown', (e) => { if ((e.key === 'p' || e.key === 'P') && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest?.('input, select, textarea, [contenteditable="true"], .sv-overlay')) pegman?.dropMiddle(); });
 let sitesTool = null; let studioTool = null; // v2.69 Style studio (studio.js), also loaded on first use
 document.addEventListener('click', async (e) => { if (!e.target.closest?.('[data-tool="studio"]')) return; studioTool ??= import('./studio.js').then((m) => m.installStudio((t, h, k) => shell.show('tools', t, h, k))); const t = await studioTool; window.gia.studio = t; t.open(); });
 document.addEventListener('click', async (e) => { if (!e.target.closest?.('[data-tool="sites"]')) return; sitesTool ??= import('./sitesrisk.js').then((m) => m.installSites(api, (t, h, k) => shell.show('tools', t, h, k))); const t = await sitesTool; window.gia.sites = t; t.open(); });
@@ -1209,9 +1242,9 @@ function select(ref) {
   // Fewest words first: photo, name, the figures, then one row of buttons. Everything else waits under "More".
   const quick = zoomRow(c.probe ?? locOf(ref.d), ref.layer) + (c.links ?? []).filter((x) => x.url).map((x) => `<a class="btn ghost" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a>`).join('') + (Number.isFinite(ref.d?.lat) || c.probe ? '<button class="btn ghost" data-track="1" aria-pressed="false" title="Lock the camera on with a trail and a live readout (F)">Track</button>' : '') + '<button class="btn ghost" data-share="1" title="Copy a link to this">Share</button>';
   openNotes(l.label, `
-    <div id="sel-photo" class="sel-photo"></div><div id="sel-wiki"></div>
-    <h3 class="withglyph">${itemGlyph(ref) ? glyphSvg(itemGlyph(ref), l.swatch, 30) : ''}<span>${esc(c.title)}</span></h3>${c.sub ? `<p class="sub">${esc(c.sub)}</p>` : ''}
-    ${c.html ?? ''}${factsHtml(c.rows)}${c.body ? `<p class="fold" tabindex="0" role="button" aria-expanded="false" title="Show the full text">${esc(c.body)}</p>` : ''}
+    <div id="sel-photo" class="sel-photo"></div><div id="sel-wiki" translate="no"></div>
+    <h3 class="withglyph">${itemGlyph(ref) ? glyphSvg(itemGlyph(ref), l.swatch, 30) : ''}<span translate="no">${esc(c.title)}</span></h3>${c.sub ? `<p class="sub" translate="no">${esc(c.sub)}</p>` : ''}
+    ${c.html ?? ''}${factsHtml(c.rows)}${c.body ? `<p class="fold" tabindex="0" role="button" aria-expanded="false" title="Show the full text" translate="no">${esc(c.body)}</p>` : ''}
     ${c.actions?.length ? `<div class="row">${c.actions.map(([a, t]) => `<button class="btn ghost" data-action="${a}">${esc(t)}</button>`).join('')}</div><div id="sel-action"></div>` : ''}
     <div class="quick">${quick}</div>
     <details class="more"><summary>${c.probe ? 'Here now, and about this layer' : 'About this layer'}</summary>
@@ -1378,7 +1411,9 @@ function probeHtml(lat, lng) {
     <h4>Look around</h4>
     <div class="row">
       <button class="btn" data-sky="${lat},${lng}">Sky above here</button>
-      <a class="btn ghost" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lng}" target="_blank" rel="noopener">Street View</a>
+      <button class="btn" data-dropin="${lat},${lng}">Street view here</button>
+      <button class="btn ghost" data-dropin="${lat},${lng}" data-dropin-mode="photos">Photo view</button>
+      <a class="btn ghost" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lng}" target="_blank" rel="noopener">Google Street View</a>
       <a class="btn ghost" href="https://earth.google.com/web/@${lat},${lng},150a,900d,35y,0h,65t,0r" target="_blank" rel="noopener">Google Earth 3D</a>
       <a class="btn ghost" href="https://www.mapillary.com/app/?lat=${lat}&lng=${lng}&z=17" target="_blank" rel="noopener">Mapillary</a>
       <button class="btn ghost" data-fly="${lat},${lng},0.0015">Zoom to street level</button>
@@ -2004,6 +2039,8 @@ document.addEventListener('keydown', (e) => {
   if (e.key === '/') { e.preventDefault(); q.focus(); }
   else if (e.key === 'r' || e.key === 'R') toggleSpin();
   else if (e.key === 'l' || e.key === 'L') shell?.open('layers');
+  else if (e.key === 'b' || e.key === 'B') radarTool().then((t) => t?.toggle()); // v2.71
+  else if (e.key === 'i' || e.key === 'I') mapListOpen().then(() => document.querySelector('.ml-sum')?.focus()); // v2.71
   else if (e.key === '?') keys.toggle(); // v2.58 the shortcuts sheet (About is a button on it)
   else if (e.key === 't' || e.key === 'T') setMode('tours');
   else if (e.key === 'q' || e.key === 'Q') setMode('quiz');
@@ -2179,7 +2216,7 @@ extras = installExtras({
   startTour: (id) => { if (state.mode !== 'tours') setMode('tours'); startTour(id); },
   start: (k) => { const b = document.createElement('button'); b.dataset.start = k; b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); },
   trace: () => { setMode('trace'); tracer.trace(state.pov.lat, state.pov.lng); },
-  whatsNew: () => whatsNew(), where: () => openWhereWas(api), keys, layer: (id) => layerById[id], solarElevation: astro.solarElevation, sky: (lat, lng) => sky.open(lat, lng),
+  whatsNew: () => whatsNew(), where: () => openWhereWas(api), dropIn: () => pegman?.dropMiddle(), keys, layer: (id) => layerById[id], solarElevation: astro.solarElevation, sky: (lat, lng) => sky.open(lat, lng),
 });
 $('#pal-open').addEventListener('click', () => extras.open());
 // "The world right now, counted": the top of the Live section as an Isotype chart. Quantities are rows of
@@ -2310,7 +2347,52 @@ function layerName(label) {
 }
 function whatsNew() {
   const g = (n, c) => glyphSvg(n, c, 26);
-  openNotes(`What’s new in v${VERSION}`, `<h3>Flight watch for several flights at once, and live video from the ISS</h3>
+  openNotes(`What’s new in v${VERSION}`, `<h3>The cards in Spanish, French, German and Portuguese too</h3>
+    <div class="newlist">
+      <span>${g('pin', '#9fe6ff')}<b>The cards speak your language:</b> with the atlas in <span lang="es">Español</span>, <span lang="fr">Français</span>, <span lang="de">Deutsch</span> or <span lang="pt">Português</span>, the cards’ labels, buttons, notes and each layer’s own description are translated too: about 6,000 phrases each.</span>
+      <span>${g('news', '#ffd37a')}<b>Headlines, one click away:</b> headlines stay as their publishers wrote them, each with a Translate link that opens it in Google Translate in a new tab.</span>
+      <span>${g('badge', '#c7a6ff')}<b>Names stay names:</b> places, ships, flights and quoted text are left as they are, and the Analyst still reads questions in English.</span>
+    </div>
+    <p class="row"><button class="btn" data-tool="studio">Style studio</button></p>
+    <h4>From v2.75: The atlas in Spanish, French, German and Portuguese</h4>
+    <div class="newlist">
+      <span>${g('pin', '#9fe6ff')}<b>Four more languages:</b> <span lang="es">Español</span>, <span lang="fr">Français</span>, <span lang="de">Deutsch</span> and <span lang="pt">Português</span> for the frame of the atlas: the menus, layers, tools, shortcuts and Style studio.</span>
+      <span>${g('badge', '#ffd37a')}<b>By itself or by choice:</b> a browser set to one of them gets it; or choose in Style studio → Language. Cards and live data stay in English for now.</span>
+      <span>${g('moon', '#c7a6ff')}<b>Landing-site pop-ups:</b> in the space view, point at a landing-site pin for the mission, who landed it and when.</span>
+    </div>
+    <p class="row"><button class="btn" data-tool="studio">Style studio</button><button class="btn ghost" data-space="system">Solar system</button></p>
+    <h4>From v2.74: Real helicopters with turning rotors, warships and cruise ships, and a hundred more aeroplanes in 3D</h4>
+    <div class="newlist">
+      <span>${g('plane', '#ffd37a')}<b>33 helicopters with turning rotors:</b> from the Robinson R22 to the Chinook, the Apache and the V-22 Osprey, each a detailed model at its real size. The rotors turn slowly enough to follow on the ground and blur in the air, and the card gives each one’s real speed.</span>
+      <span>${g('plane', '#93b6ff')}<b>105 more aeroplanes:</b> light aircraft, turboprops, older airliners, military transports, bombers, trainers and fighters, from the Cessna 172 and the DC-3 to the C-130, the B-52 and the F-16. In flight their wheels go up and tail-draggers fly level.</span>
+      <span>${g('ship', '#7fd4ff')}<b>Warships, cruise ships and service boats:</b> an aircraft carrier, a cruiser, a frigate and an amphibious ship from real models, a cruise ship and a large trawler, and 19 new kinds drawn for navy, coast guard, pilot, rescue and work boats. The card always says what the model shows and how near it is to the real ship.</span>
+    </div>
+    <p class="row"><button class="btn" data-try-plane>Show me a plane</button></p>
+    <h4>From v2.73: Homes for sale and sold as price tags, and every kind of ship, navies included</h4>
+    <div class="newlist">
+      <span>${g('house', '#ff5a5f')}<b>Homes:</b> zoom in to a town and homes appear as price tags, red for sale and violet sold. Click one for its price, rooms, size, history and the spot from above. Sold homes in France, England and Wales need nothing; homes for sale in the US need your own free RentCast key.</span>
+      <span>${g('ship', '#c8b6ff')}<b>Every kind of ship:</b> cargo, tankers, ferries, fishing boats, navy ships, coast guard and more, each in its colour, counted in the Live ships panel with one press to show only one kind.</span>
+      <span>${g('ship', '#3ecf8e')}<b>Ships keep moving:</b> between reports each ship slides on along its course at its last speed, so the map shows where it should be now.</span>
+    </div>
+    <p class="row"><button class="btn" data-new-layer="homes">Show homes</button><button class="btn ghost" data-new-layer="ships">Show ships</button></p>
+    <h4>From v2.72: Drop in: walk the street, or see the spot in everyone’s photos</h4>
+    <div class="newlist">
+      <span>${g('pin', '#f0a020')}<b>The figure:</b> drag the little walker from the map controls onto the map and let go (or press P). Blue dots show where street-level pictures exist while you carry it.</span>
+      <span>${g('eye', '#93b6ff')}<b>Street view:</b> stand inside 360° panoramas people have shared openly (Panoramax, and Mapillary with your own token), look around, and follow the arrows on the ground from picture to picture.</span>
+      <span>${g('camera', '#ffd37a')}<b>Photo view:</b> the openly licensed photos taken around the spot (Wikimedia Commons), each standing where it was taken and facing the way the camera faced. Step into one and turn to the next.</span>
+    </div>
+    <p class="row"><button class="btn" data-dropin-here="1">Drop in where I am looking</button></p>
+    <h4>From v2.71: modern private jets, ships in detail, a Command look with a radar, and a list of everything in view</h4>
+    <div class="newlist">
+      <span>${g('plane', '#93b6ff')}<b>Modern business jets:</b> six real 3D models (Gulfstream G550, Challenger 650, Citation X, Falcon 50, PC-24, Phenom 100) now cover about 50 private-jet types, each at its own length. Click a private jet, then Close up.</span>
+      <span>${g('ship', '#7fd4ff')}<b>Ships in detail:</b> rails, cranes, lifeboats, pipe runs, hatch covers, fenders and flybridges: every kind of ship carries what its kind carries.</span>
+      <span>${g('radio', '#ffc266')}<b>Command look and radar:</b> Style studio → Command gives the screen the feel of a strategy game’s command console. The radar (B) is a small map of the whole world; click it to fly there.</span>
+      <span>${g('moon', '#c7a6ff')}<b>A tidier solar system:</b> no stray lines near a planet, no piled-up names, and a pop-up on every name: what it is, how far now, and what a click does.</span>
+      <span>${g('eye', '#9fe6ff')}<b>In view, as a list:</b> press I for everything the view shows as text, nearest the middle first, with how far and which way. Tab through it; Enter opens a card. Made for the keyboard and screen readers.</span>
+      <span>${g('badge', '#ffd37a')}<b>High contrast:</b> white or black panels and full-strength words. On by itself when your system asks for more contrast, or choose it in Style studio.</span>
+    </div>
+    <p class="row"><button class="btn" data-tool="maplist">In view, as a list</button><button class="btn ghost" data-tool="studio">Style studio</button><button class="btn ghost" data-tool="radar">Radar</button><button class="btn ghost" data-space="system">Solar system</button></p>
+    <h4>From v2.70: Flight watch for several flights at once, and live video from the ISS</h4>
     <div class="newlist">
       <span>${g('plane', '#93b6ff')}<b>Flight watch:</b> press Watch on up to eight plane cards and follow them side by side: height, speed, heading and the last hour’s climb and descent, with a note when one squawks an emergency, lands, takes off or drops out of the feed.</span>
       <span>${g('sat', '#ffd37a')}<b>Live from the ISS:</b> three live cameras outside the space station, next to where it is over right now. Nothing loads from YouTube until you press Play.</span>
@@ -2880,7 +2962,7 @@ if (window.__TAURI_INTERNALS__) {
     if (a && new URL(a.href).origin !== location.origin) { e.preventDefault(); window.__TAURI_INTERNALS__.invoke('plugin:opener|open_url', { url: a.href }); }
   });
 }
-window.gia = { boot, motion: { stats: () => motionStats(), level: () => motionLevel(), set: (l) => setMotion(l) }, fit: { to: (ref, shape, at) => fitTo(ref, shape, at), pick: (ref, shape, at) => pickSelect(ref, shape, at), last: () => fitClick.last, get on() { return fitClick.on; } }, nasaMedia: () => nasaMedia, crumbs, scenes, sunclock, cosmos, layerManifest, loadPlugins, applyEdition, health, watch, planeCounts, lightCount, gov: () => gov, extras: () => extras, tracer: () => tracer, markers, pickAt: (x, y) => pickAt(x, y), live, applyPending, preset, VERSION, globe, state, setBase, toggleLayer, startTour, setMode, select, closeup: () => closeup, tilt: (d) => setTilt(d).then((t) => t.effective()), tilter: () => tilter, gev: () => gev, tracker: () => tracker, analyst: () => analyst, view: () => viewOf(state.pov), openHill: () => openHill(), showLearn, surfaceClick, countryAt, setLook, refreshLayer, flightState, clock, earthfx: () => earthfx, holo: () => holo, city: () => city }; // for tinkering in the console
+window.gia = { boot, pegman, openDropIn, motion: { stats: () => motionStats(), level: () => motionLevel(), set: (l) => setMotion(l) }, fit: { to: (ref, shape, at) => fitTo(ref, shape, at), pick: (ref, shape, at) => pickSelect(ref, shape, at), last: () => fitClick.last, get on() { return fitClick.on; } }, nasaMedia: () => nasaMedia, crumbs, scenes, sunclock, cosmos, layerManifest, loadPlugins, applyEdition, health, watch, planeCounts, lightCount, gov: () => gov, extras: () => extras, tracer: () => tracer, markers, pickAt: (x, y) => pickAt(x, y), live, applyPending, preset, VERSION, globe, state, setBase, toggleLayer, startTour, setMode, select, closeup: () => closeup, tilt: (d) => setTilt(d).then((t) => t.effective()), tilter: () => tilter, gev: () => gev, tracker: () => tracker, analyst: () => analyst, view: () => viewOf(state.pov), openHill: () => openHill(), showLearn, surfaceClick, countryAt, setLook, refreshLayer, flightState, clock, earthfx: () => earthfx, holo: () => holo, city: () => city }; // for tinkering in the console
 
 // Fewer words on screen: long explanatory lines in the section drawer fold to one line ending in "…"; click or
 // press Enter on one to read it all. Short notes and status lines are left as they are.

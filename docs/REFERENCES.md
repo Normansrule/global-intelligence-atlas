@@ -128,6 +128,8 @@ Bureau of Transportation Statistics. (n.d.). *Understanding the reporting of cau
 
 Båth, M. (1965). Lateral inhomogeneities of the upper mantle. *Tectonophysics, 2*(6), 483–514. https://doi.org/10.1016/0040-1951(65)90003-X
 
+c172p-team. (n.d.). *c172p: Cessna 172P Skyhawk for FlightGear* [3D model]. GitHub. Retrieved December 20, 2026, from https://github.com/c172p-team/c172p
+
 California Department of Pesticide Regulation. (n.d.). *Pesticide Use Reporting (PUR)* [Data set]. Retrieved October 14, 2026, from https://www.cdpr.ca.gov/docs/pur/purmain.htm
 
 California Department of Transportation. (n.d.). *CWWP2 closed-circuit television (CCTV) status* [Data set]. Retrieved October 14, 2026, from https://cwwp2.dot.ca.gov/documentation/cctv/cctv.htm
@@ -147,6 +149,8 @@ Center for Near Earth Object Studies. (n.d.). *NEO Earth close approaches*. NASA
 Centers for Disease Control and Prevention. (2012). *Principles of epidemiology in public health practice: An introduction to applied epidemiology and biostatistics* (3rd ed.). U.S. Department of Health and Human Services. https://archive.cdc.gov/www_cdc_gov/csels/dsepd/ss1978/index.html
 
 Central Intelligence Agency. (n.d.). *CIA FOIA electronic reading room* [Data set]. Retrieved October 14, 2026, from https://www.cia.gov/readingroom/
+
+Cerema. (n.d.). *API données foncières: DVF+ open data* [Application programming interface]. data.gouv.fr. Retrieved October 14, 2026, from https://www.data.gouv.fr/fr/dataservices/api-donnees-foncieres/
 
 Cesium GS. (n.d.). *Cesium ion* [Online platform]. https://cesium.com/platform/cesium-ion/
 
@@ -218,9 +222,13 @@ Die Autobahn GmbH des Bundes. (n.d.). *Autobahn App API: Webcams* [Data set]. Do
 
 Dirección General de Tráfico. (n.d.). *National Access Point: Traffic cameras (DATEX II)* [Data set]. https://nap.dgt.es/
 
+Direction générale des Finances publiques. (n.d.). *Demandes de valeurs foncières* [Data set]. data.gouv.fr. Retrieved October 14, 2026, from https://www.data.gouv.fr/fr/datasets/demandes-de-valeurs-foncieres/
+
 Dobryakov, P. (2017). *WebGL fluid simulation* [Computer software]. GitHub. https://github.com/PavelDoGreat/WebGL-Fluid-Simulation
 
 DW News. (n.d.). *DW News live* [Video live stream]. YouTube. https://www.youtube.com/channel/UCknLrEdhRCp1aegoMqRaCZg/live
+
+EA Los Angeles. (2003). *Command & Conquer: Generals – Zero Hour* [Video game]. Electronic Arts.
 
 Eason, M. (n.d.). *Live cloud maps* [Data set; contains modified EUMETSAT data]. GitHub. https://github.com/matteason/live-cloud-maps
 
@@ -263,6 +271,10 @@ FGMEMBERS. (n.d.). *FlightGear aircraft* [3D models]. GitHub. Retrieved December
 FGMEMBERS. (n.d.). *FlightGear aircraft: R44, Bell-206, AS350, EC145, AW139, UH-60 and UH-1* [3D models; GPL-2.0]. GitHub. Retrieved December 14, 2026, from https://github.com/FGMEMBERS
 
 Fintraffic. (n.d.). *Digitraffic: Marine AIS and road weather camera APIs* [Data set]. https://www.digitraffic.fi/en/
+
+FlightGear. (n.d.-a). *FGAddon: The FlightGear aircraft repository* [3D models]. SourceForge. Retrieved December 19, 2026, from https://sourceforge.net/p/flightgear/fgaddon/HEAD/tree/trunk/Aircraft/
+
+FlightGear. (n.d.-b). *fgdata: The FlightGear base package* (Commit 6da063069809cb53f2674fa309fbf38e8aeeea54) [3D models]. GitLab. Retrieved December 20, 2026, from https://gitlab.com/flightgear/fgdata
 
 Flightradar24. (n.d.). *fr24-3d-models* [3D models]. GitHub. Retrieved December 2, 2026, from https://github.com/Flightradar24/fr24-3d-models
 
@@ -308,6 +320,8 @@ Google. (n.d.). *Encoded polyline algorithm format*. Google Maps Platform. Retri
 
 Google. (n.d.). *Google Public DNS: JSON API for DNS over HTTPS* [Web service]. Retrieved October 14, 2026, from https://developers.google.com/speed/public-dns/docs/doh/json
 
+Google. (n.d.). *Google Translate* [Web application]. Retrieved December 21, 2026, from https://translate.google.com/
+
 Google. (n.d.-a). *Photorealistic 3D Tiles* [Map Tiles API documentation]. Google Maps Platform. https://developers.google.com/maps/documentation/tile/3d-tiles
 
 Google. (n.d.-b). *Map Tiles API policies*. Google Maps Platform. https://developers.google.com/maps/documentation/tile/policies
@@ -340,6 +354,8 @@ HM Land Registry. (n.d.-a). *UK House Price Index* [Data set]. Retrieved October
 
 HM Land Registry. (n.d.-b). *Price paid data* [Data set]. Retrieved October 14, 2026, from https://www.gov.uk/government/statistical-data-sets/price-paid-data-downloads
 
+HM Land Registry. (n.d.-c). *Price Paid Data: Linked data SPARQL endpoint* [Data set]. Retrieved October 14, 2026, from https://landregistry.data.gov.uk/app/qonsole
+
 Hollenbeck, S., & Newton, A. (2015). *JSON responses for the Registration Data Access Protocol (RDAP)* (RFC 7483). Internet Engineering Task Force. https://doi.org/10.17487/RFC7483
 
 Home Office. (n.d.). *data.police.uk API: Street-level crimes* [Data set]. https://data.police.uk/docs/
@@ -349,6 +365,8 @@ Houston TranStar. (n.d.). *Traffic cameras* [Data set]. Retrieved October 14, 20
 Hugging Face. (2026). *Transformers.js* (Version 4.3.2) [Computer software]. https://github.com/huggingface/transformers.js
 
 ibelick. (n.d.). *Motion Primitives* [Computer software]. GitHub. https://github.com/ibelick/motion-primitives
+
+Ideal Postcodes. (n.d.). *postcodes.io* [Application programming interface]. Retrieved October 14, 2026, from https://postcodes.io/
 
 iNaturalist. (n.d.). *iNaturalist API* (Version 1) [Data set]. California Academy of Sciences and National Geographic Society. Retrieved October 14, 2026, from https://api.inaturalist.org/v1/docs/
 
@@ -393,6 +411,8 @@ Internet Archive. (n.d.-a). *Advanced search* [Application programming interface
 Internet Archive. (n.d.-b). *Wayback Machine* [Data set]. Retrieved October 14, 2026, from https://web.archive.org/
 
 Internet Assigned Numbers Authority. (n.d.). *Time zone database* [Data set]. https://www.iana.org/time-zones
+
+Ishida, R. (2014). *Declaring language in HTML*. World Wide Web Consortium Internationalization. https://www.w3.org/International/questions/qa-html-language-declarations
 
 IUCN. (2024). *The IUCN Red List of Threatened Species* (Version 2024-2). Retrieved December 9, 2026, from https://www.iucnredlist.org
 
@@ -464,11 +484,15 @@ MALCO2BZ. (2026). *WorldScope: Public world atlas* (WorldCam camera list) [Compu
 
 Mapbox. (n.d.). *Supercluster* [Computer software]. GitHub. https://github.com/mapbox/supercluster
 
+Mapillary. (n.d.). *Mapillary API documentation* [Application programming interface; pictures CC BY-SA 4.0]. Meta Platforms. Retrieved December 19, 2026, from https://www.mapillary.com/developer/api-documentation
+
 MapLibre contributors. (n.d.). *MapLibre GL JS* [Computer software]. GitHub. https://github.com/maplibre/maplibre-gl-js
 
 Massachusetts Bay Transportation Authority. (n.d.). *MBTA V3 API* [Application programming interface]. https://www.mbta.com/developers/v3-api
 
 Mayrhofer, A., & Spanring, C. (2010). *A uniform resource identifier for geographic locations (‘geo’ URI)* (RFC 5870). Internet Engineering Task Force. https://doi.org/10.17487/RFC5870
+
+McCurdy, D. (n.d.). *glTF-Transform* (Version 4) [Computer software]. Retrieved December 20, 2026, from https://gltf-transform.dev/
 
 MDN contributors. (n.d.). *Cross-Origin Resource Sharing (CORS)*. Mozilla. https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS
 
@@ -577,6 +601,8 @@ National Water Quality Monitoring Council. (n.d.). *Water Quality Portal* [Data 
 National Weather Service. (n.d.). *API web service: Active alerts and forecast zones* [Data set]. National Oceanic and Atmospheric Administration. Retrieved November 9, 2026, from https://www.weather.gov/documentation/services-web-api
 
 Natural Earth. (n.d.). *Natural Earth: Free vector and raster map data* [Data set]. https://www.naturalearthdata.com
+
+Naval Postgraduate School MOVES Institute. (n.d.). *SAVAGE: Scenario Authoring and Visualization for Advanced Graphical Environments* [3D model archive]. Retrieved December 20, 2026, from https://savage.nps.edu/Savage/
 
 NBC News. (n.d.). *NBC News NOW live* [Video live stream]. YouTube. https://www.youtube.com/channel/UCeY0bbntWzzVIaj2z3QigXg/live
 
@@ -701,6 +727,8 @@ RainViewer. (n.d.). *Weather maps API: Global radar mosaic* [Data set]. Retrieve
 Reeves, W. T., Salesin, D. H., & Cook, R. L. (1987). Rendering antialiased shadows with depth maps. *ACM SIGGRAPH Computer Graphics, 21*(4), 283–291. https://doi.org/10.1145/37402.37435
 
 Remotion. (n.d.). *Remotion* [Computer software]. GitHub. https://github.com/remotion-dev/remotion
+
+RentCast. (n.d.). *Sale listings* [Application programming interface]. Retrieved October 14, 2026, from https://developers.rentcast.io/reference/sale-listings
 
 REST Countries. (n.d.). *REST Countries API* [Data set]. https://restcountries.com
 
@@ -832,6 +860,8 @@ U.S. Geological Survey. (n.d.-b). *Earthquake Hazards Program: GeoJSON summary f
 
 U.S. Geological Survey. (n.d.-c). *Pesticide National Synthesis Project: Estimated annual agricultural pesticide use* [Data set]. Retrieved October 14, 2026, from https://water.usgs.gov/nawqa/pnsp/usage/maps/
 
+U.S. Naval Institute. (n.d.). *USNI News Fleet and Marine Tracker* [Web series]. USNI News. Retrieved October 14, 2026, from https://news.usni.org/category/fleet-tracker
+
 U.S. Naval Observatory. (n.d.). *Approximate solar coordinates*. https://aa.usno.navy.mil/faq/sun_approx
 
 U.S. Nuclear Regulatory Commission. (n.d.). *Planning zones*. Retrieved November 4, 2026, from https://www.nrc.gov/about-nrc/emerg-preparedness/about-emerg-preparedness/planning-zones.html
@@ -866,6 +896,8 @@ Virtual Radar Server. (2026). *Standing data: Airlines, aircraft types, ICAO add
 
 vis.gl contributors. (n.d.). *deck.gl* [Computer software]. GitHub. https://github.com/visgl/deck.gl
 
+W3C Web Accessibility Initiative. (2024). *ARIA authoring practices guide*. World Wide Web Consortium. https://www.w3.org/WAI/ARIA/apg/
+
 Wald, D. J., Jaiswal, K. S., Marano, K. D., Bausch, D. B., & Hearne, M. G. (2010). *PAGER: Rapid assessment of an earthquake’s impact* (Fact Sheet 2010–3036). U.S. Geological Survey. https://doi.org/10.3133/fs20103036
 
 Wallace, E. (n.d.). *esbuild* [Computer software]. GitHub. https://github.com/evanw/esbuild
@@ -880,11 +912,15 @@ Welch, A. (n.d.). *OpenTrafficCamMap* [Data set]. GitHub. https://github.com/Aid
 
 Wellerstein, A. (n.d.). *NUKEMAP* [Web application]. https://nuclearsecrecy.com/nukemap/
 
+Westwood Studios. (1996). *Command & Conquer: Red Alert* [Video game]. Virgin Interactive Entertainment.
+
 WHATWG. (n.d.). *MIME sniffing* (Living standard). https://mimesniff.spec.whatwg.org/
 
 White, C. A. (1983). *A history of the rectangular survey system*. U.S. Department of the Interior, Bureau of Land Management.
 
-Wikimedia Commons. (n.d.). *Example photographs and recordings for Where was this?* [Media files; CC BY 2.0, CC BY 4.0, CC BY-SA 3.0, CC BY-SA 4.0, CC0 and public domain, authors in site/app/examples/where/CREDITS.md]. https://commons.wikimedia.org
+Wikimedia Commons. (n.d.-a). *Example photographs and recordings for Where was this?* [Media files; CC BY 2.0, CC BY 4.0, CC BY-SA 3.0, CC BY-SA 4.0, CC0 and public domain, authors in site/app/examples/where/CREDITS.md]. https://commons.wikimedia.org
+
+Wikimedia Commons. (n.d.-b). *Commons:Geocoding* [Guideline for recording where a photograph was taken and which way the camera faced]. Retrieved December 19, 2026, from https://commons.wikimedia.org/wiki/Commons:Geocoding
 
 Wikimedia Foundation. (n.d.-a). *MediaWiki Action API: English Wikipedia* [Data set]. Wikipedia. Retrieved October 14, 2026, from https://en.wikipedia.org/w/api.php
 
@@ -923,6 +959,8 @@ World Meteorological Organization. (2019). *Manual on codes: International codes
 World Nuclear Association. (2024). *World uranium mining production*. https://world-nuclear.org/information-library/nuclear-fuel-cycle/mining-of-uranium/world-uranium-mining-production
 
 World Resources Institute. (2021). *Global power plant database* (Version 1.3.0) [Data set]. https://datasets.wri.org/dataset/globalpowerplantdatabase
+
+World Wide Web Consortium. (2021). *Media Queries Level 5* (W3C Working Draft). https://www.w3.org/TR/mediaqueries-5/
 
 World Wide Web Consortium. (2023). *Web Content Accessibility Guidelines (WCAG) 2.2* (W3C Recommendation). https://www.w3.org/TR/WCAG22/
 
@@ -1019,7 +1057,9 @@ Zippenfenig, P. (2023). *Open-Meteo.com weather API* [Computer software]. Zenodo
 | (Electronic Frontier Foundation, n.d.) | Civil-liberties perspective on ALPR. | Reference |
 | (American Civil Liberties Union, 2013) | Policy report on ALPR data retention. | Reference |
 | (OurAirports, n.d.) | Airports layer and search. | Public domain |
-| (Panoramax, n.d.) | Open street-level photos in the point probe. | CC BY-SA 4.0 (photos) |
+| (Panoramax, n.d.) | Open street-level photos in the point probe and, since v2.72, the pictures you walk through in Street view (360° panoramas and ordinary photos), with the dots that show where they exist. | Each picture under its own open licence, mostly CC BY-SA 4.0, some Licence Ouverte 2.0 (shown with the picture) |
+| (Mapillary, n.d.) | v2.72: more street-level pictures in Street view when you add your own Mapillary token in Sources. The token stays in your browser and is sent only to Mapillary. | CC BY-SA 4.0 (pictures); needs your own free client token |
+| (Wikimedia Commons, n.d.-b) | v2.72 Photo view: the photos taken within 500 m of a spot, each stood where it was taken and turned the way its file page says the camera faced. | Each file under its own free licence (shown with the photo) |
 | (video-dev, n.d.) | Plays live camera video streams. | Apache-2.0 |
 | (The GDELT Project, n.d.) | Places in the news in the last 24 hours, with article links. | Free and open; cite GDELT |
 | (City of Chicago, n.d.) | Chicago incident reports. | City of Chicago Data Portal terms |
@@ -1035,6 +1075,12 @@ Zippenfenig, P. (2023). *Open-Meteo.com weather API* [Computer software]. Zenodo
 | (Global Disaster Alert and Coordination System, n.d.) | Orange and red disaster alerts. | Free public alerts; cite GDACS |
 | (simplifaisoul, 2026) | Design of the Intelligence toolkit (domain, network, vulnerability, sanctions and wallet lookups), the conflict-zone list in the conflict monitor, and the camera source list (tools/cameras/, v2.11); v2.69: the ideas for Sites at risk (its supplier risk overlay) and Style studio; v2.70: the ideas for Flight watch (its FlightWatchPanel) and Live from the ISS (its SpaceCam, with the three stream ids it found playable in other sites). | MIT |
 | (International Civil Aviation Organization, 2014) | v2.70 Flight watch: the emergency transponder codes 7500, 7600 and 7700. | Cited, not copied |
+| (RentCast, n.d.) | v2.73 Homes: US homes for sale round the view (price, rooms, size, days on the market, price history, listing office). | RentCast API terms; the viewer’s own key, kept in their browser; listings are shown to that viewer only and not stored by the site |
+| (Direction générale des Finances publiques, n.d.) | v2.73 Homes: every property sale registered in France (price, date, kind of home, floor area). | Licence Ouverte / Open Licence 2.0 (Etalab); no re-identification of people |
+| (Cerema, n.d.) | v2.73 Homes: the French sales in a small box round the view, with the parcel outline that places each one. | Licence Ouverte / Open Licence 2.0 (Etalab), open access tier, no key |
+| (HM Land Registry, n.d.-c) | v2.73 Homes: sales at full market value in the last two years in the postcodes round the view (street and postcode only; house numbers left out). | Open Government Licence v3.0 (contains HM Land Registry data © Crown copyright and database right) |
+| (Ideal Postcodes, n.d.) | v2.73 Homes: the postcodes within 2 km of the view and where each one is. | MIT code; data under the Open Government Licence (ONS, Ordnance Survey and Royal Mail) |
+| (U.S. Naval Institute, n.d.) | v2.73 Live ships: where to read each week where US Navy carrier and amphibious groups are, as warships often do not broadcast AIS. | © U.S. Naval Institute; linked, not copied |
 | (Sen, 2026) | v2.70 Live from the ISS: three live camera streams from outside the station, loaded only when the viewer presses Play. | © each publisher; played in their own YouTube player (youtube-nocookie.com), not copied |
 | (Google, n.d.) | Domain Name System (DNS) records in the Intelligence toolkit. | Google Public DNS terms of service |
 | (Hollenbeck & Newton, 2015) | Who registered a domain, internet address block or network, and when. | Public registration data; each registry’s terms apply |
@@ -1160,6 +1206,10 @@ Zippenfenig, P. (2023). *Open-Meteo.com weather API* [Computer software]. Zenodo
 | (International Meteor Organization, n.d.) | Peak dates and typical hourly rates of the big annual meteor showers in the next 60 days (v2.31). | Facts (dates and rates), not copied text |
 | (Internet Assigned Numbers Authority, n.d.) | Local time and daylight-saving rules for every financial place (v2.29) and the world clock (v2.38), through the browser’s Intl API. | Public domain |
 | (World Wide Web Consortium [W3C], 2023) | The accessibility standard the app is checked against, level AA (v2.40). | W3C document licence (standard; nothing copied) |
+| (World Wide Web Consortium [W3C], 2021) | v2.71 high contrast: applied by itself when the system asks for more contrast, and kept readable in Windows contrast themes. | W3C document licence (standard; nothing copied) |
+| (Google, n.d.) | v2.76: the Translate link beside each headline when the atlas is in another language, opened in a new tab only on a click. | Link only (Google Terms of Service apply on its site; nothing included) |
+| (Ishida, 2014) | v2.75 languages: the page states its language (lang on the html element) and a language’s own name is marked with its own lang. | W3C document licence (guidance; nothing copied) |
+| (W3C Web Accessibility Initiative, 2024) | v2.71 In view, as a list: headings per layer, a list of buttons, a polite live summary and a skip link, as the guide describes for landmarks and lists. | W3C document licence (guidance; nothing copied) |
 | (Deque Systems, n.d.) | Automatic WCAG 2.2 AA checks of the app, the website pages and the hilltop view in tests/e2e/test_v240.py (v2.40). | MPL-2.0 (test tool, downloaded by CI; not shipped) |
 | (Foudil & Shafranovich, 2022) | The format of site/.well-known/security.txt (v2.40). | IETF Trust (standard; nothing copied) |
 | (Rust Secure Code Working Group, n.d.) | Known security problems in the desktop app’s Rust crates, checked by cargo audit on every push (v2.14) and used to choose the v2.40 updates. | CC0-1.0 |
@@ -1174,7 +1224,7 @@ Zippenfenig, P. (2023). *Open-Meteo.com weather API* [Computer software]. Zenodo
 | (Pew Research Center, 2011) | v2.54: the countries where most people are Muslim, for the soft "call to prayer" sound clue. | Facts; list of countries only |
 | (OWASP Foundation, n.d.) | v2.54: the checks every file passes before "Where was this?" opens it (allow-list by content, size limits, rebuild, refuse SVG and HTML). | CC BY-SA 4.0 (guidance followed, nothing copied) |
 | (WHATWG, n.d.) | v2.54: the byte signatures used to tell photos and recordings from pages and programs. | CC BY 4.0 (facts: file signatures) |
-| (Wikimedia Commons, n.d.) | v2.54: seven examples to try, downloaded and checked by tools/fetch-where-examples.py. | CC BY 2.0, CC BY 4.0, CC BY-SA 3.0, CC BY-SA 4.0, CC0, public domain (each in site/app/examples/where/CREDITS.md) |
+| (Wikimedia Commons, n.d.-a) | v2.54: seven examples to try, downloaded and checked by tools/fetch-where-examples.py. | CC BY 2.0, CC BY 4.0, CC BY-SA 3.0, CC BY-SA 4.0, CC0, public domain (each in site/app/examples/where/CREDITS.md) |
 | (Google, n.d.-a) | Photographed 3D cities and terrain for the city view (v2.53), when you give your own Map Tiles key under Map → 3D cities, or the site owner sets one. | Google Maps Platform Terms of Service; your own API key; no caching or offline use; Google Maps attribution and the data credits of the tiles in view shown on the map |
 | (Google, n.d.-b) | How the Google Maps brand and the data credits (glTF asset.copyright, most common first, one line) must be shown with Photorealistic 3D Tiles. | Documentation |
 | (Cesium GS, n.d.) | Optional source for the photoreal 3D cities (v2.53): any 3D Tiles asset on your ion account, by default Google Photorealistic 3D Tiles (asset 2275207). | Cesium ion terms; your own access token |
@@ -1195,7 +1245,14 @@ Zippenfenig, P. (2023). *Open-Meteo.com weather API* [Computer software]. Zenodo
 | (Wellerstein, n.d.) | v2.51: the idea of drawing nuclear effects as rings on a map; our numbers come from the papers above. | Not used: inspiration and a sanity check only; no code or data taken |
 | (Collins et al., n.d.) | v2.51: the online calculator built on Collins et al. (2005), used to sense-check the asteroid results. | Not used: the published equations only; no code taken |
 | (Flightradar24, n.d.) | v2.50: the detailed 3D models of 39 aircraft, used for 68 type designators, in the plane close-up, converted and compressed (tools/build-aircraft-models.mjs). | GPL-2.0 (the models; LICENSES/fr24-3d-models-GPL-2.0.txt) |
+| (FlightGear, n.d.-a) | v2.71: the Pilatus PC-24, Embraer Phenom 100 and Cessna Citation X models (with FGMEMBERS: the Gulfstream G550, Challenger 650 and Falcon 50), converted by tools/build-jet-models.py; credited per model in site/app/models/aircraft/CREDITS.md. | GPL-2.0 |
+| (Westwood Studios, 1996) | v2.71: with Zero Hour, the kind of command screen Alek asked the Command look and the radar to feel like. | Inspiration only: no artwork, logo, sound, font or layout is used |
+| (EA Los Angeles, 2003) | v2.71: with Red Alert, the kind of command screen Alek asked the Command look and the radar to feel like. | Inspiration only: no artwork, logo, sound, font or layout is used |
 | (FGMEMBERS, n.d.) | v2.50: the FlightGear aircraft the Flightradar24 models were made from (credited per model in site/app/models/aircraft/CREDITS.md). | GPL-2.0 |
+| (FlightGear, n.d.-b) | v2.74: the detailed ship models (Nimitz-class carrier, Ticonderoga-class cruiser, Oliver Hazard Perry-class frigate, San Antonio-class amphibious ship, cruise ship, trawler and sloop), converted by tools/build-ship-models.py; credited per model in site/app/models/ships/CREDITS.md. | GNU GPL (version 2 text in its LICENSE.md) |
+| (Naval Postgraduate School MOVES Institute, n.d.) | v2.74: the originals of four ship models that FlightGear converted (the amphibious ship, cruise ship, trawler and sloop). | Three-clause BSD-style notice (quoted in site/app/models/ships/CREDITS.md) |
+| (c172p-team, n.d.) | v2.74: the Cessna 172 model in the plane close-up (tools/build-more-aircraft.py; credited in site/app/models/aircraft/CREDITS.md). | GPL-2.0 |
+| (McCurdy, n.d.) | v2.74: compresses the new helicopter, aeroplane and ship models (quantised geometry, WebP pictures) when they are built. | MIT (build tool only; not shipped) |
 | (Kermack & McKendrick, 1927) | v2.56: the compartment model (SEIR) and its final-size equation, used to test the simulator. | Formula only |
 | (Anderson & May, 1991) | v2.56: the basic reproduction number, the latent and infectious periods and the herd-immunity threshold. | Formulas only |
 | (Balcan et al., 2009) | v2.56: the GLEAM idea of cities as populations joined by flights and short-range commuting. | Method only; no code or data taken |
@@ -1360,6 +1417,7 @@ Zippenfenig, P. (2023). *Open-Meteo.com weather API* [Computer software]. Zenodo
 | (ABC News (Australia), n.d.) | Live TV in the News tab (public broadcaster). | Broadcaster’s free live stream, played through the YouTube embedded player |
 | (ARD, n.d.) | Live TV in the News tab (public broadcaster). | Broadcaster’s free live stream, played from its own server |
 | (RTVE, n.d.) | Live TV in the News tab (public broadcaster). | Broadcaster’s free live stream, played from its own server |
+| (FGMEMBERS, n.d.) | v2.74: the 33 helicopter models with turning rotors (tools/build-heli-models.py) and 104 of the 105 more aeroplane models (tools/build-more-aircraft.py), each credited with its repository and commit in site/app/models/aircraft/CREDITS.md. | GPL-2.0 |
 | (Asturiano, 2026b) | Globe mesh, tile engine and example textures (topology bump map, dark Earth). | MIT |
 | (Tauri Programme, 2024) | Desktop app shell (Rust + system web view). | MIT / Apache-2.0 |
 | (Wallace, n.d.) | Bundles the 3D libraries into one module; runs the World Monitor data extractor. | MIT |

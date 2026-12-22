@@ -42,6 +42,15 @@ site/                    everything GitHub Pages serves (also the desktop app's 
     js/flights.js        aircraft: sources, dead reckoning, GPU glide, per-class instanced meshes, flight panel
     js/planes3d.js       aircraft classes (ICAO type / emitter category / heuristic) and procedural 2D/3D models
     js/planeview.js      3D viewer in the flight panel: close up, from the ground, binoculars
+    js/planemodels.js, planemodels-more.js  real 3D aircraft models: ICAO type → model file, loader, gear, tail-dragger levelling (v2.74)
+    js/shipmodels.js, shipview.js  ship kinds, real ship models and the drawn ones, and the ship card's 3D view (v2.74)
+    js/shipfleet.js      ship kinds by AIS type, name or radio number, navy and coast guard, dead reckoning between reports (v2.73)
+    js/homes.js, homesmath.js  homes for sale and sold as price tags: DVF/Cerema, HM Land Registry, RentCast with the viewer's key (v2.73)
+    js/pegman.js, streetview.js, svmath.js  the drop-in figure, Street view (Panoramax, Mapillary with a token) and Photo view (v2.72)
+    js/i18n.js, i18n/*.json  Spanish, French, German and Portuguese for the frame; a phrase added to the four files is translated (v2.75)
+    models/aircraft/     FlightGear models as quantised glTF (.glb, WebP textures, no Draco or meshopt): fr24, j-* jets,
+                         h-* helicopters with named rotors, p-* aeroplanes; CREDITS.md names every author and source
+    models/ships/        ship models (FlightGear fgdata, SAVAGE notices) and their CREDITS.md
     js/markers.js        sprite markers (vector glyphs), decluttering, hit testing, spatial index
     js/icons.js          58 vector glyphs used for every marker
     js/nav.js            navigation: cursor-anchored wheel zoom, double-click, keyboard, scale bar, zoomTo
@@ -114,6 +123,7 @@ docs/REFERENCES.md       APA 7 reference list (generated)
 | `node tools/extract-upstream-data.mjs ../worldmonitor` | Rebuild World Monitor's curated datasets from a checkout |
 | `node tools/build-vendor.mjs` | Rebuild the 3D library bundle (pin the versions in the file header) |
 | `node tools/fetch-intel.mjs` | Rebuild `site/app/data/intel/` (OFAC sanctions list, CISA exploited vulnerabilities); daily in `intel.yml`. `node tests/intel/test-intel.mjs` checks it offline |
+| `python3 tools/build-heli-models.py`, `tools/build-more-aircraft.py`, `tools/build-ship-models.py` | Rebuild the helicopter, aeroplane and ship models from FlightGear sources (each file's header gives the source commits, options and `--optimise`/`--check` steps). Model files are fetched on first need and are not in the service worker's start-up list |
 | `python3 tools/build-references.py` | Regenerate `docs/REFERENCES.md` in APA 7 style |
 | `python3 tools/screenshots.py [names] [--offline]`, `tools/make_gif.py [--looks] [--offline]` | README screenshots and the two animations; `ATLAS_URL=https://…` shoots the live site (the manual `screenshots.yml` workflow does this). `--offline` blocks outside requests and switches off layers that failed, so the pictures show only what really drew |
 
@@ -181,6 +191,12 @@ bash tests/e2e/run.sh test_v23.py               # terrain and buildings: landsca
 bash tests/e2e/run.sh test_v22.py               # ships worldwide: snapshot, Baltic fallback, proxy and desktop paths (18 checks)
 npm install --no-save --prefix tests/ais ws@8.18.3 && node tests/ais/test-ais.mjs   # AIS reader and the live-data ship collector (6 checks)
 bash tests/e2e/run.sh webcams.py                # worldwide webcams; needs site/app/data/worldcams/ (run fetch-worldcams.mjs first)
+bash tests/e2e/run.sh test_v274_heli.py         # helicopters with turning rotors (42 checks)
+bash tests/e2e/run.sh test_v274_ships.py        # warships, cruise ships, service boats (38 checks)
+bash tests/e2e/run.sh test_v274_aircraft.py     # 105 more aeroplanes, wheels up and level in flight (35 checks)
+node tests/sv272/test-svmath.mjs && bash tests/e2e/run.sh test_v272.py   # drop in: street view and photo view
+node tests/homes273/test-homes.mjs && bash tests/e2e/run.sh test_v273.py # homes and every kind of ship (30 checks)
+node tests/i18n275/test-i18n.mjs && bash tests/e2e/run.sh test_v275.py   # four languages and landing-site pop-ups (21 checks)
 bash tests/e2e/run.sh overlap.py                # expect "no overlaps" at all six window sizes
 cd desktop/src-tauri && cargo check             # desktop crate
 ```
@@ -204,7 +220,7 @@ Items 1–4 shipped in v2.1.0; item 5 in v2.2.0; item 6 in v2.3.0; item 7 in v2.
 8. **(Done) Layer plugin system:** turn each layer into a self-describing module (manifest with id, group, sources, licence, refresh, capabilities) loaded from a registry. This makes it easy to ship different editions of the atlas from one codebase.
 9. **(Started in v2.9: seven layers can use open data; see section 6.) Replace or make optional World Monitor's datasets** with independently sourced open data (e.g. TeleGeography cables, Global Energy Monitor pipelines, NGA World Port Index), keeping attribution. Only once nothing from World Monitor remains could the licence be reconsidered; until then it stays AGPL-3.0-only.
 10. **Desktop polish:** code signing, the Tauri updater with signed releases, offline caching of the last snapshot, native notifications for item 4.
-11. **Accessibility and languages:** a keyboard and screen-reader list view of what is on the map, high-contrast theme, and translations (start with Spanish).
+11. **(Started in v2.71: the list view (I) and high contrast in v2.71; Spanish, French, German and Portuguese for the frame in v2.75 and for the cards in v2.76, see `site/app/js/i18n.js`. Left: sentences built from numbers and names, and a native speaker's review.) Accessibility and languages:** a keyboard and screen-reader list view of what is on the map, high-contrast theme, and translations (start with Spanish).
 12. **Code health:** JSDoc types checked by TypeScript (`checkJs`), ESLint, splitting `main.js` (about 1,700 lines) into camera, picking, cards and compose modules.
 
 ## 10. Moving from the old fork (one-time)

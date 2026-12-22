@@ -8,6 +8,9 @@
 // Every headline and channel is labelled with who owns it (public, state or commercial), as World Monitor does.
 import { getSnapshot } from './feeds.js';
 import { PUBLISHERS, CHANNELS, REGIONS, OWNERS } from './newslist.js';
+// v2.76: with the atlas in another language, each headline gets a link that opens it in Google Translate in a new tab
+// (only on a click, and only the headline's words are sent); the headline itself stays as its publisher wrote it.
+const trLink = (t) => { const l = document.documentElement.lang; return l && l !== 'en' ? ` · <a class="news-tr" href="https://translate.google.com/?sl=auto&amp;tl=${encodeURIComponent(l)}&amp;text=${encodeURIComponent(String(t ?? '').slice(0, 400))}&amp;op=translate" target="_blank" rel="noopener noreferrer">Translate</a>` : ''; };
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const PUB = Object.fromEntries(PUBLISHERS.map((p) => [p.key, p]));
@@ -99,7 +102,7 @@ export function installNewsDesk(x) {
     const items = (j.items ?? []).filter((i) => (filt.region === 'all' || i.r === filt.region) && (!t || i.t.toLowerCase().includes(t) || (PUB[i.p]?.name ?? '').toLowerCase().includes(t)));
     if (!items.length) return '<p class="muted">No headlines match. Try another region or clear the search.</p>';
     return `<ul class="news-list">${items.slice(0, 150).map((i) => { const p = PUB[i.p];
-      return `<li>${thumb(i, p)}<div><a href="${esc(i.u)}" target="_blank" rel="noopener noreferrer">${esc(i.t)}</a><small>${esc(p?.name ?? i.p)} ${owner(p?.owner)} · <time datetime="${esc(i.at)}">${esc(ago(i.at))}</time></small></div></li>`; }).join('')}</ul>`;
+      return `<li>${thumb(i, p)}<div><a href="${esc(i.u)}" target="_blank" rel="noopener noreferrer" translate="no">${esc(i.t)}</a><small>${esc(p?.name ?? i.p)} ${owner(p?.owner)} · <time datetime="${esc(i.at)}">${esc(ago(i.at))}</time>${trLink(i.t)}</small></div></li>`; }).join('')}</ul>`;
   }
   function refreshList(j) {
     const l = root.querySelector('#news-list'); if (l) l.innerHTML = headlineList(j);
