@@ -283,7 +283,7 @@ export function installCosmos({ globe, now, earthMaterial, eclipse, watchEclipse
   sky.rotation.x = Math.PI / 2; sky.frustumCulled = false; sky.renderOrder = -10; sky.visible = false; eqj.add(sky);
   // v2.47 the naked-eye stars as sharp points over the map (which keeps the Milky Way's glow)
   const starMat = new THREE.ShaderMaterial({ uniforms: { uPx: { value: Math.min(devicePixelRatio, 2) }, uGain: { value: 1 } }, vertexShader: STAR_VS, fragmentShader: STAR_FS, transparent: true, depthTest: true, depthWrite: false, blending: THREE.AdditiveBlending });
-  const starPts = new THREE.Points(new THREE.BufferGeometry(), starMat); starPts.frustumCulled = false; starPts.renderOrder = -9; starPts.visible = false; eqj.add(starPts);
+  const starPts = new THREE.Points(new THREE.BufferGeometry(), starMat); starPts.name = 'stars'; starPts.frustumCulled = false; starPts.renderOrder = -9; starPts.visible = false; eqj.add(starPts);
   const starInfo = { count: 0, names: [] };
   (window.requestIdleCallback ?? setTimeout)(() => fetch('data/stars.json').then((r) => r.json()).then((j) => {
     const n = j.stars.length; const pos = new Float32Array(n * 3); const mag = new Float32Array(n); const col = new Float32Array(n * 3); const D = Math.PI / 180;

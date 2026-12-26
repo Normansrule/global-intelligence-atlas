@@ -11,7 +11,7 @@ res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.76');localStorage.setItem('gia-theme','dark')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.96');localStorage.setItem('gia-theme','dark')}catch(e){}"
 
 spec = importlib.util.spec_from_file_location('fwe', os.path.join(ROOT, 'tools', 'fetch-where-examples.py')); fwe = importlib.util.module_from_spec(spec); spec.loader.exec_module(fwe)
 PIC = fwe.strip_app_segments(open(os.path.join(ROOT, 'site', 'docs-media', 'download.jpg'), 'rb').read())
@@ -55,7 +55,7 @@ with sync_playwright() as p:
 
     # ---- the sums: what the photo model saw becomes soft clues
     pg=page(); ready(pg)
-    check('version 2.76', pg.evaluate("() => gia.VERSION")=='2.76')
+    check('version 2.78', pg.evaluate("() => gia.VERSION")=='2.96')
     m=pg.evaluate("""async () => { const w = await import('/app/js/wheremath.js'); const C = (await (await fetch('/app/data/wherewas.json')).json()).countries;
       const g = (key, label, p) => { const L = w.LOOKS.find((x) => x.key === key).labels; return L.map((l) => ({ label: l[0], p: l[0] === label ? p : (1 - p) / (L.length - 1) })); };
       const snowJuly = w.lookClues({ land: g('land', 'snow on the ground', 0.8) }, C, 7); const snowJan = w.lookClues({ land: g('land', 'snow on the ground', 0.8) }, C, 1);

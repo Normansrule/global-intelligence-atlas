@@ -24,7 +24,7 @@
         <label class="where-drop" id="where-drop"><input type="file" id="where-file" class="where-file" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,audio/*,video/mp4,video/quicktime,.m4a,.mp3,.wav,.ogg,.oga,.opus,.flac,.heic,.webm" /><b>Where was this?</b><span>Drop a photo or a sound recording here, or choose one. The globe works out where it was taken. The file stays on your computer.</span></label>
         <p class="where-ex">Or try one: <a href="app/?where=shibuya">a Tokyo street</a> · <a href="app/?where=lisbon">a Lisbon tram</a> · <a href="app/?where=adhan">a call to prayer</a> · <a href="app/?where=1">open the tool</a></p>
       </div>
-      <p class="hero-meta"><a href="app/">Version 2.76</a> · free, no account, no server</p>
+      <p class="hero-meta"><a href="app/">Version 2.96</a> · free, no account, no server</p>
       <ul class="tally" id="tally" aria-label="Counts from live public data">
         <li><button class="tone-red" data-k="quakes" aria-pressed="false"><span class="l">Earthquakes in the last 24 hours <small id="tq-note">from the US Geological Survey (USGS)</small></span><b id="tq">…</b><span class="u wait" id="uq"></span></button></li>
         <li><button class="tone-ochre" data-k="fires" aria-pressed="false"><span class="l">Wildfires NASA is tracking <small>open events</small></span><b id="tf">…</b><span class="u wait" id="uf"></span></button></li>
@@ -85,6 +85,9 @@
   <h2 class="title">Ways in</h2>
   <p class="intro">Each one opens the globe set up for one idea.</p>
   <ul class="index">
+    <li><details><summary><h3>Nuclear blast</h3><span class="tag tone-ochre">Simulate</span></summary><div class="more"><p>Pick a weapon from Little Boy to Tsar Bomba and a place: the fireball, the blast rings, the cloud and the fallout, from textbook physics.</p><a class="btn" href="app/?tool=nuke#@40.71,-74.01,0.35&b=daynight&l=cities,borders">Open</a></div></details></li>
+    <li><details><summary><h3>Asteroid impact</h3><span class="tag tone-ochre">Simulate</span></summary><div class="more"><p>Size, speed and angle: an airburst or a crater, the quake and, at sea, the waves.</p><a class="btn" href="app/?tool=asteroid#@20,-40,1.6&b=daynight&l=cities,borders">Open</a></div></details></li>
+    <li><details><summary><h3>Outbreak spread</h3><span class="tag tone-ochre">Simulate</span></summary><div class="more"><p>A fictional germ riding the world’s real flights, and what testing, travel limits, masks and vaccines change.</p><a class="btn" href="app/?tool=outbreak#@25,10,2.4&b=daynight&l=borders">Open</a></div></details></li>
     <li><details><summary><h3>Weather you can see</h3><span class="tag tone-red">Live</span></summary><div class="more"><p>Real clouds from today’s forecast, rain and snow falling where it is falling, lightning in thunderstorms and the glow and smoke of large fires.</p><a class="btn" href="app/#@20,-40,2.3&b=bluemarble&l=skyfx,borders">Open</a></div></details></li>
     <li><details><summary><h3>Every flight in the sky</h3><span class="tag tone-red">Live</span></summary><div class="more"><p>Tens of thousands of live aircraft on their real headings. Click one for its route, height, speed and a photo of the plane.</p><a class="btn" href="app/#@40,-40,1.8&b=daynight&l=aircraft,sun,cities">Open</a></div></details></li>
     <li><details><summary><h3>Trace how a place is connected</h3><span class="tag tone-blue">Tool</span></summary><div class="more"><p>Click a spot and watch its links draw: internet exchanges, the cable landing, power stations, the airport and every satellite overhead.</p><a class="btn" href="app/?mode=trace">Open</a></div></details></li>

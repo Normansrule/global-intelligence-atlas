@@ -1,6 +1,8 @@
 # Global Intelligence Atlas: open data for the infrastructure layers (tools/fetch-open-data.mjs), replacing
 # World Monitor's curated lists where an open source exists: Wikidata (nuclear plants, spaceports, exchanges and
-# central banks, critical-mineral mines), the NGA World Port Index and TeleGeography's Submarine Cable Map.
+# central banks, critical-mineral mines), the NGA World Port Index and TeleGeography's Submarine Cable Map; v2.95 adds
+# conflict zones and watch regions (the Uppsala Conflict Data Program's candidate events, grouped by tools/open-derive.mjs)
+# and AI data centres (Epoch AI, placed with OpenStreetMap's Nominatim, one search a second, answers cached on the branch).
 # Each source that fails keeps its previous file; the orphan branch `open-data` is force-pushed as one commit.
 name: Open data
 on:
@@ -9,8 +11,8 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: 'Sources to refresh (nuclear,spaceports,economic,minerals,ports,cables)'
-        default: 'nuclear,spaceports,economic,minerals,ports,cables'
+        description: 'Sources to refresh (nuclear,spaceports,economic,minerals,ports,cables,conflicts,hotspots,datacenters)'
+        default: 'nuclear,spaceports,economic,minerals,ports,cables,conflicts,hotspots,datacenters'
 permissions:
   contents: write
 concurrency:
@@ -35,7 +37,7 @@ jobs:
         run: git clone --quiet --depth 1 --branch open-data "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" open-data || mkdir -p open-data
       - name: Fetch
         env:
-          ONLY: ${{ github.event.inputs.only || 'nuclear,spaceports,economic,minerals,ports,cables' }}
+          ONLY: ${{ github.event.inputs.only || 'nuclear,spaceports,economic,minerals,ports,cables,conflicts,hotspots,datacenters' }}
         run: node tools/fetch-open-data.mjs open-data "$ONLY"
       - name: Publish
         env:

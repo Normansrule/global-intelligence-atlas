@@ -2,7 +2,7 @@
 // Global Intelligence Atlas: open data in place of World Monitor's curated lists (HANDOFF.md section 9, item 9).
 // Infrastructure layers that started with World Monitor's lists can draw independently sourced open data instead:
 // Wikidata (nuclear plants, spaceports, exchanges and central banks, mines), the NGA World Port Index, TeleGeography's
-// cable map and the EIA's chokepoints. tools/fetch-open-data.mjs writes the files to the `open-data` branch monthly;
+// cable map, the EIA's chokepoints and (v2.95) UCDP's conflict events and Epoch AI's data centres. tools/fetch-open-data.mjs writes the files to the `open-data` branch monthly;
 // the chokepoints ship with the site. Choose with "datasets" in config.json, ?datasets=… or About → Datasets:
 //   auto          open data where its file exists, World Monitor's list otherwise (the default)
 //   open          open data only (a layer whose file is missing shows an error)
@@ -24,9 +24,13 @@ export const OPEN_DATA = {
   economic: { file: 'economic.json', source: 'wikidata', name: 'Wikidata', terms: 'CC0 1.0' },
   minerals: { file: 'minerals.json', source: 'wikidata', name: 'Wikidata', terms: 'CC0 1.0' },
   waterways: { local: 'data/open/waterways.json', source: 'eia', name: 'U.S. Energy Information Administration', terms: 'Public domain' },
+  // v2.95: derived from UCDP's recorded events, and Epoch AI's list placed with OpenStreetMap's address search
+  conflicts: { file: 'conflicts.json', source: 'ucdp', name: 'UCDP Candidate Events (derived)', terms: 'CC BY 4.0' },
+  hotspots: { file: 'hotspots.json', source: 'ucdp', name: 'UCDP Candidate Events (derived)', terms: 'CC BY 4.0' },
+  datacenters: { file: 'datacenters.json', source: 'epochdc', name: 'Epoch AI data centers', terms: 'CC BY 4.0' },
 };
 /** Layers that still have only World Monitor's list. */
-export const WM_ONLY = ['pipelines', 'routes', 'datacenters', 'conflicts', 'hotspots'];
+export const WM_ONLY = ['pipelines', 'routes'];
 
 const KEY = 'global-intelligence-atlas-datasets';
 const valid = (m) => Object.hasOwn(DATASET_MODES, m ?? '');

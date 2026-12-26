@@ -292,14 +292,16 @@ if (typeof document !== 'undefined') {
 }
 
 // --------------------------------------------------------------- NASA satellite overlays (GIBS, equirectangular WMS on a shell)
+// v2.80: Suomi NPP's pictures in GIBS stopped on 2 November 2026 and Terra's on 2 December 2026, so true colour, fires,
+// night lights and snow now come from NOAA-20 (the same VIIRS camera); before, those four overlays came back empty.
 export const OVERLAYS = {
-  clouds: ['Clouds and true colour (today)', 'VIIRS_SNPP_CorrectedReflectance_TrueColor', 'jpeg', 0.95, 1],
+  clouds: ['Clouds and true colour (today)', 'VIIRS_NOAA20_CorrectedReflectance_TrueColor', 'jpeg', 0.95, 1],
   rain: ['Rain and snow now (IMERG, 30-minute)', 'IMERG_Precipitation_Rate', 'png', 0.9, 0],
-  fires: ['Fires and hot spots (VIIRS)', 'VIIRS_SNPP_Thermal_Anomalies_375m_All', 'png', 1, 1],
-  night: ['Lights at night (last night)', 'VIIRS_SNPP_DayNightBand_ENCC', 'png', 0.9, 1],
+  fires: ['Fires and hot spots (VIIRS)', 'VIIRS_NOAA20_Thermal_Anomalies_375m_All', 'png', 1, 1],
+  night: ['Lights at night (last night)', 'VIIRS_NOAA20_DayNightBand', 'png', 0.9, 1],
   sst: ['Sea surface temperature', 'GHRSST_L4_MUR_Sea_Surface_Temperature', 'png', 0.85, 1],
   aerosol: ['Smoke, dust and haze (aerosols)', 'MODIS_Combined_Value_Added_AOD', 'png', 0.8, 1],
-  snow: ['Snow cover', 'MODIS_Terra_NDSI_Snow_Cover', 'png', 0.85, 1],
+  snow: ['Snow cover', 'VIIRS_NOAA20_NDSI_Snow_Cover', 'png', 0.85, 1],
 };
 let shell = null;
 export function overlayLayer(api) {
@@ -328,7 +330,7 @@ export function overlayLayer(api) {
     describeLayer: (d) => ({ rows: [['Showing', d.label], ['Image time', d.time], ['Source', 'NASA GIBS (EOSDIS)']] }),
     learn: {
       what: 'Wrap the globe in what NASA’s satellites saw: today’s clouds, rain and snow falling in the last half hour, active fires, city lights last night, ocean temperature, smoke and dust, or snow cover.',
-      how: 'NASA’s Global Imagery Browse Services turns data from Suomi NPP, Terra, Aqua and the GPM constellation into global images within hours. Global Intelligence Atlas requests one world image and wraps it on a transparent shell just above the ground.',
+      how: 'NASA’s Global Imagery Browse Services turns data from NOAA-20, Aqua and the GPM constellation into global images within hours. Global Intelligence Atlas requests one world image and wraps it on a transparent shell just above the ground.',
       try: 'Show Fires with Natural events on; then switch to Smoke and dust and follow the smoke downwind.',
       refs: ['gibs'],
     },

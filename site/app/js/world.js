@@ -49,14 +49,17 @@ export function facadeStyle(tags = {}, h = 10) {
   const levels = Number.isFinite(lv) && lv > 0 ? lv : Math.max(1, Math.round(h / 3.2));
   const floorH = Math.max(2.6, Math.min(5, h / levels));
   let style = 0;
+  // v2.79 churches, temples, castles and other old stone landmarks: tall, narrow arched windows in masonry
+  if (WORSHIP.has(b) || tags.amenity === 'place_of_worship' || ['castle', 'church', 'monastery', 'fort', 'city_gate', 'tower'].includes(tags.historic)) return { style: 5, floorH: Math.max(5, Math.min(8, h / Math.max(1, Math.round(h / 6.5)))), levels: Math.max(1, Math.round(h / 6.5)) };
   if (['industrial', 'warehouse', 'garage', 'garages', 'shed', 'hut', 'roof', 'carport', 'barn', 'farm_auxiliary'].includes(b)) style = 3;
   else if (['house', 'detached', 'semidetached_house', 'bungalow', 'terrace', 'farm'].includes(b) || (b === 'yes' && h <= 8)) style = 2;
   else if (h >= 45 || (['office', 'commercial'].includes(b) && h >= 20)) style = 1;
   return { style, floorH, levels };
 }
+const WORSHIP = new Set(['church', 'cathedral', 'chapel', 'mosque', 'temple', 'synagogue', 'shrine', 'monastery', 'basilica', 'castle', 'religious']);
 /** Pieces of polygon from an Overpass relation: outer member ways joined end to end into closed rings. */
-export function relationRings(el) {
-  const parts = (el.members ?? []).filter((m) => m.type === 'way' && m.role !== 'inner' && m.geometry?.length >= 2).map((m) => m.geometry.map((g) => [g.lat, g.lon]));
+export function relationRings(el, inner = false) { // v2.79 inner = true: the holes (courtyards) instead of the outer rings
+  const parts = (el.members ?? []).filter((m) => m.type === 'way' && (m.role === 'inner') === inner && m.geometry?.length >= 2).map((m) => m.geometry.map((g) => [g.lat, g.lon]));
   const rings = []; const same = (a, b) => Math.abs(a[0] - b[0]) < 1e-7 && Math.abs(a[1] - b[1]) < 1e-7;
   while (parts.length) {
     let ring = parts.shift(); let grew = true;
@@ -73,6 +76,70 @@ export function relationRings(el) {
   }
   return rings;
 }
+
+// ------------------------------------------------------------------ v2.79 buildings as OpenStreetMap draws them in 3D
+// Simple 3D Buildings (wiki: Simple 3D Buildings): a landmark is often mapped as an outline (building=*) plus the parts
+// it is made of (building:part=*), each with its own height, base (min_height) and roof: the tower, the nave, the dome,
+// the spire. When the parts cover the outline, the outline is not drawn, only its parts. Buildings mapped as relations
+// keep their holes, so courtyards stay open to the sky.
+const lalo = (lat0, lng0, pts) => { let r = pts.map(([la, lo]) => toLocal(lat0, lng0, la, lo)); if (r.length > 1 && Math.hypot(r[0][0] - r.at(-1)[0], r[0][1] - r.at(-1)[1]) < 0.01) r = r.slice(0, -1); return r; };
+const signed = (ring) => { let a = 0; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) a += (ring[j][0] - ring[i][0]) * (ring[j][1] + ring[i][1]); return a / 2; }; // > 0: anticlockwise
+/** The centre of a ring's area (falls back to the mean of its corners). */
+export function centroid(ring) {
+  let a = 0; let x = 0; let y = 0;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const f = ring[j][0] * ring[i][1] - ring[i][0] * ring[j][1]; a += f; x += (ring[j][0] + ring[i][0]) * f; y += (ring[j][1] + ring[i][1]) * f; }
+  if (Math.abs(a) < 1e-9) return [ring.reduce((s, p) => s + p[0], 0) / ring.length, ring.reduce((s, p) => s + p[1], 0) / ring.length];
+  return [x / (3 * a), y / (3 * a)];
+}
+/** Is this element a building part (building:part=*, not "no")? */
+export const isPart = (t = {}) => !!t['building:part'] && t['building:part'] !== 'no';
+/** Is this element a building outline (building=*, not "no")? */
+export const isOutline = (t = {}) => !!t.building && t.building !== 'no' && !isPart(t);
+/**
+ * Every building and building part in an Overpass answer as rings in local metres: [{ id, tags, ring (anticlockwise),
+ * holes (clockwise), part, area }]. Outlines whose parts cover at least `cover` of them are left out (their parts stand
+ * for them), as Simple 3D Buildings asks; `dropped` counts them.
+ */
+export function buildingItems(elements, lat0, lng0, { cover = 0.4 } = {}) {
+  const out = [];
+  for (const el of elements ?? []) {
+    const t = el.tags; if (!t || !(isOutline(t) || isPart(t))) continue;
+    const part = isPart(t); let groups = [];
+    if (el.type === 'way' && el.geometry?.length >= 4) groups = [{ outer: el.geometry.map((g) => [g.lat, g.lon]), inners: [] }];
+    else if (el.type === 'relation') {
+      const inners = relationRings(el, true);
+      groups = relationRings(el).map((outer) => ({ outer, inners: [] }));
+      for (const h of inners) { const g = groups.find((o) => inside(h[0][0], h[0][1], o.outer)) ?? groups[0]; g?.inners.push(h); }
+    }
+    for (const g of groups) {
+      const ring = lalo(lat0, lng0, g.outer); if (ring.length < 3) continue; if (signed(ring) < 0) ring.reverse();
+      const holes = g.inners.map((h) => lalo(lat0, lng0, h)).filter((h) => h.length >= 3).map((h) => (signed(h) > 0 ? h.reverse() : h));
+      out.push({ id: el.id, type: el.type, tags: t, ring, holes, part, area: area(ring) - holes.reduce((s, h) => s + area(h), 0) });
+    }
+  }
+  const parts = out.filter((b) => b.part).map((b) => ({ b, c: centroid(b.ring), a: b.area }));
+  const outlines = out.filter((b) => !b.part);
+  for (const p of parts) p.b.parent = outlines.find((o) => inside(p.c[0], p.c[1], o.ring))?.tags ?? null; // a part looks like the building it belongs to
+  let dropped = 0;
+  const kept = out.filter((b) => {
+    if (b.part || !parts.length) return true;
+    let got = 0; for (const p of parts) if (inside(p.c[0], p.c[1], b.ring) && !b.holes.some((h) => inside(p.c[0], p.c[1], h))) got += p.a;
+    if (got >= cover * b.area) { dropped++; return false; }
+    return true;
+  });
+  kept.dropped = dropped; kept.parts = out.filter((b) => b.part).length;
+  return kept;
+}
+/** Curved roofs: the profile from the eaves (s 1, z 0) to the top (s 0, z 1); s scales the footprint about its centre. */
+export const CURVES = {
+  dome: Array.from({ length: 9 }, (_, i) => { const a = (i / 8) * Math.PI / 2; return [Math.cos(a), Math.sin(a)]; }),
+  // an onion dome swells out past the walls, then draws in to a point (St Basil's, Bavarian and Russian churches)
+  onion: [[1, 0], [1.16, 0.1], [1.25, 0.24], [1.2, 0.38], [1.0, 0.52], [0.7, 0.66], [0.38, 0.8], [0.14, 0.92], [0, 1]],
+  cone: [[1, 0], [0, 1]],
+};
+const CURVE_OF = { dome: 'dome', onion: 'onion', cone: 'cone', 'half-dome': 'dome', round: null };
+/** How tall a curved roof is when it is not mapped: about the footprint's radius for a dome, more for an onion or spire. */
+export function curvedHeight(shape, ring) { const r = Math.sqrt(area(ring) / Math.PI); return r * ({ dome: 1, onion: 1.6, cone: 2.4 }[shape] ?? 0); }
 
 // ------------------------------------------------------------------ shaders (all shading in the local metres)
 const COMMON = `uniform float uNight; uniform float uLit; uniform float uT; uniform vec3 uSun; uniform vec3 uCam; uniform float uHaze; uniform sampler2D uPhoto; uniform float uPhotoOn; uniform float uPhotoHalf; uniform float uGreenA;
@@ -91,10 +158,12 @@ float sunVis(vec3 p, vec3 n) {
   for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) v += step(c.z - 0.0012, texture2D(uShadowMap, c.xy + vec2(float(i), float(j)) * uShadowTexel).r);
   return v / 9.0;
 }`;
-const BLD_VS = `attribute vec4 aFac; attribute vec3 aInfo; attribute vec3 aCol; varying vec4 vFac; varying vec3 vInfo; varying vec3 vCol; varying vec3 vN; varying vec3 vP;
-void main() { vFac = aFac; vInfo = aInfo; vCol = aCol; vN = normal; vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+/** v2.79 the shared shading code (haze, the aerial photograph, the Sun's shadow map), for views that draw their own ground. */
+export const WORLD_GLSL = COMMON;
+const BLD_VS = `attribute vec4 aFac; attribute vec3 aInfo; attribute vec3 aCol; attribute float aId; varying vec4 vFac; varying vec3 vInfo; varying vec3 vCol; varying vec3 vN; varying vec3 vP; varying float vId;
+void main() { vFac = aFac; vInfo = aInfo; vCol = aCol; vN = normal; vP = position; vId = aId; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 const BLD_FS = `${COMMON}
-varying vec4 vFac; varying vec3 vInfo; varying vec3 vCol; varying vec3 vN; varying vec3 vP;
+varying vec4 vFac; varying vec3 vInfo; varying vec3 vCol; varying vec3 vN; varying vec3 vP; varying float vId; uniform float uSel; uniform vec3 uSelC;
 float box(float x, float a, float b, float w) { return smoothstep(a - w, a + w, x) * (1.0 - smoothstep(b - w, b + w, x)); }
 void main() {
   vec3 n = normalize(vN); float sunUp = max(0.0, uSun.z);
@@ -118,27 +187,38 @@ void main() {
   if (vFac.w < 0.5) { // a wall: windows
     float sd = floor(vFac.z + 0.5); // the building's seed: a whole number, rounded so every pixel of a wall reads the same
     float u = vFac.x; float v = vFac.y; float fh = vInfo.x; int style = int(vInfo.y + 0.5); float H = vInfo.z;
-    float colW = style == 1 ? 1.6 : style == 3 ? 7.0 : 3.1;
+    float colW = style == 1 ? 1.6 : style == 3 ? 7.0 : style == 5 ? 4.4 : 3.1;
     float fl = floor(v / fh); float fy = fract(v / fh); float ci = floor(u / colW); float cx = fract(u / colW);
     float aa = clamp(fwidth(u) / colW, 0.0, 1.0); float aay = clamp(fwidth(v) / fh, 0.0, 1.0);
     // v2.58 the trim that makes a wall read as built: a cornice under the eaves, a band over the ground floor, and sills
     float fw = max(fwidth(v), 0.02);
-    float trim = style == 0 || style == 2 || style == 4 ? max(box(v, H - 0.55, H - 0.1, fw), box(v, fh - 0.14, fh + 0.06, fw) * step(1.5, H / fh)) : 0.0;
+    float trim = style == 0 || style == 2 || style == 4 || style == 5 ? max(box(v, H - 0.55, H - 0.1, fw), box(v, fh - 0.14, fh + 0.06, fw) * step(1.5, H / fh)) : 0.0;
     if (style == 0 || style == 4) trim = max(trim, box(fy, 0.23, 0.28, aay) * box(cx, 0.2, 0.8, aa) * step(0.5, fl) * (1.0 - smoothstep(0.3, 0.6, max(aa, aay))));
     base *= 1.0 + 0.16 * trim * (1.0 - uNight);
     float w;
     if (style == 1) w = box(fy, 0.06, 0.94, aay) * box(cx, 0.05, 0.95, aa);
     else if (style == 3) w = box(fy, 0.55, 0.85, aay) * box(cx, 0.15, 0.85, aa) * step(0.5, fl + 0.5);
+    else if (style == 5) { // v2.79 a tall lancet window with a round arch, in thick stone
+      float ax = (cx - 0.5) / 0.11; float ay = (fy - 0.72) / 0.14;
+      w = box(fy, 0.16, 0.86, aay) * box(cx, 0.39, 0.61, aa) * (fy < 0.72 ? 1.0 : step(ax * ax + ay * ay, 1.0));
+    }
     else w = box(fy, 0.28, 0.82, aay) * box(cx, 0.24, 0.76, aa);
     if (fl < 0.5 && vInfo.y > 0.5 && vInfo.y < 1.5) w = box(fy, 0.08, 0.80, aay) * box(cx, 0.04, 0.96, aa); // shop windows at street level
     w *= step(0.6, v) * (1.0 - step(H - 0.7, v)); // none in the plinth or the parapet
-    float cover = style == 1 ? 0.8 : style == 3 ? 0.1 : 0.28; // how much of a wall is glass, seen from far away
+    float cover = style == 1 ? 0.8 : style == 3 ? 0.1 : style == 5 ? 0.1 : 0.28; // how much of a wall is glass, seen from far away
     float far = smoothstep(0.35, 0.8, max(aa, aay)); w = mix(w, cover, far);
     vec3 view = normalize(uCam - vP); float fres = pow(1.0 - max(dot(n, view), 0.0), 2.0);
     vec3 glass = mix(vec3(0.10, 0.14, 0.19), vec3(0.55, 0.68, 0.80), 0.25 + 0.6 * fres) * mix(0.55 + 0.45 * sunUp, 0.06, uNight);
-    if (style == 1) glass = mix(glass, vec3(0.30, 0.45, 0.58) * mix(1.0, 0.1, uNight), 0.35);
+    if (style == 1) { // v2.79 a curtain wall mirrors the sky above the horizon and the darker street below it; panels differ a little
+      vec3 rf = reflect(-view, n);
+      vec3 sky = mix(vec3(0.66, 0.75, 0.84), vec3(0.20, 0.38, 0.62), smoothstep(0.0, 0.75, rf.z));
+      sky = mix(sky, vec3(0.95, 0.72, 0.50), 0.45 * (1.0 - smoothstep(0.0, 0.3, uSun.z)) * smoothstep(-0.1, 0.1, uSun.z) * (1.0 - smoothstep(0.0, 0.4, rf.z)));
+      vec3 refl = mix(vec3(0.24, 0.26, 0.28), sky, smoothstep(-0.5, 0.08, rf.z)); // seen from above, the far street and the horizon
+      float pane = 0.9 + 0.18 * hash(vec3(fl, floor(ci / 2.0), sd + 11.0));
+      glass = mix(vec3(0.08, 0.13, 0.17), refl * pane, 0.58 + 0.38 * fres) * mix(0.62 + 0.48 * sunUp, 0.07, uNight);
+    }
     float h1 = hash(vec3(fl, ci, sd)); float h2 = hash(vec3(ci + 7.0, fl * 1.7, sd + 3.0));
-    float share = (style == 3 ? 0.12 : style == 1 ? 0.40 : 0.32) * uLit;
+    float share = (style == 3 ? 0.12 : style == 1 ? 0.40 : style == 5 ? 0.15 : 0.32) * uLit;
     float lit = step(h1, share);
     vec3 lamp = mix(vec3(1.0, 0.78, 0.48), vec3(0.82, 0.88, 1.0), step(0.72, h2)) * (0.65 + 0.5 * h2);
     vec3 hv = normalize(view + uSun); glass += vec3(1.0, 0.94, 0.84) * pow(max(dot(n, hv), 0.0), style == 1 ? 120.0 : 60.0) * (style == 1 ? 1.6 : 0.6) * smoothstep(0.0, 0.15, uSun.z) * (1.0 - uNight) * vis; // v2.47 the Sun caught in the glass (v2.63 not in shadow)
@@ -154,6 +234,7 @@ void main() {
       c = mix(c, railC, rail * bay * 0.6); c = mix(c, base * 1.18, slab * bay); c *= 1.0 - 0.32 * shade * bay;
     }
   }
+  if (abs(vId - uSel) < 0.5) { vec3 view = normalize(uCam - vP); c = mix(c, uSelC, 0.28 + 0.5 * pow(1.0 - abs(dot(n, view)), 3.0)); } // v2.79 the building you picked
   gl_FragColor = vec4(haze(c, vP), 1.0);
 }`;
 const GND_VS = `attribute vec4 aC; attribute float aK; varying vec4 vC; varying float vK; varying vec3 vP;
@@ -187,6 +268,7 @@ void main() { float r = length(vQ); float a = (1.0 - smoothstep(0.0, 1.0, r)); a
 const GREENS = { green: [0.36, 0.55, 0.30], wood: [0.20, 0.38, 0.20], sand: [0.86, 0.80, 0.62] };
 const WATER = [0.12, 0.30, 0.42];
 const WALLS = [[0.80, 0.76, 0.69], [0.70, 0.45, 0.36], [0.86, 0.84, 0.80], [0.62, 0.60, 0.58], [0.78, 0.68, 0.52], [0.55, 0.34, 0.27], [0.90, 0.88, 0.82], [0.68, 0.70, 0.72]];
+const STONE = [[0.80, 0.75, 0.64], [0.72, 0.68, 0.60], [0.85, 0.82, 0.74], [0.66, 0.62, 0.55]]; // v2.79 old stone
 const TOWER = [[0.55, 0.62, 0.68], [0.42, 0.50, 0.56], [0.70, 0.72, 0.74], [0.36, 0.44, 0.50]];
 const ROOFS = [[0.33, 0.33, 0.35], [0.45, 0.43, 0.40], [0.26, 0.27, 0.30], [0.55, 0.53, 0.50]];
 const TILE_ROOFS = [[0.62, 0.30, 0.22], [0.50, 0.26, 0.20], [0.35, 0.36, 0.40], [0.45, 0.42, 0.38]];
@@ -244,6 +326,8 @@ export function orientedBox(ring) {
 }
 /** Which roof to draw: 'flat' | 'gabled' | 'hipped' | 'pyramidal' | 'skillion', and its height in metres. */
 export function roofOf(tags = {}, style, ring, h, pick = 0.5) {
+  const curve = CURVE_OF[tags['roof:shape']]; // v2.79 domes, onion domes and cones keep their shape on any footprint
+  if (curve && ring.length >= 3) { const mapped = parseFloat(tags['roof:height']); const rh = Math.min(Number.isFinite(mapped) && mapped > 0 ? mapped : curvedHeight(curve, ring), h); return { shape: curve, rh, box: null, curved: true }; }
   const tagged = PITCHED[tags['roof:shape']] ?? (tags['roof:shape'] ? 'flat' : null);
   const box = ring.length >= 3 && ring.length <= 40 ? orientedBox(ring) : null;
   const fits = box && box.fill > 0.8 && box.W >= 3 && box.W <= 30 && box.L <= 80; // near enough a rectangle to roof as one
@@ -279,10 +363,34 @@ function clipHalf(poly, a, b, c) {
   return out;
 }
 
+/**
+ * v2.79 a dome, onion dome or cone over a footprint: the footprint drawn in towards its centre, step by step up the
+ * profile (CURVES), with smooth normals so it catches the light like a round roof. `tri` is cityBuildings' triangle adder.
+ */
+function curvedRoof(tri, ring, roof, zE, seed, lid, col) {
+  const prof = CURVES[roof.shape] ?? CURVES.dome; const [cx, cy] = centroid(ring); const rh = roof.rh; const n = ring.length; const fac = [0, 0, seed, 1];
+  const at = (k, j) => { const [s, z] = prof[j]; return [cx + (ring[k][0] - cx) * s, cy + (ring[k][1] - cy) * s, zE + z * rh]; };
+  const nrm = (k, j) => { // outward normal from the slope of the profile at this step
+    const a = prof[Math.max(0, j - 1)]; const b = prof[Math.min(prof.length - 1, j + 1)];
+    const dx = ring[k][0] - cx; const dy = ring[k][1] - cy; const r = Math.hypot(dx, dy) || 1;
+    const dr = (b[0] - a[0]) * r; const dz = (b[1] - a[1]) * rh; const L = Math.hypot(dr, dz) || 1;
+    return [(dx / r) * (dz / L), (dy / r) * (dz / L), -dr / L];
+  };
+  for (let j = 0; j < prof.length - 1; j++) for (let k = 0; k < n; k++) {
+    const k2 = (k + 1) % n;
+    const a = at(k, j); const b = at(k2, j); const c = at(k2, j + 1); const d = at(k, j + 1);
+    const na = nrm(k, j); const nb = nrm(k2, j); const nc = nrm(k2, j + 1); const nd = nrm(k, j + 1);
+    tri(a, b, c, na, fac, fac, fac, lid, col, nb, nc);
+    if (j < prof.length - 2 || prof.at(-1)[0] > 0) tri(a, c, d, na, fac, fac, fac, lid, col, nc, nd);
+  }
+}
+
 /** All buildings as one mesh with facade attributes. Returns { mesh, count, glass, homes, pitched, plant }. */
 export function cityBuildings(buildings, lat0, lng0, material) {
   const P = []; const N = []; const F = []; const I = []; const C = []; const SP = []; const SH = []; let count = 0; let glass = 0; let homes = 0; let pitched = 0; let plant = 0; let wallsTagged = 0; let roofsTagged = 0;
-  const tri = (a, b, c, n, fa, fb, fc, info, col) => { P.push(...a, ...b, ...c); for (let k = 0; k < 3; k++) { N.push(...n); I.push(...info); C.push(...col); } F.push(...fa, ...fb, ...fc); };
+  const ID = []; const meta = []; let cur = 0; let curved = 0; let courtyards = 0; // v2.79 which building each triangle belongs to, for a click
+  const tri = (a, b, c, n, fa, fb, fc, info, col, n2, n3) => { P.push(...a, ...b, ...c); N.push(...n, ...(n2 ?? n), ...(n3 ?? n)); for (let k = 0; k < 3; k++) { I.push(...info); C.push(...col); ID.push(cur); } F.push(...fa, ...fb, ...fc); };
+  const items = buildings.length && buildings[0].ring ? buildings : buildingItems(buildings, lat0, lng0);
   /** A flat-topped box (rooftop plant, lift rooms): four walls without windows and a lid that takes the aerial photo. */
   const unit = (x, y, w, d, ang, z0, hgt, col, seed) => {
     const c = Math.cos(ang); const sn = Math.sin(ang); const pt = (u, v) => [x + u * c - v * sn, y + u * sn + v * c];
@@ -293,28 +401,27 @@ export function cityBuildings(buildings, lat0, lng0, material) {
     tri([...q[0], z0 + hgt], [...q[1], z0 + hgt], [...q[2], z0 + hgt], [0, 0, 1], [0, 0, seed, 1], [0, 0, seed, 1], [0, 0, seed, 1], info, col);
     tri([...q[0], z0 + hgt], [...q[2], z0 + hgt], [...q[3], z0 + hgt], [0, 0, 1], [0, 0, seed, 1], [0, 0, seed, 1], [0, 0, seed, 1], info, col);
   };
-  for (const b of buildings) {
-    let ring = b.geometry.map((g) => toLocal(lat0, lng0, g.lat, g.lon));
-    if (ring.length > 1 && ring[0][0] === ring.at(-1)[0] && ring[0][1] === ring.at(-1)[1]) ring = ring.slice(0, -1);
-    if (ring.length < 3) continue;
+  for (const b of items) {
+    const ring = b.ring; const holes = b.holes ?? []; if (ring.length < 3) continue;
     const v2 = ring.map(([x, y]) => new THREE.Vector2(x, y));
-    if (THREE.ShapeUtils.isClockWise(v2)) { v2.reverse(); ring.reverse(); }
-    const { h, min } = buildingHeight(b.tags ?? {}); const { style, floorH } = facadeStyle(b.tags, h);
+    const look = b.parent ? { ...b.parent, ...b.tags, building: b.parent.building } : (b.tags ?? {}); // v2.79 a part takes its building's kind and colours unless it has its own
+    const { h, min, how } = buildingHeight(b.tags ?? {}); const { style, floorH, levels } = facadeStyle(look, h);
+    cur = meta.length; meta.push({ id: b.id, type: b.type ?? 'way', part: !!b.part, name: b.tags?.name ?? b.tags?.['name:en'] ?? '', h, min, how, levels, kind: b.tags?.building ?? b.tags?.['building:part'] ?? 'yes', c: centroid(ring), tags: b.tags ?? {}, parentName: b.parent ? (b.parent.name ?? b.parent['name:en'] ?? '') : '', parentKind: b.parent?.building ?? '' });
     const R = seeded(Number(b.id) || count + 1); const seed = Math.floor(R() * 97);
-    const tc = taggedColours(b.tags ?? {}); // v2.60 the mapped colours first
-    const wall = tc.wall ?? (style === 1 ? TOWER[Math.floor(R() * TOWER.length)] : WALLS[Math.floor(R() * WALLS.length)]);
+    const tc = taggedColours(look); // v2.60 the mapped colours first
+    const wall = tc.wall ?? (style === 1 ? TOWER[Math.floor(R() * TOWER.length)] : style === 5 ? STONE[Math.floor(R() * STONE.length)] : WALLS[Math.floor(R() * WALLS.length)]);
     const roofCol = tc.roof ?? (style === 2 ? TILE_ROOFS[Math.floor(R() * TILE_ROOFS.length)] : ROOFS[Math.floor(R() * ROOFS.length)]);
     if (tc.wall) wallsTagged++; if (tc.roof) roofsTagged++;
     const shop = style === 0 && (['commercial', 'retail', 'office', 'hotel'].includes(b.tags?.building) || b.tags?.shop || R() < 0.25) ? 1 : style;
-    const roof = roofOf(b.tags ?? {}, style, ring, h - min, R());
-    const planes = roof.shape === 'flat' ? null : roofPlanes(roof);
+    const roof = holes.length ? { shape: 'flat', rh: 0, box: null } : roofOf(b.tags ?? {}, style, ring, h - min, R()); if (holes.length) courtyards++;
+    const planes = roof.shape === 'flat' || roof.curved ? null : roofPlanes(roof);
     const z0 = min; const zE = h - roof.rh; const H = zE - z0; let u = 0; // walls to the eaves; the gable ends rise above them
     const top = (x, y) => (planes ? zAt(planes, x, y, roof.rh) : 0);
     // v2.59 blocks of flats (four floors or more, not shops) get balconies on two in three buildings
     const flats = style === 0 && shop !== 1 && ['apartments', 'residential', 'dormitory'].includes(b.tags?.building) && H / floorH >= 3.5 && R() < 0.67;
     const info = [floorH, shop === 1 && style === 0 ? 1 : flats ? 4 : style, H];
-    for (let i = 0; i < ring.length; i++) {
-      const a = ring[i]; const c = ring[(i + 1) % ring.length]; const L = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1;
+    for (const wr of [ring, ...holes]) for (let i = 0; i < wr.length; i++) { // v2.79 the courtyard walls too (holes run clockwise, so they face in)
+      const a = wr[i]; const c = wr[(i + 1) % wr.length]; const L = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1;
       const n = [(c[1] - a[1]) / L, -(c[0] - a[0]) / L, 0];
       // where the roof line bends along this wall (a gable's peak), so the wall's top follows it exactly
       const ts = [0, 1];
@@ -334,7 +441,8 @@ export function cityBuildings(buildings, lat0, lng0, material) {
       u += L + 1.3;
     }
     const lid = [floorH, style, H];
-    if (planes) { // each slope over its own part of the footprint
+    if (roof.curved) { curvedRoof(tri, ring, roof, zE, seed, lid, roofCol); curved++; }
+    else if (planes) { // each slope over its own part of the footprint
       for (let p = 0; p < planes.length; p++) {
         let poly = ring;
         for (let q = 0; q < planes.length && poly.length >= 3; q++) if (q !== p) poly = clipHalf(poly, planes[p][0] - planes[q][0], planes[p][1] - planes[q][1], planes[p][2] - planes[q][2]);
@@ -346,7 +454,8 @@ export function cityBuildings(buildings, lat0, lng0, material) {
       }
       pitched++;
     } else {
-      for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(v2, [])) tri([ring[i][0], ring[i][1], zE], [ring[j][0], ring[j][1], zE], [ring[k][0], ring[k][1], zE], [0, 0, 1], [0, 0, seed, 1], [0, 0, seed, 1], [0, 0, seed, 1], lid, roofCol);
+      const all = ring.concat(...holes); const hv = holes.map((hr) => hr.map(([x, y]) => new THREE.Vector2(x, y)));
+      for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(v2, hv)) tri([all[i][0], all[i][1], zE], [all[j][0], all[j][1], zE], [all[k][0], all[k][1], zE], [0, 0, 1], [0, 0, seed, 1], [0, 0, seed, 1], [0, 0, seed, 1], lid, roofCol);
       // v2.58 what sits on a big flat roof: air-conditioning plant, and a lift room on anything over about 8 storeys
       const A = area(ring);
       if (style !== 2 && A > 350 && roof.box) {
@@ -365,14 +474,15 @@ export function cityBuildings(buildings, lat0, lng0, material) {
     }
     // v2.62 what this building throws on the ground: its footprint at the top (the ridge counted at half the roof's
     // rise) and at the bottom, joined by the band each wall sweeps out
-    shadowCaster(SP, SH, ring, THREE.ShapeUtils.triangulateShape(v2, []), z0, planes ? zE + roof.rh * 0.5 : h);
+    shadowCaster(SP, SH, ring, THREE.ShapeUtils.triangulateShape(v2, []), z0, planes || roof.curved ? zE + roof.rh * 0.5 : h);
     count++; if (style === 1) glass++; if (style === 2) homes++;
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
   g.setAttribute('aFac', new THREE.Float32BufferAttribute(F, 4)); g.setAttribute('aInfo', new THREE.Float32BufferAttribute(I, 3)); g.setAttribute('aCol', new THREE.Float32BufferAttribute(C, 3));
+  g.setAttribute('aId', new THREE.Float32BufferAttribute(ID, 1));
   const mesh = new THREE.Mesh(g, material); mesh.name = 'buildings'; mesh.frustumCulled = false;
-  return { mesh, count, glass, homes, pitched, plant, wallsTagged, roofsTagged, shadow: { P: SP, H: SH } };
+  return { mesh, count, glass, homes, pitched, plant, wallsTagged, roofsTagged, curved, courtyards, parts: items.parts ?? items.filter((b) => b.part).length, outlinesHidden: items.dropped ?? 0, meta, shadow: { P: SP, H: SH } };
 }
 
 
@@ -447,7 +557,7 @@ const roadHalf = (w) => (w.oneway ? w.lanes : w.lanes * 2) * 1.75 + 0.6;
  */
 export function buildWorld(elements, lat0, lng0, roads, { americas = lng0 < -30, maxTrees = 7000 } = {}) {
   const group = new THREE.Group(); group.name = 'world';
-  const uniforms = { uNight: { value: 0 }, uLit: { value: 1 }, uT: { value: 0 }, uSun: { value: new THREE.Vector3(0.3, 0.3, 0.9) }, uCam: { value: new THREE.Vector3(0, 0, 2000) }, uHaze: { value: 9000 }, uPhoto: { value: null }, uPhotoOn: { value: 0 }, uPhotoHalf: { value: 1000 }, uGreenA: { value: 0.22 }, uShadow: { value: 0.42 }, uShadowMap: { value: null }, uShadowMat: { value: new THREE.Matrix4() }, uShadowMapOn: { value: 0 }, uShadowTexel: { value: 1 / 2048 } };
+  const uniforms = { uNight: { value: 0 }, uLit: { value: 1 }, uT: { value: 0 }, uSun: { value: new THREE.Vector3(0.3, 0.3, 0.9) }, uCam: { value: new THREE.Vector3(0, 0, 2000) }, uHaze: { value: 9000 }, uPhoto: { value: null }, uPhotoOn: { value: 0 }, uPhotoHalf: { value: 1000 }, uSel: { value: -1 }, uSelC: { value: new THREE.Color(0.98, 0.78, 0.36) }, uGreenA: { value: 0.22 }, uShadow: { value: 0.42 }, uShadowMap: { value: null }, uShadowMat: { value: new THREE.Matrix4() }, uShadowMapOn: { value: 0 }, uShadowTexel: { value: 1 / 2048 } };
   const bldMat = new THREE.ShaderMaterial({ uniforms, vertexShader: BLD_VS, fragmentShader: BLD_FS, side: THREE.DoubleSide });
   const gndMat = new THREE.ShaderMaterial({ uniforms, vertexShader: GND_VS, fragmentShader: GND_FS, transparent: true, depthWrite: false, side: THREE.DoubleSide });
   const R = seeded(Math.round(lat0 * 1000) * 7919 + Math.round(lng0 * 1000));
@@ -559,7 +669,7 @@ export function buildWorld(elements, lat0, lng0, roads, { americas = lng0 < -30,
   heads.frustumCulled = false; heads.renderOrder = 3; heads.name = 'lamp-heads'; group.add(heads);
 
   // ---- buildings
-  const bl = (elements ?? []).filter((e) => e.type === 'way' && e.tags?.building && e.geometry?.length >= 4);
+  const bl = buildingItems(elements, lat0, lng0); // v2.79 outlines, parts and relations (courtyards), as OpenStreetMap draws them in 3D
   const city = cityBuildings(bl, lat0, lng0, bldMat); if (city.count) group.add(city.mesh);
   // ---- v2.62 shadows on the ground where the real Sun puts them
   const sg = new THREE.BufferGeometry(); const SP3 = new Float32Array((city.shadow.P.length / 2) * 3);
@@ -573,9 +683,10 @@ export function buildWorld(elements, lat0, lng0, roads, { americas = lng0 < -30,
   const treeShade = new THREE.Mesh(tsg, shadowMaterial(uniforms, TREESHADE_VS, TREESHADE_FS)); treeShade.name = 'tree-shadows'; treeShade.frustumCulled = false; treeShade.renderOrder = 1.5; treeShade.visible = nT > 0; group.add(treeShade);
 
   let bake = null; let bakes = 0; // v2.63
-  const counts = { parks: areas.filter((a) => a.kind === 'green').length, woods: areas.filter((a) => a.kind === 'wood').length, water: areas.filter((a) => a.kind === 'water').length + rivers.length, trees: nT, mappedTrees: treesAt.filter((t) => t[2] === 1).length, lamps: lampsAt.length, buildings: city.count, glass: city.glass, homes: city.homes, pitched: city.pitched, plant: city.plant, wallsTagged: city.wallsTagged, roofsTagged: city.roofsTagged, shadowTris: city.shadow.H.length / 3, marks: (marks.length + (marks.yellow?.length ?? 0) + zebra.length) / 18 };
+  const counts = { parks: areas.filter((a) => a.kind === 'green').length, woods: areas.filter((a) => a.kind === 'wood').length, water: areas.filter((a) => a.kind === 'water').length + rivers.length, trees: nT, mappedTrees: treesAt.filter((t) => t[2] === 1).length, lamps: lampsAt.length, buildings: city.count, parts: city.parts, outlinesHidden: city.outlinesHidden, curved: city.curved, courtyards: city.courtyards, glass: city.glass, homes: city.homes, pitched: city.pitched, plant: city.plant, wallsTagged: city.wallsTagged, roofsTagged: city.roofsTagged, shadowTris: city.shadow.H.length / 3, marks: (marks.length + (marks.yellow?.length ?? 0) + zebra.length) / 18 };
   return {
-    group, buildings: city.count ? city.mesh : null, uniforms,
+    group, buildings: city.count ? city.mesh : null, uniforms, meta: city.meta, // v2.79 meta[aId]: each building's name, height and tags
+
     update({ night = 0, t = 0, camLocal, sunLocal, haze, hour = 21 } = {}) {
       uniforms.uNight.value = night; uniforms.uLit.value = windowsLit(hour); uniforms.uT.value = t; if (camLocal) uniforms.uCam.value.copy(camLocal); if (sunLocal) uniforms.uSun.value.copy(sunLocal).normalize();
       if (haze) uniforms.uHaze.value = haze; treeMat.color.setScalar(1 - night * 0.82); pools.visible = night > 0.05; heads.visible = night > 0.3; heads.material.opacity = night;
@@ -604,6 +715,8 @@ export function buildWorld(elements, lat0, lng0, roads, { americas = lng0 < -30,
       uniforms.uShadowTexel.value = 1 / size; uniforms.uShadowMapOn.value = 1; bakes++;
       return true;
     },
+    /** v2.79 mark one building (its index in meta, the aId of its triangles) in a warm colour; -1 or null for none. */
+    select(i) { uniforms.uSel.value = i == null ? -1 : i; },
     /** v2.53 the aerial photograph (aerialPhoto()) to take the roofs from, or null. */
     setPhoto(p) { uniforms.uPhoto.value?.dispose?.(); uniforms.uPhoto.value = p ? p.texture : null; uniforms.uPhotoOn.value = p ? 1 : 0; if (p) uniforms.uPhotoHalf.value = p.half; },
     stats: () => ({ ...counts, shadows: shadows.visible && uniforms.uShadow.value > 0, shadowMap: uniforms.uShadowMapOn.value === 1, bakes, shadow: shadowReach(uniforms.uSun.value), night: uniforms.uNight.value, lampsOn: pools.visible, windowsLit: uniforms.uLit.value, photo: uniforms.uPhotoOn.value === 1 ? { half: uniforms.uPhotoHalf.value } : null }),

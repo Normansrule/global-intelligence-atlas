@@ -10,10 +10,11 @@ export function installTheme({ globe, stars, button }) {
   const meta = document.querySelector('meta[name="theme-color"]');
   const apply = () => {
     const css = getComputedStyle(root); const dark = isDark();
-    globe.backgroundColor(css.getPropertyValue('--globe-bg').trim() || (dark ? '#070f1b' : '#e6dece'));
-    // Stars belong to the night chart; on the printed chart the globe sits on paper.
-    if (stars) stars.visible = dark;
-    globe.atmosphereColor(dark ? '#7fb6ff' : '#7fa2c8').atmosphereAltitude(dark ? 0.16 : 0.12);
+    // v2.78 the Earth always hangs in real space (the Tycho star map and the catalogue stars), by day and by night:
+    // the day theme lightens the panels round it, not the sky behind the planet
+    globe.backgroundColor(css.getPropertyValue('--globe-bg').trim() || '#03060d');
+    if (stars) stars.visible = true;
+    globe.atmosphereColor('#7fb6ff').atmosphereAltitude(0.16);
     meta?.setAttribute('content', css.getPropertyValue('--chrome').trim());
     if (button) {
       button.setAttribute('aria-pressed', String(dark));

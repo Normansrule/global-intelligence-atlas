@@ -178,7 +178,7 @@ export function dateWords(iso) {
 /** How old a picture is, in words: "this year", "2 years ago". */
 export function ageWords(iso, now = new Date()) {
   const d = new Date(iso); if (!iso || Number.isNaN(d.getTime())) return '';
-  const y = (now - d) / (365.25 * 86_400_000);
+  const y = (+now - +d) / (365.25 * 86_400_000);
   return y < 1 ? 'in the last year' : y < 2 ? 'a year ago' : `${Math.floor(y)} years ago`;
 }
 

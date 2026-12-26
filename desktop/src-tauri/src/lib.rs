@@ -9,6 +9,7 @@
 // must land on a listed host too. The page can't use this command to reach arbitrary sites or your local network,
 // and an answer larger than MAX_BODY is refused rather than filling memory.
 mod ais;
+mod updates;
 
 use std::collections::HashMap;
 use std::sync::Mutex;
@@ -21,7 +22,7 @@ const ALLOWED_HOSTS: &[&str] = &[
     "raw.githubusercontent.com", "ll.thespacedevs.com", "celestrak.org",
     // Earth and hazards
     "earthquake.usgs.gov", "eonet.gsfc.nasa.gov", "www.gdacs.org", "services.swpc.noaa.gov", "api.open-meteo.com",
-    "air-quality-api.open-meteo.com", "api.weather.gov",
+    "air-quality-api.open-meteo.com", "api.weather.gov", "nasstatus.faa.gov", "api.water.noaa.gov",
     "firms.modaps.eosdis.nasa.gov", "api.rainviewer.com",
     // news, places, reference
     "api.gdeltproject.org", "en.wikipedia.org", "www.wikidata.org", "restcountries.com", "api.worldbank.org", "nominatim.openstreetmap.org",
@@ -132,12 +133,16 @@ pub fn run() {
         .https_only(true)
         .build()
         .expect("HTTP client");
-    tauri::Builder::default()
+    let mut app = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
-        .plugin(tauri_plugin_notification::init())
-        .manage(Http(client))
+        .plugin(tauri_plugin_notification::init());
+    // v2.94: the updater only in builds that carry the release signing key's public half (src/updates.rs)
+    if let Some(key) = updates::PUBKEY.filter(|_| updates::enabled()) {
+        app = app.plugin(tauri_plugin_updater::Builder::new().pubkey(key).build());
+    }
+    app.manage(Http(client))
         .manage(Cache(Mutex::new(HashMap::new())))
-        .invoke_handler(tauri::generate_handler![fetch_text, ais_collect])
+        .invoke_handler(tauri::generate_handler![fetch_text, ais_collect, updates::update_check, updates::update_install])
         .run(tauri::generate_context!())
         .expect("error while running Global Intelligence Atlas");
 }
@@ -152,6 +157,7 @@ mod tests {
         assert!(ok("https://raw.githubusercontent.com/Normansrule/global-intelligence-atlas/live-data/flights.json"));
         assert!(ok("https://dns.google/resolve?name=example.com&type=A"));
         assert!(ok("https://stat.ripe.net/data/as-overview/data.json?resource=AS13335"));
+        assert!(ok("https://nasstatus.faa.gov/api/airport-status-information"));
         assert!(!ok("https://notcrt.sh/"), "look-alike hosts are refused");
         assert!(!ok("http://opensky-network.org/api/states/all"), "plain http is refused");
         assert!(!ok("https://evil-opensky-network.org/"), "look-alike hosts are refused");

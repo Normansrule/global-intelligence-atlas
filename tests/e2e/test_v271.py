@@ -15,7 +15,7 @@ def axe(pg, ctx):
     except Exception: pass
     pg.evaluate(AXE)
     return pg.evaluate("async () => (await axe.run(%s, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'] }, resultTypes: ['violations'] })).violations.map((v) => v.id + ' ' + v.nodes.length + ' ' + v.nodes[0].target.join(' '))" % ctx)
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.76');if(!sessionStorage.getItem('t271')){localStorage.setItem('gia-theme','dark');localStorage.removeItem('gia-studio');sessionStorage.setItem('t271','1')}}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.96');if(!sessionStorage.getItem('t271')){localStorage.setItem('gia-theme','dark');localStorage.removeItem('gia-studio');sessionStorage.setItem('t271','1')}}catch(e){}"
 VAR="(n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim().toLowerCase()"
 errors=[]
 with sync_playwright() as p:
@@ -25,7 +25,7 @@ with sync_playwright() as p:
     pg.goto('http://localhost:8765/app/#@48.85,2.35,0.35', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.boot && gia.boot.stats().gone", timeout=90000)
     pg.wait_for_function("() => (gia.state.chan.cities?.labels ?? []).length > 0 && (gia.state.chan.landmarks?.points ?? []).length > 0", timeout=60000); pg.wait_for_timeout(1500)
-    check('version 2.76', pg.evaluate("() => gia.VERSION")=='2.76')
+    check('version 2.78', pg.evaluate("() => gia.VERSION")=='2.96')
     # ---- the skip link is the first thing Tab reaches
     pg.evaluate("() => document.activeElement?.blur()"); pg.keyboard.press('Tab')
     s=pg.evaluate("() => { const a = document.activeElement; const r = a.getBoundingClientRect(); return { cls: a.className, text: a.textContent, top: r.top, w: r.width }; }")
@@ -75,7 +75,7 @@ with sync_playwright() as p:
     # ---- by itself when the system asks for more contrast
     ctx2=b2=None
     b2=p.chromium.launch(args=ARGS); ctx2=b2.new_context(viewport={'width':1280,'height':800}, contrast='more', color_scheme='dark')
-    pg2=ctx2.new_page(); pg2.route('**/*', handler); pg2.add_init_script("try{localStorage.setItem('global-intelligence-atlas-version','2.76');localStorage.removeItem('gia-theme');localStorage.removeItem('gia-studio')}catch(e){}")
+    pg2=ctx2.new_page(); pg2.route('**/*', handler); pg2.add_init_script("try{localStorage.setItem('global-intelligence-atlas-version','2.96');localStorage.removeItem('gia-theme');localStorage.removeItem('gia-studio')}catch(e){}")
     pg2.on('pageerror', lambda e: errors.append(str(e)))
     pg2.goto('http://localhost:8765/app/', wait_until='commit'); pg2.wait_for_function("() => window.gia && gia.globe", timeout=60000)
     check('a system set to more contrast gets it without choosing (dark: black panels, white words)', pg2.evaluate(VAR, '--panel')=='#000000' and pg2.evaluate(VAR, '--ink')=='#ffffff', [pg2.evaluate(VAR, '--panel'), pg2.evaluate(VAR, '--ink')])

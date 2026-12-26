@@ -15,7 +15,7 @@ def axe(pg, ctx):
     except Exception: pass
     pg.evaluate(AXE)
     return pg.evaluate("async () => (await axe.run(%s, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'] }, resultTypes: ['violations'] })).violations.map((v) => v.id + ' ' + v.nodes.length + ' ' + v.nodes[0].target.join(' '))" % ctx)
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.76');if(!sessionStorage.getItem('t269')){localStorage.setItem('gia-theme','dark');localStorage.removeItem('gia-studio');localStorage.removeItem('gia-sites');sessionStorage.setItem('t269','1')}}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.96');if(!sessionStorage.getItem('t269')){localStorage.setItem('gia-theme','dark');localStorage.removeItem('gia-studio');localStorage.removeItem('gia-sites');sessionStorage.setItem('t269','1')}}catch(e){}"
 errors=[]; got=[]
 def tools(pg, key):
     pg.evaluate("() => { const r = document.querySelector('.rail [data-section=\"tools\"]'); if (document.body.classList.contains('left-open')) r.click(); r.click(); }"); pg.wait_for_timeout(400)
@@ -28,7 +28,7 @@ with sync_playwright() as p:
     pg.goto('http://localhost:8765/app/', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.boot && gia.boot.stats().gone", timeout=90000)
     pg.wait_for_function("() => gia.state.data.cameras", timeout=60000); pg.wait_for_timeout(800)
-    check('version 2.76', pg.evaluate("() => gia.VERSION")=='2.76')
+    check('version 2.78', pg.evaluate("() => gia.VERSION")=='2.96')
     # ---- start-up
     n=lambda s: sum(1 for u in got if u.split('?')[0].endswith(s))
     check('start-up: the globe starts with the light camera file (positions only), not the 6 MB list', n('/data/cameras-pts.json')==1 and n('/data/cameras.json')==0, [u for u in got if 'camera' in u])

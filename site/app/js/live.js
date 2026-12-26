@@ -56,7 +56,7 @@ export function installLive(api) {
     const tk = $('#ticker-track'); if (!tk) return;
     const isNew = (i) => fresh.has(i.id);
     const top = [...items].sort((a, b) => (isNew(b) - isNew(a)) || b.weight + b.t / 3.6e6 - (a.weight + a.t / 3.6e6)).slice(0, 18);
-    tk.innerHTML = top.length ? top.map((i) => `<button data-live="${esc(i.id)}" style="--c:${i.color}"${isNew(i) ? ' class="new"' : ''}>${isNew(i) ? '<em>Just in</em>' : ''}<i>${sym(i)}</i><b>${esc(i.kind)}</b> ${esc(i.title.slice(0, 90))} <small>${ago(i.t)}</small></button>`).join('') : '<span class="quiet">Waiting for live feeds…</span>';
+    tk.innerHTML = top.length ? top.map((i) => `<button data-live="${esc(i.id)}" style="--c:${i.color}"${isNew(i) ? ' class="new"' : ''}>${isNew(i) ? '<em>Just in</em>' : ''}<i>${sym(i)}</i><b>${esc(i.kind)}</b> <span translate="no">${esc(i.title.slice(0, 90))}</span> <small>${ago(i.t)}</small></button>`).join('') : '<span class="quiet">Waiting for live feeds…</span>';
     $('#live-count').textContent = items.length ? `${items.length} live` : 'Live';
     if (api.isOpen('live')) openFeed();
   }

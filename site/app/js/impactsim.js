@@ -25,12 +25,13 @@ export const st = {
 let X = null; let cities = null; let land = null; let observer = null; let raf = 0;
 
 // ------------------------------------------------------------------ the panel
-export async function openImpact(x, mode) {
+export async function openImpact(x, mode, at) {
   X = x; if (mode === 'nuke' || mode === 'rock') st.mode = mode;
   cities ??= getLocal('data/cities.json').then((d) => d.rows).catch(() => []);
   land ??= getLocal('data/countries.geojson').then(indexLand).catch(() => null);
   render();
   setTap(true);
+  if (at && Number.isFinite(at.lat) && Number.isFinite(at.lng)) tap(at.lat, at.lng); // v2.91 a link with a place: ground zero there
   if (!observer) {
     observer = new MutationObserver(() => { if (X.state.groundTap === tap && !X.shell.isOpen('tool:impact')) setTap(false); });
     const title = document.getElementById('drawer-title'); if (title) observer.observe(title, { childList: true, characterData: true, subtree: true });
@@ -47,7 +48,7 @@ async function tap(lat, lng) {
 function render() {
   const n = st.nuke; const r = st.rock; const nuke = st.mode === 'nuke';
   const opt = (list, cur) => list.map((p) => `<option value="${p.id}" ${p.id === cur ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
-  const where = st.at ? `<p class="im-at"><b>Ground zero:</b> ${esc(st.place || `${st.at.lat.toFixed(2)}, ${st.at.lng.toFixed(2)}`)}${!nuke ? ` <span class="im-tag">${r.water ? 'ocean' : 'land'}</span>` : ''}</p>` : '<p class="im-at im-hint">Click anywhere on the globe to choose ground zero.</p>';
+  const where = st.at ? `<p class="im-at"><b>Ground zero:</b> ${esc(st.place || `${st.at.lat.toFixed(2)}, ${st.at.lng.toFixed(2)}`)}${!nuke ? ` <span class="im-tag">${r.water ? 'ocean' : 'land'}</span>` : ''}</p>` : '<p class="im-at im-hint">Click anywhere on the globe to choose ground zero.</p><p class="row"><button class="btn ghost" type="button" data-im-here="1">Use the middle of the view</button></p>'; // v2.91 no tap needed (phones)
   const controls = nuke ? `
     <label class="im-row">Weapon <select data-im="preset">${opt(M.WEAPONS, n.preset)}<option value="custom" ${n.preset === 'custom' ? 'selected' : ''}>Custom</option></select></label>
     <label class="im-row">Yield <input type="range" min="0" max="1000" step="1" value="${M.sliderFromKt(n.kt)}" data-im="kt" aria-valuetext="${esc(M.fmtEnergy(n.kt))}"><output data-im-out="kt">${esc(M.fmtEnergy(n.kt))}</output></label>
@@ -74,7 +75,7 @@ function render() {
       <p>Blast distances scale with the cube root of the energy from a one-kiloton reference curve; heat follows the fireball's light thinning out with distance and haze; people are spread around each city centre and counted by how hard the blast hits them. ${nuke ? 'Fallout is an idealised plume drawn along the wind; real fallout follows the winds at every height and rain brings it down in hot spots.' : 'The asteroid slows and heats in the air; if the air pressure on its face beats its strength, it breaks up, spreads like a pancake and may burst in the sky before it reaches the ground.'}</p>
       <ul class="im-refs"><li>Glasstone, S., &amp; Dolan, P. J. (1977). <i>The effects of nuclear weapons</i> (3rd ed.). US Department of Defense and Energy Research and Development Administration.</li><li>Collins, G. S., Melosh, H. J., &amp; Marcus, R. A. (2005). Earth Impact Effects Program. <i>Meteoritics &amp; Planetary Science, 40</i>(6), 817–840.</li><li>Office of Technology Assessment. (1979). <i>The effects of nuclear war</i>. US Congress.</li><li>Clark, C. (1951). Urban population densities. <i>Journal of the Royal Statistical Society A, 114</i>(4), 490–496.</li></ul>
       <p class="muted">Every number and assumption is listed in docs/ASSUMPTIONS.md (v2.51). Inspired by tools such as NUKEMAP and Impact: Earth!; this is our own code.</p></details>
-    <p class="row"><button class="btn ghost" data-wc-back="1">Back to Tools</button></p>`, 'tool:impact');
+    <p class="row"><button class="btn ghost" data-wc-back="1">Back</button></p>`, 'tool:impact');
 }
 
 function ringList(fx) {
@@ -117,11 +118,12 @@ async function refresh() {
 // ------------------------------------------------------------------ controls
 if (typeof document !== 'undefined') {
   document.addEventListener('click', (e) => {
-    const t = e.target.closest?.('[data-im-mode],[data-im-burst],[data-im-water],[data-im-go],[data-im-clear]'); if (!t || !X) return;
+    const t = e.target.closest?.('[data-im-mode],[data-im-burst],[data-im-water],[data-im-go],[data-im-clear],[data-im-here]'); if (!t || !X) return;
     if (t.dataset.imMode) { st.mode = t.dataset.imMode; clearScene(); compute().then(render); }
     else if (t.dataset.imBurst) { st.nuke.burst = t.dataset.imBurst; st.nuke.preset = 'custom'; st.nuke.hob = undefined; compute().then(render); }
     else if (t.dataset.imWater) { st.rock.water = t.dataset.imWater === 'water'; st.rock.autoWater = false; compute().then(render); }
     else if (t.dataset.imGo) go();
+    else if (t.dataset.imHere) { const p = X.state.pov; tap(p.lat, p.lng); }
     else if (t.dataset.imClear) { clearScene(); st.at = null; st.fx = null; st.cas = null; render(); }
   });
   const onInput = (e) => {

@@ -9,18 +9,23 @@
 //   minerals.json    mines of critical minerals  Wikidata (CC0)
 //   ports.json       ports                       NGA World Port Index, Pub. 150 (U.S. public domain)
 //   cables.json      submarine cables            TeleGeography Submarine Cable Map (CC BY-NC-SA 3.0)
+//   conflicts.json   conflict zones (v2.95)      UCDP Candidate Events Dataset (CC BY 4.0), derived (tools/open-derive.mjs)
+//   hotspots.json    watch regions (v2.95)       UCDP Candidate Events Dataset (CC BY 4.0), derived
+//   datacenters.json AI data centres (v2.95)     Epoch AI, AI data centers (CC BY 4.0), placed with OpenStreetMap Nominatim (ODbL)
 // The chokepoints need no job: site/app/data/open/waterways.json is written by hand from the U.S. Energy Information
 // Administration's list. Each source is independent; one that fails keeps its previous file, and status.json says why.
 //
-// Usage: node tools/fetch-open-data.mjs <outDir> [nuclear,spaceports,economic,minerals,ports,cables]
+// Usage: node tools/fetch-open-data.mjs <outDir> [nuclear,spaceports,economic,minerals,ports,cables,conflicts,hotspots,datacenters]
 // Local files for tests or manual runs: WIKIDATA_DIR (holds <name>.json SPARQL results), WPI_FILE (CSV or JSON),
 // CABLE_GEO_FILE, LANDING_GEO_FILE and CABLE_DETAIL_DIR (<id>.json). Overrides: WIKIDATA_SPARQL, WPI_URL, CABLE_BASE,
-// CABLE_DETAILS=0 (skip the per-cable details: no owners, years or landings).
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+// CABLE_DETAILS=0 (skip the per-cable details: no owners, years or landings). v2.95: UCDP_DIR (candidate CSV files),
+// EPOCH_FILE (data_centers.csv), NOMINATIM (search URL; NOMINATIM=0 uses only the answers already in geocode-cache.json).
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { parseCsv, mergeEvents, conflictZones, watchRegions, epochRow, geocodeQueries } from './open-derive.mjs';
 
 const OUT = process.argv[2] ?? 'open-data';
-const ALL = ['nuclear', 'spaceports', 'economic', 'minerals', 'ports', 'cables'];
+const ALL = ['nuclear', 'spaceports', 'economic', 'minerals', 'ports', 'cables', 'conflicts', 'hotspots', 'datacenters'];
 const ONLY = new Set((process.argv[3] ?? ALL.join(',')).split(','));
 const UA = { 'User-Agent': 'GlobalIntelligenceAtlas/2.9 (+https://github.com/Normansrule/global-intelligence-atlas; educational globe)' };
 const log = (...a) => console.log('[open-data]', ...a);
@@ -137,7 +142,7 @@ const WPI_KEYS = {
   cargo: ['cpDepth', 'cargoPierDepth', 'Cargo Pier Depth (m)'], oil: ['otDepth', 'oilTerminalDepth', 'Oil Terminal Depth (m)'], lng: ['lngTerminalDepth', 'Liquified Natural Gas Terminal Depth (m)'], maxLen: ['maxVesselLength', 'Maximum Vessel Length (m)'],
   region: ['regionName', 'Region Name'], water: ['dodWaterBody', 'World Water Body'],
   // v2.13, the port page (site/app/js/portdetail.js): the rest of the index, so a port can be read in full
-  use: ['harborUse', 'Harbor Use'], shelter: ['shelter', 'Shelter Afforded'], tide: ['tide', 'Tidal Range (m)'], entrance: ['entranceWidth', 'Entrance Width (m)'],
+  shelter: ['shelter', 'Shelter Afforded'], tide: ['tide', 'Tidal Range (m)'], entrance: ['entranceWidth', 'Entrance Width (m)'],
   anchorage: ['anDepth', 'Anchorage Depth (m)'], maxBeam: ['maxVesselBeam', 'Maximum Vessel Beam (m)'], maxDraft: ['maxVesselDraft', 'Maximum Vessel Draft (m)'],
   offLen: ['offMaxVesselLength', 'Offshore Maximum Vessel Length (m)'], offBeam: ['offMaxVesselBeam', 'Offshore Maximum Vessel Beam (m)'], offDraft: ['offMaxVesselDraft', 'Offshore Maximum Vessel Draft (m)'],
   repair: ['repairCode', 'Repairs'], drydock: ['drydock', 'Dry Dock'], railway: ['railway', 'Railway'], ukc: ['ukcMgmtSystem', 'Underkeel Clearance Management System'],
@@ -272,10 +277,91 @@ async function cables() {
   return `${rows.length.toLocaleString('en')} cables, ${details.size} with details${failed ? ` (${failed} detail pages failed)` : ''}, ${kb} KB`;
 }
 
+// ------------------------------------------------------------------ UCDP candidate events (v2.95)
+const UCDP_PAGE = process.env.UCDP_PAGE ?? 'https://ucdp.uu.se/downloads/';
+const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
+/** GET with a few tries: UCDP's server sometimes drops a connection part-way. */
+async function getText(url, timeout = 180_000, tries = 4) {
+  let err;
+  for (let i = 0; i < tries; i++) {
+    try { const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(timeout) }); if (!r.ok) throw new Error(`HTTP ${r.status} from ${new URL(url).host}`); return await r.text(); }
+    catch (e) { err = e; if (i < tries - 1) await sleep(5000 * (i + 1)); }
+  }
+  throw err;
+}
+/** The candidate-event CSV links on UCDP's download page (the year so far, then one file a month). */
+export const candidateLinks = (html, base = UCDP_PAGE) => [...new Set([...String(html).matchAll(/href="([^"]*candidateged\/[^"]+\.csv)"/gi)].map((m) => new URL(m[1], base).href))];
+let ucdpCache = null;
+async function ucdpEvents() {
+  if (ucdpCache) return ucdpCache;
+  let files;
+  if (process.env.UCDP_DIR) files = readdirSync(process.env.UCDP_DIR).filter((f) => f.endsWith('.csv')).sort().map((f) => parseCsv(readFileSync(join(process.env.UCDP_DIR, f), 'utf8')));
+  else {
+    const links = candidateLinks(await getText(UCDP_PAGE, 60_000)); if (!links.length) throw new Error('no candidate-event files listed on UCDP’s download page');
+    files = []; for (const u of links) files.push(parseCsv(await getText(u)));
+  }
+  ucdpCache = mergeEvents(files); return ucdpCache;
+}
+const UCDP_SRC = 'UCDP Candidate Events Dataset (CC BY 4.0), ucdp.uu.se; Hegre et al. (2020); derived by the atlas';
+async function conflicts() {
+  const ev = await ucdpEvents(); const rows = conflictZones(ev);
+  if (rows.length < 10) throw new Error(`only ${rows.length} conflict zones from ${ev.length} events; previous file kept`);
+  const kb = write('conflicts.json', { generatedAt: new Date().toISOString(), src: UCDP_SRC, events: ev.length, from: rows[0].from, to: rows[0].to, rows });
+  return `${rows.length} zones from ${ev.length.toLocaleString('en')} events (${rows[0].from} to ${rows[0].to}), ${kb} KB`;
+}
+async function hotspots() {
+  const ev = await ucdpEvents(); const rows = watchRegions(ev);
+  if (rows.length < 10) throw new Error(`only ${rows.length} watch regions from ${ev.length} events; previous file kept`);
+  const kb = write('hotspots.json', { generatedAt: new Date().toISOString(), src: UCDP_SRC, from: rows[0].from, to: rows[0].to, rows });
+  return `${rows.length} regions (${rows[0].from} to ${rows[0].to}), ${kb} KB`;
+}
+
+// ------------------------------------------------------------------ Epoch AI data centres (v2.95)
+const EPOCH_URL = process.env.EPOCH_URL ?? 'https://epoch.ai/data/data_centers/data_centers.csv';
+const NOMINATIM = process.env.NOMINATIM ?? 'https://nominatim.openstreetmap.org/search';
+/** ISO 3166-1 alpha-2 codes for the countries in Epoch AI's list, so a search stays inside the right country. */
+export const ISO2 = { 'United States': 'us', Malaysia: 'my', 'United Arab Emirates': 'ae', 'United Kingdom': 'gb', China: 'cn', Norway: 'no', Finland: 'fi', Australia: 'au',
+  Indonesia: 'id', France: 'fr', Portugal: 'pt', Iceland: 'is', Sweden: 'se', Canada: 'ca', India: 'in', Japan: 'jp', 'South Korea': 'kr', 'Saudi Arabia': 'sa', Germany: 'de',
+  Spain: 'es', Italy: 'it', Netherlands: 'nl', Ireland: 'ie', Singapore: 'sg', Brazil: 'br', Chile: 'cl', Mexico: 'mx', Denmark: 'dk', Taiwan: 'tw', Qatar: 'qa', Kuwait: 'kw',
+  Israel: 'il', Switzerland: 'ch', Poland: 'pl', Kazakhstan: 'kz', Thailand: 'th', Vietnam: 'vn', Philippines: 'ph', Egypt: 'eg', Kenya: 'ke', 'South Africa': 'za', Argentina: 'ar' };
+/** One Nominatim search (its usage policy: at most one a second, a real User-Agent, results cached): [lat, lon, place
+ *  rank] or null. Ranks 26 and up are a street or a building; below 10 (a state or a country) is too rough to use. */
+async function nominatim(q, cc) {
+  await sleep(1100);
+  const r = await fetch(`${NOMINATIM}?format=jsonv2&limit=1${cc ? `&countrycodes=${cc}` : ''}&q=${encodeURIComponent(q)}`, { headers: UA, signal: AbortSignal.timeout(30_000) });
+  if (!r.ok) throw new Error(`HTTP ${r.status} from Nominatim`);
+  const [hit] = await r.json(); return hit ? [r3(Number(hit.lat)), r3(Number(hit.lon)), Number(hit.place_rank) || 0] : null;
+}
+async function datacenters() {
+  const text = process.env.EPOCH_FILE ? readFileSync(process.env.EPOCH_FILE, 'utf8') : await getText(EPOCH_URL, 60_000);
+  const all = parseCsv(text).map(epochRow).filter(Boolean);
+  const cacheFile = join(OUT, 'geocode-cache.json'); const cache = existsSync(cacheFile) ? JSON.parse(readFileSync(cacheFile, 'utf8')) : {};
+  let online = NOMINATIM !== '0'; let asked = 0; let fails = 0; const rows = []; const unplaced = [];
+  for (const d of all) {
+    let at = null; let exact = false;
+    const cc = ISO2[d.country] ?? '';
+    for (const { q: text } of geocodeQueries(d.address, d.country)) {
+      const q = `${text}|${cc}`;
+      if (!(q in cache) && online && asked < 400) {
+        asked++;
+        try { cache[q] = await nominatim(text, cc); fails = 0; } catch (e) { log('datacenters: search failed for', JSON.stringify(q), e.message); if (++fails >= 5) { online = false; log('datacenters: five searches failed in a row, so only cached places are used'); } break; }
+      }
+      if (cache[q] && cache[q][2] >= 10) { at = cache[q]; exact = cache[q][2] >= 26; break; }
+    }
+    if (!at) { unplaced.push(d.name); continue; }
+    rows.push({ ...d, lat: at[0], lon: at[1], placed: exact ? 'address' : 'town' });
+  }
+  mkdirSync(OUT, { recursive: true }); writeFileSync(cacheFile, JSON.stringify(cache));
+  const seen = new Map(); for (const d of rows) { const n = (seen.get(d.id) ?? 0) + 1; seen.set(d.id, n); if (n > 1) d.id += `-${n}`; }
+  if (rows.length < 30) throw new Error(`only ${rows.length} of ${all.length} data centres placed; previous file kept`);
+  const kb = write('datacenters.json', { generatedAt: new Date().toISOString(), src: 'Epoch AI, AI data centers (CC BY 4.0), epoch.ai; places from OpenStreetMap Nominatim (ODbL)', unplaced, rows });
+  return `${rows.length} of ${all.length} placed (${rows.filter((d) => d.placed === 'address').length} at their address), ${asked} new searches, ${kb} KB`;
+}
+
 // ------------------------------------------------------------------ run
 const JOBS = {
   nuclear: fromWikidata('nuclear', nuclearRows, 100), spaceports: fromWikidata('spaceports', spaceportRows, 10),
-  economic: fromWikidata('economic', economicRows, 30), minerals: fromWikidata('minerals', mineralRows, 10), ports, cables,
+  economic: fromWikidata('economic', economicRows, 30), minerals: fromWikidata('minerals', mineralRows, 10), ports, cables, conflicts, hotspots, datacenters,
 };
 if (process.argv[1] && import.meta.url === `file://${process.argv[1]}`) {
   mkdirSync(OUT, { recursive: true });
@@ -290,6 +376,6 @@ if (process.argv[1] && import.meta.url === `file://${process.argv[1]}`) {
     catch (e) { failed++; status.feeds[id] = { ...prev, ok: false, note: e.message, failedAt: new Date().toISOString() }; log(id, 'FAILED (previous file kept):', e.message); }
   }
   writeFileSync(statusFile, JSON.stringify(status));
-  writeFileSync(join(OUT, 'README.md'), '# Global Intelligence Atlas open data\n\nIndependently sourced replacements for the infrastructure lists that came from World Monitor, written monthly by `.github/workflows/open-data.yml` on main (`tools/fetch-open-data.mjs`); each run replaces the branch.\n\n- `nuclear.json`, `spaceports.json`, `economic.json`, `minerals.json`: Wikidata (CC0 1.0).\n- `ports.json`: NGA World Port Index, Pub. 150 (U.S. public domain).\n- `cables.json`: TeleGeography Submarine Cable Map (CC BY-NC-SA 3.0: attribution, non-commercial, share alike).\n\nSee docs/REFERENCES.md on main for citations and terms.\n');
+  writeFileSync(join(OUT, 'README.md'), '# Global Intelligence Atlas open data\n\nIndependently sourced replacements for the infrastructure lists that came from World Monitor, written monthly by `.github/workflows/open-data.yml` on main (`tools/fetch-open-data.mjs`); each run replaces the branch.\n\n- `nuclear.json`, `spaceports.json`, `economic.json`, `minerals.json`: Wikidata (CC0 1.0).\n- `ports.json`: NGA World Port Index, Pub. 150 (U.S. public domain).\n- `cables.json`: TeleGeography Submarine Cable Map (CC BY-NC-SA 3.0: attribution, non-commercial, share alike).\n- `conflicts.json`, `hotspots.json`: derived from the UCDP Candidate Events Dataset (CC BY 4.0).\n- `datacenters.json`: Epoch AI data centers (CC BY 4.0), placed with OpenStreetMap Nominatim (data © OpenStreetMap contributors, ODbL); `geocode-cache.json` keeps the searches.\n\nSee docs/REFERENCES.md on main for citations and terms.\n');
   if (failed && failed === [...ONLY].length && !ALL.some((id) => existsSync(join(OUT, `${id}.json`)))) process.exitCode = 1;
 }

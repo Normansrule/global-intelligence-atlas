@@ -3,7 +3,7 @@ name: Deploy Global Intelligence Atlas to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ['site/**', 'tools/fetch-weather.mjs', '.github/workflows/pages.yml']
+    paths: ['site/**', 'tools/fetch-weather.mjs', 'tools/fetch-ocean.mjs', 'tools/fetch-smoke.mjs', '.github/workflows/pages.yml']
   schedule:
     - cron: '41 */6 * * *'   # refresh the wind and temperature grid four times a day
   workflow_dispatch:
@@ -29,6 +29,10 @@ jobs:
           node-version: 22
       - name: Current wind and temperature grid (Open-Meteo)
         run: node tools/fetch-weather.mjs || true
+      - name: Ocean currents and sea temperature grid (Open-Meteo marine API; reuses the live copy while it is under 20 hours old)
+        run: node tools/fetch-ocean.mjs || true
+      - name: Smoke and dust forecast grid (Open-Meteo air-quality API, CAMS; reuses the live copy while it is under 12 hours old)
+        run: node tools/fetch-smoke.mjs || true
       - name: Live cloud map, saved with the site in case the live copy cannot load (Live Cloud Maps, CC0, contains modified EUMETSAT data)
         run: mkdir -p site/app/data/clouds && curl -fsSL --max-time 60 -o site/app/data/clouds/clouds.jpg https://clouds.matteason.co.uk/images/2048x1024/clouds.jpg || true
       - name: Example photos and recordings for Where was this? (Wikimedia Commons, each checked against its SHA-256; only if missing)

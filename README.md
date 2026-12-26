@@ -17,7 +17,7 @@
 
 <sub><a href="https://normansrule.github.io/global-intelligence-atlas/">Website</a> · <a href="#-get-the-app">Install it from the browser, or which download to pick</a></sub>
 
-[![Version](https://img.shields.io/badge/version-2.76.0-1f4e9c)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.96.0-1f4e9c)](CHANGELOG.md)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 [![Deploy to Pages](https://github.com/Normansrule/global-intelligence-atlas/actions/workflows/pages.yml/badge.svg)](https://github.com/Normansrule/global-intelligence-atlas/actions/workflows/pages.yml)
 [![Tests](https://github.com/Normansrule/global-intelligence-atlas/actions/workflows/tests.yml/badge.svg)](https://github.com/Normansrule/global-intelligence-atlas/actions/workflows/tests.yml)
@@ -48,6 +48,136 @@
 </div>
 
 ---
+
+## 🌫️ New in v2.96: Smoke and dust forecast
+
+<p align="center"><img src="site/docs-media/v296-smoke.jpg" alt="The smoke and dust forecast over Africa, the Middle East and Asia on 25 December 2026: sand-coloured Saharan dust and red and purple haze over northern India, with the time slider under the layer and one place's four-day chart (live forecast)" width="880"></p>
+
+- **Smoke and dust forecast:** turn on **Smoke and dust forecast** (Layers) and press Play to watch smoke, haze and desert dust move over the next four days.
+- **Worst places:** pins mark the worst spots; click one for four days of bars and what it means for being outside.
+
+## ⚔️ New in v2.95: Conflicts and AI data centres from open data
+
+<p align="center"><img src="site/docs-media/v295-conflicts.jpg" alt="The globe over Ukraine and the Middle East with two conflict zones outlined in red and two watch regions marked with an eye; the Conflict zones card for Ukraine: Donetsk and Zaporizhzhya shows its area, high intensity, the parties and the line saying the outline is drawn around the deadly events the Uppsala Conflict Data Program recorded from 1 January to 30 November 2026, not a front line" width="900"></p>
+
+- **Conflict zones and watch regions** now come from the deadly events the Uppsala Conflict Data Program (UCDP) records each month: zones are outlined around the last 12 months of events, and the watch regions are the 30 provinces with the most deaths in the last 90 days, marked rising or falling.
+- **AI data centres** come from Epoch AI's list, with chips, power and cost, placed from each street address with OpenStreetMap. Ten of the twelve layers that began with World Monitor's lists now have open data; About → **Datasets** still switches back.
+
+## ⬆️ New in v2.94: The desktop app updates itself
+
+<p align="center"><img src="site/docs-media/v294-update.jpg" alt="The Updates card in the desktop app: version 2.95.0 is ready, with its release date, its notes, a line saying the download is checked against the app's signature key, and an Install and restart button (made with a test answer)" width="880"></p>
+
+- **Signed updates:** the desktop app checks once a day for a newer release and offers **Install and restart** (About → **Check for updates**). It installs only a release signed with the owner's key, which is switched on once with the steps in `HANDOFF.md` section 5.
+
+## 🩺 New in v2.92: Every source checked, live
+
+<p align="center"><img src="site/docs-media/v292-checks.jpg" alt="The Data health panel beside the globe after Check every source now: space weather checks passing with what NOAA's answers held, the three-day geomagnetic forecast failing, and US airport delays marked as read by the live-data job (made from test answers)" width="880"></p>
+
+- **Check every source now:** Tools → **Data health** asks every service the atlas reads for a small live answer and reads it with the same code that draws the layer, so a changed format shows as failing, not only a service that is down.
+- **Fresher live data:** the live-data job starts its next run itself, so planes, ships and the rest stay minutes old instead of hours, and air quality is read again.
+
+## 🎯 New in v2.91: Simulators and tools, one step away
+
+<p align="center"><img src="site/docs-media/v291-simulate.jpg" alt="The new Simulate section open beside the globe: large cards for Nuclear blast, Asteroid impact and Outbreak spread, then eclipses, quake replay, docking with the ISS and the time machine" width="900" /></p>
+
+- **Simulate (K):** the nuclear blast, the asteroid and the outbreak have their own section on the side bar.
+- **Find a tool:** a search box and your recent tools at the top of Tools; Ctrl+K finds every tool, by other names too.
+- **Links:** `app/?tool=nuke` opens a simulator straight away.
+
+## 🌊 New in v2.90: River levels and flood gauges
+
+<p align="center"><img src="site/docs-media/v290-rivers.jpg" alt="River levels and floods over the south-eastern United States on 24 December 2026: gauges coloured by flood category, with the Choctawhatchee River at Caryville in minor flood and forecast to reach moderate flood, its card showing the hydrograph, flood stages and record crests" width="880"></p>
+
+- **River levels and floods:** turn on **River levels and floods** (Layers) to see about 12,000 US river gauges coloured by flood category, with rivers forecast to flood shown before they do.
+- **Every gauge explained:** click one for the level now, rising or falling, how far it is from flood stage, a hydrograph with the forecast, the expected crest and the record floods.
+
+## 🛬 New in v2.89: US airport delays
+
+<p align="center"><img src="site/docs-media/v289-delays.jpg" alt="The US airport delays layer over the United States at night: a pulsing red ground stop at Atlanta and departure delays at Chicago O'Hare, with Atlanta's card explaining the ground stop in plain words (made from a test document)" width="880"></p>
+
+- **US airport delays:** turn on **US airport delays** (Layers) to see where the FAA is holding or slowing traffic: ground stops, ground delay programs, delays, closures and deicing.
+- **Plain words:** click an airport for how long, why and until when.
+
+## ☀️ New in v2.88: Space weather now
+
+<p align="center"><img src="site/docs-media/v288-spaceweather.jpg" alt="The Space weather now card beside the globe: radio blackouts R2, radiation storm S1 and geomagnetic storm G2, the solar wind and the Sun's X-rays, with the sunlit side of the Earth shaded where shortwave radio fades (made from test readings)" width="880"></p>
+
+- **Space weather now:** turn on **Space weather now** (Layers) for NOAA's radio blackout, radiation storm and geomagnetic storm levels in plain words, the solar wind, solar flares and the three-day outlook.
+- **On the globe:** the sunlit side is shaded during a radio blackout and the polar caps during a radiation storm.
+
+## 🅿️ New in v2.87: Car parks, how busy shops and town centres are
+
+<p align="center"><img src="site/docs-media/v287-car-parks.jpg" alt="Car parks round Strasbourg and Baden-Württemberg on the globe on 23 December 2026 at night, each a P symbol with how full it is: Rivetoile shopping centre 7 % and Westarkaden 0 %, counted live; Korb marked with a question mark because its count is 4 hours old; Pforzheim station with no count" width="880"></p>
+
+- **Car parks:** about 800 car parks that count their own cars (Germany, Switzerland, Strasbourg, Ghent, Hong Kong), from empty (green) to full (red). Layers, Economy, **Car parks: how full**.
+- **Against usual:** each card shows how full the car park usually is at this hour of this weekday, this week against last, and its usual week; the panel ranks towns by their shopping car parks, and big swings appear in the Outlook under Business.
+- **Honest:** measured counts, estimates (from three or more counted car parks of the same kind nearby) and unknown car parks are always marked apart; old counts are greyed. For car parks with no counter, compare them from above at different dates.
+## ⛰️ New in v2.86: Elevation profile on measured lines
+
+<p align="center"><img src="site/docs-media/v286-profile.jpg" alt="A line measured from Nice to Corsica, with the Measure card showing its elevation profile: the sea floor dropping to about 2,700 metres below the Mediterranean, then the mountains of Corsica rising to about 2,500 metres" width="880"></p>
+
+- **Elevation profile:** press **M** (Measure), click two points, and the card draws the ground under the line and the sea floor where it crosses water, with the highest and lowest points, climb, descent and slope.
+- **Read any point:** move along the chart to read the height there and see the spot on the globe.
+
+## 🔭 New in v2.85: The Outlook, what may happen next
+
+- **Outlook:** press <kbd>E</kbd> for what may happen next in the world, each with its chance, its date and who says so: prediction markets (Polymarket, Manifold), the Metaculus forecasters, the VIEWS conflict model, the IMF, NOAA space weather, the National Hurricane Center, launch weather and the elections ahead.
+- **On the globe:** a pin for every forecast with a place, in the colour of its kind and bigger when likelier; click one for how the number is made and the source.
+- **Honest odds:** only published chances, side by side when sources disagree; the one estimate of the Atlas's own (aftershocks after a big quake) says how it is made.
+
+## ✈️ New in v2.84: Company jets, and trips that might hint at a deal
+
+<p align="center"><img src="site/docs-media/v284-company-jets.jpg" alt="The Company jets panel beside the globe, with test data: a note that this is speculation, then a possible deal hint, Berkshire Hathaway with Occidental Petroleum, marked worth a look, with its evidence: two trips by Occidental's jet to Omaha, 8 km from Berkshire's head office, and Berkshire's own jet at the same airport within a day" width="880"></p>
+
+- **Company jets:** jets that the public aircraft register ties to 63 large listed companies (never trusts or people), where they are now and where they landed in the last 45 days. Tools, **Company jets**; a company jet's flight card says whose it is.
+- **Possible deal hints, marked speculation:** a jet visiting another company's home town is weighed by how unusual the trip is, with every trip listed as evidence. Faint, weak or worth a look, never more.
+
+## 🌊 New in v2.82: Ocean currents and sea temperature
+
+<p align="center"><img src="site/docs-media/v282-ocean.jpg" alt="The Ocean currents layer over the Atlantic on 23 December 2026: curved streaks following the real surface current, coloured by water temperature, with eddies in the North Atlantic and the westward equatorial current" width="880"></p>
+
+- **Ocean currents:** turn on **Ocean currents and sea temperature** (Layers, Earth science) to see today's surface current moving across every ocean, coloured by how warm the water is.
+- **Real data:** Copernicus Marine's currents and Météo-France's sea temperature, refreshed once a day.
+
+## 📖 New in v2.81: The Atlas with no internet and on paper
+
+<p align="center"><img src="site/docs-media/v281-atlas-book.jpg" alt="Pages of the Atlas book: the cover with the Earth lit by the Sun, the political world map, the map of Europe with its countries, capitals and rivers, and the northern star chart." width="900"></p>
+
+- **The Atlas book:** the whole atlas as a printed atlas (about 47 pages) to print or keep as a PDF: world and continent maps, every country, cities and airports, the night sky, the Moon, the planets and finding your way with no instruments.
+- **Full offline mode:** save today's world, NASA's satellite map and the whole site; the Offline kit shows what is ready.
+
+## 🛰️ New in v2.80: Before and after, from NASA's satellites
+
+<p align="center"><img src="site/docs-media/v280-before-after.jpg" alt="Before and after round Lake Baikal: NASA's real satellite picture of 12 October 2026 on the left, brown hills and the open lake, and of 8 December 2026 on the right, the same land under snow, with the divider between them" width="880"></p>
+
+- **Before and after:** press <kbd>J</kbd> for NASA's real satellite picture of the middle of the view on two days, with a line to drag between them: what a fire, flood, storm or eruption changed.
+- **Four pictures:** true colour from two satellites, false colour for burn scars and floods, and night lights for power cuts.
+- **Fixed:** the Satellite base map and four NASA overlays had gone blank when two older satellites retired in November and December; they now come from NOAA-20.
+- **From a card:** fires, storms, quakes, dams and alerts open it at their spot; **Open in NASA Worldview** goes further.
+
+## 🏙️ New in v2.79: 3D cities closer to the real thing
+
+<p align="center"><img src="site/docs-media/v279-city-model.jpg" alt="Four views of the new City model, here of a made-up test town: the whole one-kilometre block standing on its ground like a model on a table, with names over a cathedral and a church; close on the cathedral, its tall stone tower with a pyramid spire, its nave and its dome, and its card (Cathedral, 96 m as mapped, pyramidal roof); glass towers mirroring the sky; and the same block at night with lit windows." width="900"></p>
+
+- **City model:** in the city view, lift the block round you out as a 3D model on a table: the real ground and hills, the aerial photo and every building, lit by the Sun there now. Turn it, slide into night, steepen the hills, save a picture.
+- **Click a building:** its name, kind, height, age, architect and links.
+- **Buildings as mapped:** cathedrals part by part with towers, spires, domes and onion domes; open courtyards; stone churches and castles; glass towers that mirror the sky.
+
+## 🌍 New in v2.78: The Earth in real space, and a calmer, more realistic globe
+
+<p align="center"><img src="site/docs-media/v278-clean-view.jpg" alt="Clean view: the Earth over Africa and Europe among real stars, with every panel put away; a few round symbols with short name cards (London, Leptis Magna, Zuma Rock, the ISS), city names and fine aircraft markers." width="900"></p>
+
+- **Always in space:** the Earth hangs among the real stars on the day theme too.
+- **Earth and space, two views:** zoom far out and the Earth's symbols and pop-ups step away; scroll out further and the whole solar system takes over.
+- **A calmer map:** symbols in neat round badges, finer name cards, fewer symbols from orbit, finer aircraft, quieter cables.
+- **Clean view:** press `H` for just the globe and the stars.
+
+## 🌐 New in v2.77: Numbers in your language too, and sturdier checks
+
+<p align="center"><img src="site/docs-media/v277-numbers.jpg" alt="The atlas in Spanish with the Live panel open: Terremotos, últimas 24 horas 40, una figura = 5, el más fuerte M6.8; Aeronaves rastreadas 4000, instantánea de hace 7 min; the International Space Station a 430 km de altura; the Moon 97 % iluminada; and the ticker reading Lanzamiento, en vivo ahora, hace 12 min." width="900"></p>
+
+- **Numbers in sentences:** "13 layers", "3 h ago", "120 km from the view" and the ticker's times in Spanish, French, German and Portuguese, the numbers kept.
+- **Sturdier checks:** every push is linted for real mistakes (roadmap item 12 started); the six it found are fixed, and the helicopter test that failed on GitHub now waits for the next frame.
 
 ## 🌐 New in v2.76: The cards in Spanish, French, German and Portuguese too
 
@@ -929,7 +1059,7 @@ Pesticide use by county and by square mile, the U.S. Environmental Protection Ag
 <details>
 <summary><b>🛳 Infrastructure and open data</b></summary>
 
-Undersea cables, pipelines, trade routes, chokepoints, ports, artificial intelligence (AI) data centres, nuclear sites, spaceports, financial centres and critical minerals. Seven of these layers can draw independently sourced open data (Wikidata, the National Geospatial-Intelligence Agency (NGA) World Port Index, TeleGeography and the U.S. Energy Information Administration (EIA)), refreshed monthly; About → Datasets switches between open data and World Monitor’s curated lists.
+Undersea cables, pipelines, trade routes, chokepoints, ports, artificial intelligence (AI) data centres, nuclear sites, spaceports, financial centres and critical minerals. Eight of these layers can draw independently sourced open data (Wikidata, the National Geospatial-Intelligence Agency (NGA) World Port Index, TeleGeography, the U.S. Energy Information Administration (EIA) and Epoch AI), refreshed monthly, and so can conflict zones and watch regions (the Uppsala Conflict Data Program (UCDP)); About → Datasets switches between open data and World Monitor’s curated lists.
 </details>
 
 <details>
@@ -968,7 +1098,7 @@ Fifteen lessons on the [Learn page](https://normansrule.github.io/global-intelli
 
 ## 📊 Progress
 
-**Roadmap:** `███████████████████████░░░░░░░` **76 %** (8 of 12 items done, 2 in progress; [`HANDOFF.md`](HANDOFF.md) section 9 has the details)
+**Roadmap:** `████████████████████████████░░` **94 %** (8 of 12 items done, 4 in progress; [`HANDOFF.md`](HANDOFF.md) section 9 has the details)
 
 | # | Roadmap item | Status | Shipped in |
 |---|---|---|---|
@@ -980,12 +1110,12 @@ Fifteen lessons on the [Learn page](https://normansrule.github.io/global-intelli
 | 6 | Terrain and buildings for the ground view | ✅ Done | v2.3 |
 | 7 | History and replay | ✅ Done | v2.4 |
 | 8 | Layer plug-in system and editions | ✅ Done | v2.5 |
-| 9 | Open data in place of World Monitor’s lists | 🟡 In progress: 7 of 12 layers `███████░░░░░` | v2.9 |
-| 10 | Desktop polish: code signing, signed auto-updates, offline snapshot | ⬜ Planned | |
-| 11 | Accessibility and languages | 🟡 In progress: list view, high contrast, four languages for the frame and the cards done; sentences built from numbers next | v2.71, v2.75, v2.76 |
-| 12 | Code health: type checks, linting, splitting `main.js` | ⬜ Planned | |
+| 9 | Open data in place of World Monitor’s lists | 🟡 In progress: 10 of 12 layers `██████████░░` | v2.9, v2.95 |
+| 10 | Desktop polish: code signing, signed auto-updates, offline snapshot | 🟡 In progress: offline mode, native notifications and signed auto-updates done (updates start once the owner's key is set); code signing next | v2.1, v2.14, v2.81, v2.94 |
+| 11 | Accessibility and languages | 🟡 In progress: list view, high contrast, four languages for the frame, the cards and numbers done; longer built sentences and a native review next | v2.71, v2.75–v2.77 |
+| 12 | Code health: type checks, linting, splitting `main.js` | 🟡 In progress: linting and type checks of the pure modules done; wider type checks and splitting `main.js` next | v2.77, v2.93 |
 
-**Still to move to open data (item 9):** pipelines (Global Energy Monitor), AI data centres (Epoch AI), trade routes, conflict zones and watch regions.
+**Still to move to open data (item 9):** pipelines (Global Energy Monitor) and trade routes. No open source with drawn routes for either has been found yet.
 
 | Milestone | What it brought |
 |---|---|
@@ -997,7 +1127,26 @@ Fifteen lessons on the [Learn page](https://normansrule.github.io/global-intelli
 | v2.10 | The Global Intelligence Atlas (GIA) repository launch: this README, browser tuning, release branding |
 | v2.11 | Cameras from 22 more agencies and Osiris's worldwide webcam list, the rest of World Monitor's map datasets, markers that share a spot, economy, property and industry |
 | v2.12 | A News tab: headlines from 16 publishers' own feeds around the world and free live news channels from broadcasters' official streams |
-| **v2.76** | **The cards in Spanish, French, German and Portuguese (about 6,000 phrases each); a Translate link on headlines** |
+| **v2.96** | **Smoke and dust forecast: four days of smoke, haze and desert dust on the globe, with a time slider and the worst places explained** |
+| v2.95 | Open data for conflict zones and watch regions (UCDP's recorded events) and AI data centres (Epoch AI) |
+| v2.94 | Signed automatic updates for the desktop app (once the owner's signing key is set) |
+| v2.93 | Code health: TypeScript checks the pure modules on every push, and the handoff guide is up to date again |
+| v2.92 | Every source checked live with the atlas's own readers (Data health and the weekly probe), live data every few minutes again, air quality fixed |
+| v2.91 | Simulators and tools, one step away: a Simulate section (K), Find a tool and Recent, every tool in Ctrl+K, links that open a tool |
+| v2.90 | River levels and flood gauges: about 12,000 US river gauges by flood category, with forecasts, hydrographs and record crests in plain words |
+| v2.89 | US airport delays: the FAA's ground stops, ground delay programs, delays, closures and deicing as pins at US airports, explained in plain words |
+| v2.88 | Space weather now: NOAA's radio blackout, radiation storm and geomagnetic storm levels, the solar wind, flares and the three-day outlook, with the affected side of the Earth shaded |
+| v2.87 | Car parks: how full about 800 counting car parks are now, against their usual level for the hour, as a sign of how busy shops and town centres are |
+| **v2.86** | **Elevation profile on measured lines: the ground and the sea floor under any line you measure, with climb, descent and a point-by-point reading (Terrain Tiles)** |
+| v2.85 | The Outlook: what may happen next, with each forecast's chance, date and source (markets, Metaculus, VIEWS, IMF, NOAA, NHC, elections), pins on the globe, aftershock odds (E) |
+| v2.84 | Company jets: jets the public register ties to 63 listed companies, their trips, and possible deal hints marked as speculation |
+| v2.82 | Ocean currents and sea temperature: today's surface current moving across every ocean, coloured by water temperature (Copernicus Marine, through Open-Meteo) |
+| v2.81 | The Atlas with no internet and on paper: the Atlas book (about 47 printed pages: maps, every country, cities, sky, Moon, planets, finding your way) and a full offline mode (today's world, NASA's satellite map, the whole site) |
+| v2.80 | Before and after: NASA's daily satellite picture of one place on two days, with a slider between them (J); four pictures; a button on fire, storm, quake, dam and alert cards |
+| v2.79 | 3D cities closer to the real thing: the City model (a block of the city as a 3D model on its real ground), buildings drawn part by part with domes, spires and courtyards, a card for every building |
+| v2.78 | The Earth in real space on both themes; Earth and space as two views; a calmer, more realistic globe; Clean view (H) |
+| v2.77 | Numbers in sentences in four languages; ESLint on every push (roadmap item 12 started); the v2.76 Tests fix |
+| v2.76 | The cards in Spanish, French, German and Portuguese (about 6,000 phrases each); a Translate link on headlines |
 | v2.75 | The frame of the atlas in Spanish, French, German and Portuguese (roadmap item 11); landing-site pop-ups |
 | **v2.74** | **Helicopters with turning rotors (33 real models), 105 more aeroplanes in 3D with wheels up in flight, warships, cruise ships and 19 new kinds of service boat** |
 | **v2.73** | **Homes for sale and sold as price tags (France, England and Wales, United States), every kind of ship coloured and counted with navies and coast guards, ships that keep moving between reports** |

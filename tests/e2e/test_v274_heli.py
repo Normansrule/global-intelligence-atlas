@@ -54,7 +54,11 @@ MOUNT="""async ([ty, alt, kt, mode]) => { const fdb = await import('/app/js/flig
   for (let i = 0; i < 80 && P.stats().realWanted && !P.stats().real && !P.stats().realErr; i++) await new Promise((r) => setTimeout(r, 500));
   if (mode) box.querySelector(`[data-pv="${mode}"]`).click();
   await new Promise((r) => setTimeout(r, 900)); const s = P.stats(); s.note = box.querySelector('.pv-note')?.textContent ?? '';
-  await new Promise((r) => setTimeout(r, 300)); s.later = P.stats().rotors; return s; }"""
+  // v2.77: wait for the next drawn frame rather than a fixed 300 ms (the GitHub runner draws a frame far less often);
+  // up to 6 s, then take what there is (a rotor held still by "reduce motion" never changes)
+  const a0 = JSON.stringify((s.rotors?.list ?? []).map((x) => x.angle));
+  for (let i = 0; i < 30; i++) { await new Promise((r) => setTimeout(r, 200)); s.later = P.stats().rotors; if (i >= 1 && JSON.stringify((s.later?.list ?? []).map((x) => x.angle)) !== a0) break; }
+  return s; }"""
 def turned(s):
     a=(s.get('rotors') or {}).get('list') or []; b=(s.get('later') or {}).get('list') or []
     return bool(a) and len(a)==len(b) and all(x['angle'] != y['angle'] and x['q'] != y['q'] for x, y in zip(a, b))

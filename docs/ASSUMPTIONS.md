@@ -8,6 +8,324 @@ Every release adds a section at the top. `tests/docs/check_release.py` fails if 
 
 ---
 
+## v2.96: Smoke and dust forecast
+
+Alek (25 December 2026): keep going. The smoke and dust forecast was one of three ideas recommended after v2.89; the coordinator asked for whichever of the smoke forecast and "satellites overhead now" overlapped least.
+
+**Overlap check:** satellites overhead are already covered (Sky above the centre of the view, ISS passes, Trace's beams to satellites overhead, tonight's sky), so the smoke forecast was chosen. The atlas already had Air quality (v2.15): the current index at about 300 cities and, on a place's page, an hourly forecast for that one place. Nothing showed where smoke and dust will travel across the map. Wildfire close-ups draw smoke as an effect, not as a forecast. The new layer adds a forecast map; it changes neither.
+
+- **Judgement (data):** the Copernicus Atmosphere Monitoring Service (CAMS) global forecast through Open-Meteo's air-quality API (the service Air quality already uses), for fine particles (PM2.5) and desert dust near the ground.
+- **Approximation (grid):** sampled every 4° (about 400 km at the equator) between 60° S and 76° N, every 3 hours for 4 days, and blended between grid points. Small plumes narrower than the grid can be missed or spread out; the card says so.
+- **Judgement (allowance):** the grid (3,150 points) is built when the site is deployed (`tools/fetch-smoke.mjs`) and the live copy is reused while it is under 12 hours old, because CAMS updates twice a day: at most about 6,300 points a day, inside Open-Meteo's free allowance.
+- **Judgement (colours):** PM2.5 is coloured by the US Environmental Protection Agency's 2024 bands (good up to 9 µg/m³, moderate to 35.4, unhealthy for sensitive groups to 55.4, unhealthy to 125.4, very unhealthy to 225.4, hazardous above), applied to each 3-hour value although the bands are defined for 24-hour averages. Air under 12 µg/m³ is left clear. Where desert dust is at least 60 µg/m³ and larger than the PM2.5 figure, the colour is sand.
+- **Assumption:** PM2.5 includes all fine particles, not only smoke, so busy industrial regions show up as haze too; the layer's name and card say "smoke, haze and pollution".
+- **Not verified:** the forecast against measurements; CAMS publishes its own verification.
+- The README picture uses the live grid of 25 December 2026.
+
+---
+
+## v2.95: Open data for conflict zones, watch regions and AI data centres
+
+Alek (24 December 2026): do a full audit of what has not been done and add it. Roadmap item 9 still had five layers drawn only from World Monitor's hand-made lists. Alek allowed the hosts this needs (25 December 2026).
+
+**Overlap check:** the open data switch (About → Datasets, v2.9), the monthly job (`open-data.yml`) and the layer pages (v2.26, v2.28) already existed; this adds three sources to them and changes no layout.
+
+- **Judgement (source, conflicts):** the Uppsala Conflict Data Program's Candidate Events Dataset (Hegre et al., 2020), CC BY 4.0: one record per deadly event of organised violence, released monthly. Its programming interface needs a token; the CSV downloads do not, so the job reads those.
+- **Judgement (method, zones):** events of the 365 days up to the newest event (from 1 January when less is published) on a 1° grid; touching squares in one country form a zone, kept at 100 deaths or more (38 zones from 19,644 events on 25 December 2026). The outline is the convex hull of the events in the squares holding 90 % of a zone's deaths, padded by 0.15°, so a single far-off strike does not stretch it across a country. It shows where violence was recorded, not a front line; the card says so.
+- **Approximation:** a convex hull also covers quiet ground between two clusters, and the 1° grid joins neighbouring fronts in one country. Intensity is from deaths alone: high from 1,000, medium from 250.
+- **Judgement (watch regions):** the 30 provinces (UCDP's first-level region, or the country when none is given) with the most deaths in the newest 90 days, at least 25, each marked rising (a quarter more than the 90 days before), falling, steady or new. World Monitor's regions were chosen by hand for news interest; these follow recorded deaths, so quiet but tense places (for example a disputed strait) do not appear.
+- **Assumption:** UCDP's candidate figures are first estimates ("best") and change when UCDP checks them; a later file's version of an event replaces the earlier one. Events placed only to a country or a sea (precision 5 to 7) are left off the map.
+- **Judgement (source, data centres):** Epoch AI's AI data centers dataset (Epoch AI, n.d.), CC BY 4.0: 101 sites with chips in H100 equivalents, power, cost, owners and street addresses, from permits, satellite pictures and statements. It has no coordinates, so the job looks each address up in OpenStreetMap's Nominatim (data ODbL), one search a second as its usage policy asks, inside the site's country, and keeps every answer in `geocode-cache.json` so each address is searched once.
+- **Approximation:** 84 of 101 sites placed on 25 December 2026, 54 at their address and 30 at their town (the card says when); 17 have no address or none Nominatim finds and are left off. An answer no finer than a state is refused. World Monitor's list has 313 sites, so the open list is smaller but each site has Epoch AI's chip and power estimate; About → Datasets switches back.
+- **Judgement (power):** a data centre card shows Epoch AI's own power figure when it has one, instead of the atlas's chip-count estimate (v2.26).
+- **Not verified:** the monthly job on GitHub. It was run here on UCDP's three published files (January to November 2026) and on Epoch AI's list with live Nominatim searches; UCDP's server dropped connections part-way twice, so the job tries each download four times.
+- **Judgement (still World Monitor):** pipelines and trade routes. Wikidata lists 821 gas pipelines but none with a drawn route and only 21 with any position; no open source with routes for both was found, so they stay World Monitor's.
+
+---
+
+## v2.94: The desktop app updates itself
+
+Alek (24 December 2026): do a full audit of what has not been done and add it. Roadmap item 10 lists signed automatic updates for the desktop app; installed apps stayed on the version they were installed with.
+
+**Overlap check:** the web app is always the newest version (the service worker refreshes code on each visit), so only the desktop app needed this. The Download page and releases stay as they are.
+
+- **Judgement (method):** Tauri's own updater plugin (Tauri Programme, n.d.), with `latest.json` on the latest GitHub Release as tauri-action writes it, rather than a home-made download: the plugin checks the signature (minisign) before installing and handles each platform's installer.
+- **Judgement (key):** the signing key is the owner's to create and keep, so it is not generated here and not in the repository. The public half reaches the app at build time from the `GIA_UPDATER_PUBKEY` repository variable; without it a build has no updater and says so, and `desktop.yml` builds exactly as before.
+- **Assumption:** the owner keeps the private key; if it is lost, apps built with its public half can no longer update and must be reinstalled.
+- **Judgement (how often):** once a day, 20 seconds after start, only when online; installing always waits for the viewer's click.
+- **Not verified:** a real signed release and an install from it (that needs the owner's key and a tag build on GitHub). The desktop crate was compiled here with and without a key (`cargo check`) and its tests pass; the page side was tested with a stand-in for the app's bridge.
+
+---
+
+## v2.93: Code health and an up-to-date handoff guide
+
+Alek (24 December 2026): do a full audit of what has not been done and add it. The audit found roadmap item 12 (type checks) not started and `HANDOFF.md` section 6 still describing v2.12.
+
+**Overlap check:** ESLint (v2.77) already finds undefined names and unreachable code; it does not check types or how functions are called. TypeScript adds that for the modules it covers.
+
+- **Judgement (scope):** TypeScript checks the 13 pure modules (no browser objects, imported by the Node tests), not the whole app: every browser module imports the bundled vendor files, which TypeScript would read too (about 1,700 errors in minified code that is not the atlas's own). Covering the rest needs type stubs for those files.
+- **Judgement (strictness):** `strict` is off, so values with no stated type are not reported; the check finds calls with wrong arguments, misspelt properties, wrong types in JSDoc and code that cannot run.
+- **Not verified:** none of the changes alter behaviour (`+date` is what `date - date` already did); the unit tests of every changed module pass (airport delays, car parks, street view, impact, outbreak, Where was this?, hilltop).
+- **Judgement (order):** open data for the five World Monitor-only layers (item 9) was planned next, but Wikidata, the Uppsala Conflict Data Program and Epoch AI are not reachable from the build container, so it was moved after work that can be tested here.
+
+---
+
+## v2.92: Every source checked, live
+
+Alek (24 December 2026): do a full audit of what has not been done and add it. The audit found that space weather (v2.88), US airport delays (v2.89) and several older readers had only been tested on made-up answers, and that the live data on GitHub was hours old.
+
+**Overlap check:** Data health (v2.1) already showed each feed's last update from the live-data job, and the weekly probe (`tools/probe-sources.mjs`) already asked each host whether it answers. Neither read the answer with the atlas's own code. The new checks add that and keep both.
+
+- **Judgement (what a check is):** each check asks for one small live answer (one city, one route, the last day) and runs the reader the layer or card uses on it. It passes when the reader finds at least a stated number of items; a stated minimum of 0 means "answers in the expected format", for sources that can rightly be empty, such as airport delays on a quiet night.
+- **Judgement (browser or server):** checks for services that browsers cannot read (no CORS headers: the FAA, the Outlook's markets and the Jet Propulsion Laboratory (JPL) close approaches) run only in the weekly probe; Data health shows what the live-data job last got from them instead.
+- **Judgement (optional sources):** Metaculus answering 401 or 403 counts as optional (it wants a `METACULUS_TOKEN` secret), not broken.
+- **Judgement (self-starting live data):** GitHub started the scheduled live-data job only about every 4 to 7 hours from 20 to 24 December 2026 (14 runs, seen in the repository's Actions history). Each run now starts the next with `gh workflow run` when none is queued; a run started by the workflow's own token with `workflow_dispatch` may start another (GitHub, n.d.). This uses about 50 minutes of Actions time per hour, which public repositories get free.
+- **Assumption:** the repository stays public; on a private repository the self-starting job would use the monthly Actions minutes. Disable the workflow or run it with `chain=no` to stop.
+- **Not verified (live answers):** from this build environment only the car park feeds (Dresden 47, Hong Kong 578, Ghent 15, Strasbourg 36, Stuttgart 42 car parks) and Open-Meteo marine (4.34 m waves) could be read live, and all passed. Every other host, including NOAA's and the FAA's, was not reachable here. The tests use answers in each service's documented format; the first weekly probe after publishing is the first live run of the rest.
+- **Not verified:** the self-starting job and the air quality fix run only on GitHub.
+## v2.91: Simulators and tools, one step away
+
+Alek (24 December 2026): make the nuke and asteroid simulator and the other hard-to-find features easier to reach.
+
+**What was hard to reach (checked on v2.89, desktop and phone):** the nuclear blast, the asteroid and the outbreak sat in the fourth group of a single Tools list of 43 cards, below the fold on every screen; the command palette (Ctrl+K) listed 16 actions and none of the simulators, the fire map, the exoplanet hunter, Outlook, the world clock or Before and after; Where was this? (W), Drop in (P), Future view (U) and Clean view (H) had a key but no card; links could open a tour (?mode=) or Where was this? (?where=) but no tool.
+
+**Overlap check:** the card buttons on the globe ("Simulate" on The world right now) and What's new already opened the simulators; nothing here replaces them. Every tool keeps its own trigger; `site/app/js/toolreg.js` only lists them (name, group, key, other names) and fires the same trigger.
+
+- **Judgement (layout):** a Simulate section on the rail (key K, after Tools) with the three simulators as large cards, then the other things to play out (eclipses, quake replay, docking, time machine, future view). Simulate also leads the Tools list.
+- **Judgement (phones):** ten sections do not fit a 390-pixel tab bar with readable names, so on screens 860 pixels wide or less Saved leaves the tab bar and is reached from Tools (Share and keep, Saved views) or Ctrl+K. Desktop keeps all ten.
+- **Judgement (search):** Find a tool matches every typed word against the name, the line under it, its group and a short list of other names (for example nuke, meteor, pandemic, NUKEMAP); the best match by name comes first and Enter opens it. The same names feed the command palette, which now leads with the simulators when nothing is typed.
+- **Assumption (Recent):** the last four tools opened are kept in this browser only (`gia-recent-tools` in localStorage); nothing is sent anywhere.
+- **Judgement (links):** `app/?tool=<name>` opens a tool once the globe is up (names in toolreg.js, with aliases such as impact, meteor, pandemic); with a place in the address (`#@lat,lng,alt`) the nuclear blast and the asteroid take the middle of that view as ground zero. The `tool` part is removed from the address once used, so a copied link afterwards is the plain view.
+- **Judgement (aiming):** "Use the middle of the view" sets ground zero without a tap, because on a phone a tap often selects a pin instead.
+- **Judgement (words):** shortcut letters now show as keys beside each tool's name instead of in brackets inside its sentence; four sentences lost their "(B)", "(E)", "(I)", "(J)" and their translations were shortened the same way. 32 new phrases were added to each of the Spanish, French, German and Portuguese dictionaries (machine-quality wording reviewed by hand, **Not verified** by native speakers).
+- **Not verified:** screen readers other than through axe-core checks in the tests.
+
+No new data sources in this release.
+
+---
+
+## v2.90: River levels and flood gauges
+
+Alek (24 December 2026): keep going. River levels and flood gauges was one of three new ideas recommended after v2.89; the coordinator picked it as the one with the least overlap.
+
+**Overlap check:** the atlas already had floods as NASA natural events (EONET, a few large events worldwide), US weather warnings including flood warnings (National Weather Service alerts, v2.15), dams (v2.43) and global disaster alerts (GDACS). None showed river levels or gauges. The new layer adds gauges as their own layer; it changes none of those.
+
+- **Judgement (data):** the National Weather Service's National Water Prediction Service (NWPS) rather than the US Geological Survey's own services, because it already joins each gauge's reading (mostly from USGS streamgages) to its flood stages, its flood category and, at forecast points, the River Forecast Center's forecast.
+- **Judgement (route):** the whole list (about 12,000 gauges in service) needs about 25 requests by area, because one request for everything times out. The live-data job collects it every 15 minutes into `river-gauges.json` (about 400 kB compressed). A gauge's card reads its detail and last month of readings from the service directly; it sends CORS headers.
+- **Judgement (colour):** a gauge forecast to reach a worse category than it is in now is drawn in the forecast colour (its card says "(forecast)"), because a river forecast to flood is the one to watch. Pulsing rings only mark gauges in minor, moderate or major flood now.
+- **Approximation:** "rising", "falling" or "steady" compares the latest reading with the next forecast value (a change of more than 0.15 ft or 1 %); gauges without a forecast show no trend.
+- **Approximation:** the hydrograph shows the last 7 days measured and the whole forecast; values the service marks as missing (-999) are left out.
+- **Not verified:** individual readings. Some gauges report stages that look wrong (for example a creek in major flood whose forecast is back to normal two hours later); the atlas shows what the service publishes and links to the gauge's own page.
+- **Fix:** the desktop app's list of hosts it may read now includes the FAA's status service (nasstatus.faa.gov), which v2.89's airport delays needed there, and the water service.
+- The README picture uses live data from 24 December 2026 (rivers rising across the Florida Panhandle and southern Georgia).
+
+---
+
+## v2.89: US airport delays
+
+Alek (23 December 2026): keep building, testing and recommending features. US airport delays was fifth on the recommended list.
+
+**Overlap check:** the atlas already had airports (OurAirports, with routes), live flights with per-flight status (a viewer's own AeroDataBox key, v2.55), Flight watch (v2.70) and the FAA's restricted airspace (v2.41). Nothing showed the FAA's airport-wide traffic programs. The new layer adds them as pins at the airports; it does not change the airports or flights layers.
+
+- **Judgement (data):** the FAA's National Airspace System status, airport status information (Federal Aviation Administration, n.d.-b): ground stops, ground delay programs, general arrival and departure delays, closures and deicing, as the Air Traffic Control System Command Center publishes them.
+- **Judgement (route):** the FAA's feed is XML that browsers cannot read from another site (no CORS headers), so the live-data job reads it every round (about every 4 minutes while it runs) into `faa-delays.json`; the desktop app or a configured proxy reads the FAA directly when there is no snapshot.
+- **Approximation (placing):** airports are placed by their code in OurAirports (US airports, by IATA code or the K-prefixed ICAO code); a code that matches neither is counted in the layer's figures but not drawn.
+- **Judgement (order):** ground stops count as most disruptive, then ground delay programs, delays, closures and deicing, because most listed closures are planned in advance (often overnight runway or airport closures from notices to air missions).
+- **Approximation (wording):** raw notice text in closures is shortened to "closed by notice to air missions (NOTAM)" or "runway closure notice"; the FAA's own page has the full notice.
+- **Not verified:** the live feed from this build environment (the FAA's host was not reachable here). The parser was written to the FAA's published structure (AirportStatus.dtd) and tested on an FAA-style document; the README picture uses that test document.
+
+---
+
+## v2.88: Space weather now
+
+Alek (23 December 2026): keep building, testing and recommending features. Space weather was fourth on the recommended list.
+
+**Overlap check:** the atlas already had the Aurora forecast layer (NOAA OVATION, with the latest planetary K-index in its card). Nothing showed NOAA's three space weather scales, the solar wind, the Sun's X-rays or flares, or where radio is affected. The new layer adds those and leaves the aurora layer as it is; the two can be on together.
+
+- **Judgement (data):** the NOAA Space Weather Prediction Center's public JSON feeds (scales, real-time solar wind at L1, GOES X-rays, planetary K-index), read in the browser with no key every 5 minutes, as the aurora layer already does.
+- **Assumption (formats):** NOAA changed several of these feeds in 2026 (National Weather Service, 2026): K-index rows became objects with numbers, and the old `/products/solar-wind/` files were removed, so the layer reads `/json/rtsw/`. Every reader accepts both the old table layout and the new objects.
+- **Judgement (levels):** each level shown is the higher of NOAA's published scale and what the latest reading gives (R from the X-ray flux, G from the K-index), so a flare that has just started shows at once, before the scale file catches up.
+- **Approximation (radio blackout):** the shaded sunlit side is drawn from the Sun's position (stronger where the Sun is higher), not from NOAA's D-region absorption model (D-RAP), which also depends on frequency.
+- **Approximation (polar caps):** a radiation storm shades everything within 30° of the geomagnetic poles of the IGRF dipole for 2025 (80.8° N, 72.8° W and its opposite; NOAA National Centers for Environmental Information, n.d.); the real absorption edge moves with the storm.
+- **Not verified:** the live feeds from this build environment (NOAA's host was not reachable here). The tests and the README picture use made-up readings in the 2026 formats: an M6.3 flare, a minor radiation storm and Kp 6.33.
+
+---
+
+## v2.87: Car parks, how full, as a sign of how businesses are doing
+
+Alek (23 December 2026): "add tracking to indicate when parking lots are full vs empty to see how well businesses are doing".
+
+**Overlap check:** nothing in the atlas showed car parks. Hedge funds buy satellite counts of cars in retailers' car parks for this signal (Katona et al., 2025); those counts are paid, and free satellite pictures (Sentinel-2, 10 m; NASA GIBS, 250 m) are far too coarse to see a car, so this release uses the car parks' own counters instead.
+
+- **Judgement (three kinds of number, never mixed):** *measured* is a car park that counts its own cars and publishes free places openly; *estimated* is a car park with no count given the capacity-weighted fill of at least three measured car parks of the same kind within 15 km, drawn with a dashed gauge and labelled "est."; *unknown* is everything else, drawn grey with "?". An estimate says how busy places like it are nearby, not how full that car park is.
+- **Judgement (sources):** every free, keyless, browser-readable car-park feed found on 23 December 2026: ParkAPI (Offenes Dresden, n.d.) for Dresden, Freiburg, Kaiserslautern, Nuremberg, Zurich, Basel and older cities; MobiData BW (Nahverkehrsgesellschaft Baden-Württemberg, n.d.) for Baden-Württemberg; Hong Kong's Transport Department (Transport Department, n.d.); Ghent (Stad Gent, n.d.) and Strasbourg (Eurométropole de Strasbourg, n.d.). About 830 car parks in all, 140 to 330 of them counting at any moment. None covers the United States: no city there publishes live counts for shops' car parks, so US car parks appear only as OpenStreetMap ones with no count. Sydney's car parks (Transport for NSW) need a key and are station car parks, so they were left out.
+- **Judgement (kind of car park):** "shopping", "station", "hospital", "venue", "offices" or "town centre" is read from the car park's name and type (for example Galeria, Karstadt, Wöhrl, Rivetoile, Plaza, Centre commercial mean shopping). A department-store car park in a town centre also serves people who are not shopping; a few names will be read wrongly. OpenStreetMap car parks within 200 m of a supermarket, department store, mall, DIY, furniture, electronics or car shop count as shopping.
+- **Approximation (fill):** fill = 1 − free ÷ places. Some feeds report more free places than places (Dresden's Altmarkt: 486 free of 400 on 23 December), which is read as empty. Hong Kong car parks that publish free places but not their size show "N free" with no fill; those that say only "full" or "space" show that.
+- **Approximation (fresh):** a count older than 90 minutes is shown as old (grey, "?" after the number), never as now; a car park whose feed has said nothing for 7 days is left out. Several ParkAPI cities (Hamburg, Heidelberg, Ulm, Wiesbaden, Ingolstadt, Aarhus) had not updated for months on 23 December, so they show as old or not at all.
+- **Approximation (usual level):** the live-data job reads every feed every 20 minutes and keeps, for each car park, a running average of its fill for each of the 168 hours of the week (in UTC, so a summer-time change shifts the hour by one for a few weeks); "usual" is shown only once a slot has 6 readings (about two weeks), and then follows roughly the last 12 readings (about four weeks). Christmas, sales and holidays move the usual level too. Against usual: within 8 points is "about as busy as usual", 8 to 20 "busier/quieter", over 20 "much busier/quieter".
+- **Approximation (this week against last):** the mean of each day's readings, last 7 days against the 7 before, only when each week has 5 days of readings.
+- **Judgement (signals):** the panel's "Notable now" and the Outlook's Business list show only measured numbers: a town needs at least 3 live shopping car parks, off their usual level by 8 points or more, or 5 points week on week; a single shop car park needs 25 points. They are signals of footfall, not of a company's results: the card and the panel say what a full or empty car park can also mean.
+- **Not verified:** every feed was read live from the build machine on 23 December 2026 (984 car parks after merging, 322 counted live at 22:40 UTC). The live-data job's 20-minute rhythm and the size of parking-usual.json (about 0.8 KB a car park) are checked locally, not yet on GitHub; the "usual" columns stay empty until about two weeks after the first run.
+
+---
+
+## v2.86: Elevation profile on measured lines
+
+Alek (23 December 2026): keep building, testing and recommending features. The elevation profile was third on the recommended list (after Before and after, and Ocean currents).
+
+**Overlap check:** Measure (M) already gave the great-circle distance, bearing and travel times between two points, and the hilltop, street-level and City model views already read ground heights from Terrain Tiles around one point. Nothing showed the ground along a line. The profile is added to the existing Measure card and reuses the same Terrain Tiles; no new data source, key or allowed host is needed.
+
+- **Judgement (data):** Terrain Tiles (Tilezen, n.d.), the same tiles the street-level views use: free, no key, and they cover both land and, at coarse zooms, the sea floor.
+- **Approximation (sampling):** 241 evenly spaced points along the great circle, each read from the nearest pixel (not averaged). Peaks and passes between two samples are missed, so the highest point can be lower than the real summit (Nice to Corsica: 2,492 m read, Monte Cinto is 2,706 m).
+- **Approximation (detail):** the tile zoom is the deepest at which the whole line fits in 24 tiles: a few metres a pixel for a walk across a town, a few kilometres for an ocean crossing. The card says how fine the reading was.
+- **Fix (sea floor):** above zoom 10 the tiles hold no depths and read 0 m over the sea (checked on 23 December 2026 off Nice: −2,553 m at zoom 10, 0 m at zooms 11 and 12). Points that read exactly 0 m on a close-up line are read again at zoom 10 or coarser, where the sea floor comes from ETOPO1 (Amante & Eakins, 2009; Tilezen contributors, n.d.); the card says so. A land point at exactly 0 m next to the sea can then take a nearby depth.
+- **Judgement (climb):** climb and descent add only rises and falls of more than 2 m between readings, so pixel noise on flat ground does not add up to hundreds of metres.
+- **Not verified:** the heights against survey benchmarks. The tests serve a made-up tile; the README picture uses real tiles fetched on 23 December 2026.
+
+---
+
+## v2.85: The Outlook, what may happen next
+
+Alek (23 December 2026): "general global event predictions and more", alongside parking lots (v2.83) and company jets for merger signals (v2.84).
+
+**Overlap check:** the Future view (v2.52, U) is a heads-up layer of what is moving now, not a forecast; hurricane cones (v2.25), the aurora forecast, launch pages and the eclipse list each forecast one thing on their own card. Nothing gathered forecasts of conflict, politics and the economy, or put the odds of different things side by side. The Outlook adds that and links back to the Future view (its Simulate row) rather than replacing it.
+
+- **Judgement (published odds only):** every chance shown is a source's own: the Yes price on Polymarket (real money) and Manifold (play money), the Metaculus community prediction (recency-weighted), the VIEWS model's chance of 25 or more deaths in state-based conflict, NOAA's space-weather probabilities, and the launch weather officer's go chance (Hegre et al., 2019; Polymarket, n.d.; Manifold Markets, n.d.; Metaculus, n.d.; VIEWS, n.d.; NOAA Space Weather Prediction Center, n.d.-c; The Space Devs, n.d.). The IMF's growth and inflation projections and the National Hurricane Center's forecast peak are values, not chances, and show as values (International Monetary Fund, n.d.; National Hurricane Center, n.d.-a). Elections from Wikidata have a date and no odds (Wikimedia Foundation, n.d.-c). Where two sources ask the same question both are listed; the Atlas does not average them.
+- **Judgement (the one estimate of the Atlas's own):** aftershock odds after an M6 or larger quake in the last 30 days, from the Reasenberg and Jones (1989) generic parameters (a = −1.67, b = 0.91, p = 1.08, c = 0.05 days), labelled "Atlas estimate" with its method and pointing to USGS's own forecast, which is regionally tuned and better (Reasenberg & Jones, 1989).
+- **Approximation (aftershocks):** the generic California parameters are used worldwide; subduction zones often produce more aftershocks and stable regions fewer, so the chance can be off by a factor of two or more either way. The chance is for a magnitude 5 or more (6 or more after an M7) within 7 days from now.
+- **Judgement (what is left out):** questions on sport, coins and tokens, celebrities, entertainment and the markets themselves are dropped by a word list; Polymarket events with under $25,000 traded, Manifold questions with under 20 traders and Metaculus questions with under 30 forecasters are dropped as too thin. An event with several answers (who will win) shows its two likeliest.
+- **Approximation (where a question is):** the first country named in a question (by name, official name, demonym or an everyday name such as "Kremlin" or "the Fed"), pinned at the country's centre from the bundled country facts; a question that names no country has no pin. "Georgia" is read as the country.
+- **Approximation (kinds):** a question's kind (conflict, politics, economy, weather and disasters, space, business) is chosen from its words, conflict first; a few will land in the wrong list.
+- **Judgement (words for chances):** after Intelligence Community Directive 203 (Office of the Director of National Intelligence, 2015): almost no chance under 5 %, very unlikely under 20 %, unlikely under 45 %, roughly even to 55 %, likely to 80 %, very likely to 95 %, almost certain above.
+- **Judgement (company jets):** when the Company jets module (v2.84) is part of the build, its pairings marked "weak" or "worth a look" appear under Business as "Speculative signal" with no chance and its own wording, "speculation, not news"; "faint" ones are left out.
+- **Not verified:** none of the forecast hosts (Polymarket, Manifold, Metaculus, VIEWS, IMF, Wikidata, NOAA SWPC) can be reached from the build sandbox. The readers follow the published formats (Polymarket's Gamma API reference, Manifold's API notes, Metaculus's API notes, the IMF DataMapper help page, NOAA's noaa-scales.json and 3-day geomagnetic text) and are tested with fixtures in those formats; the first live run of the bot will show any difference. In particular: whether Metaculus now asks for a token to read (the bot sends `METACULUS_TOKEN` when one is set), the column names in VIEWS's monthly country-month file (found by pattern: `isoab`, `month_id`, `main_dich` or `sb_main_dich`, `main_mean` or `main_mean_ln`), Manifold's `search-markets` topic names, and the Wikidata classes the election query walks (election, Q40231, and referendum, Q43109, with their subclasses).
+- **Assumption (IMF year):** from October the "next year" projections are shown (the October World Economic Outlook is the first to cover it in depth); before that, the current year.
+- **Assumption (freshness):** the bot asks markets and space weather hourly, Metaculus every 3 hours, VIEWS, the IMF and Wikidata once a day; space weather, hurricanes, launches and earthquakes are read straight by the browser when it can, so they are minutes old.
+
+---
+
+## v2.84: Company jets, and trips that might hint at a deal
+
+Alek (23 December 2026): track company jets to see when predicted mergers are happening.
+
+**Overlap check:** every plane already had a flight card with its type, registration country and route (v2.10, v2.55), Flight watch followed up to eight flights (v2.70), and the weekly aircraft-db job read the OpenSky aircraft database for each plane's type (v2.12). Nothing tied a jet to a company, remembered where a jet had landed, or compared one company's trips with another's head office.
+
+- **Judgement (which jets):** a jet is a company jet only when the public aircraft register, as gathered in the OpenSky Network aircraft database (OpenSky Network, n.d.-c), names one of 63 large listed companies as its owner or operator, and the aircraft is a jet (ICAO class L1J to L4J). Owners that are trusts, banks acting as trustee, lessors or finance companies rule an aircraft out even when a company operates it, because the register then does not tie it to the company; this also keeps out aircraft that private people hold through trusts. No owner name of any other aircraft is kept: `fleet.json` holds only the address, registration, type, company and whether the match was owner or operator.
+- **Judgement (no people):** the atlas does not say who is on board, does not follow private individuals' aircraft, and lists companies only. Some owners ask for their aircraft to be hidden from public trackers; if one asks the atlas, take the company out of `COMPANIES` in `site/app/js/corpjets.js`.
+- **Assumption (company names):** each company's aircraft are registered under the words in its pattern (for example WAL-MART or WALMART, BERKSHIRE HATHAWAY). Many company jets are held by subsidiaries with other names, by trusts, or abroad, and are missed; a pattern could also catch a different firm with the same words. The patterns are anchored to company endings (INC, CORP, & CO) where a word is common.
+- **Approximation (head offices):** head offices are rounded to about a kilometre, as each company published them in 2026; hints use a 60 km circle, so the rounding does not matter.
+- **Approximation (arrivals):** a listed jet counts as arriving when, in the worldwide snapshot taken every 4 minutes, it is on the ground, or below 2,500 ft and slower than 180 knots, within 10 km of one of the atlas's 3,269 airports (OurAirports, n.d.); once per airport every 12 hours. Small airfields not in that list, airports without receivers, and landings between snapshots are missed; a low pass over an airport counts as a visit. Trips are kept 45 days (at most 6,000).
+- **Judgement (hint weights):** a trip by company A's jet to an airport within 60 km of company B's head office counts 1 ÷ the number of followed companies based near that airport (so New York or London count for little, Omaha or Bentonville for a lot); trips home and trips to an airport that takes at least a quarter of A's trips (three or more) do not count; both companies' jets at the same airport within a day adds 1, and each further day adds 0.5. Labels: faint (under 0.5), weak (0.5 to 1.5), worth a look (1.5 or more). There is no stronger label, on purpose: the classic case (an Occidental Petroleum jet in Omaha before Berkshire Hathaway's 10-billion-dollar investment in April 2019) is famous because it is rare (Bloomberg News, 2019).
+- **Judgement (wording):** every view of the hints opens with "Speculation, not news", and the evidence is listed trip by trip so a reader can judge it. Faint hints are folded away.
+- **Not verified:** the OpenSky aircraft database and the live flight feeds cannot be reached from the build machine, so how many jets each pattern finds is unknown until the weekly Aircraft types job runs on GitHub (its log prints the count). The tests use a made-up register and made-up trips.
+
+---
+
+## v2.82: Ocean currents and sea temperature
+
+Alek (23 December 2026): keep going with the rest of the recommended features. Ocean temperature and currents was second on the list.
+
+**Overlap check:** the atlas already had sea surface temperature as a NASA satellite overlay (GHRSST MUR, 1 km, a still picture) and, on a port's page, the current and water temperature at that one port (Open-Meteo marine API, v2.13). Nothing showed the currents themselves moving across the oceans. The new layer adds that and colours it by the water temperature; it does not replace the satellite overlay, which stays the sharper picture of temperature.
+
+- **Judgement (data):** the Open-Meteo marine API, which passes on Copernicus Marine's Surface Merged Ocean Currents (SMOC: the ocean model's flow plus tides and wave drift; E.U. Copernicus Marine Service Information, 2026) and Météo-France's sea surface temperature, both about 8 km apart (Open-Meteo, n.d.-a). It needs no key, and the port page already uses it.
+- **Approximation (grid):** 3° apart (about 330 km at the equator), about 4,400 sea points, interpolated in the browser. Narrow currents such as the Gulf Stream (about 100 km wide) and eddies come out wider and smoother than they are; the layer's Learn panel says so.
+- **Approximation (smoothing):** the browser averages each sea point with its neighbours once (the point itself counted twice), so a single eddy at one grid point does not scatter the streaks; the big currents and gyres are kept, eddies smaller than about 600 km are softened. Each streak is traced back along the flow in six steps, so it curves as the water does.
+- **Approximation (land):** sea points are those outside the atlas's own country outlines (and south of 70° S, Antarctica's ice shelves); with coarse outlines, a few coastal points are treated wrongly as land or sea. A streak entering a grid cell that is mostly land starts again elsewhere.
+- **Judgement (speed-up):** surface currents run about 0.1 to 2 m/s, a tenth of the wind, so the streaks are drawn eight times faster than the wind streaks for the same speed; the card says so.
+- **Judgement (once a day):** the ocean forecast updates once a day, so the deploy reuses the live copy while it is under 20 hours old (about 4,400 requests a day at most, inside Open-Meteo's free allowance).
+- **Not verified:** the full deploy run on GitHub; the tests serve a made-up grid (gyres, a fast warm Gulf Stream, a cold current off Peru). The README picture was made from a real grid fetched from the Open-Meteo marine API on 23 December 2026.
+
+---
+
+## v2.81: The Atlas with no internet and on paper: the Atlas book and a full offline mode
+
+Alek (23 December 2026): a full offline mode and a printable PDF mode, to preserve the atlas without a computer.
+
+**Overlap check:** offline mode (v2.14) already kept every source's last answer, saved the whole site on request and kept map tiles a viewer had looked at; the Print look (v2.16) styled the screen for paper. Nothing turned the atlas into pages that work with no screen at all, the saved site list (`offline-pack.json`) had fallen 300 files behind the site, nothing kept a satellite map for places not yet looked at, and live layers left off were not saved at all.
+
+- **Judgement (the book):** a book laid out like a printed atlas, 47 A4 or 48 US Letter pages: the world, eight continent maps, moving plates, the world today, time zones, every country (250), cities of 750,000 people or more and every capital, large airports with an IATA (International Air Transport Association) code, star charts for both hemispheres and a calendar of Moon phases, seasons and eclipses for six years, the Moon with its landing sites, the planets, and finding your way with no instruments. It is drawn in the browser from the bundled data, so it can be printed or saved as a PDF from the saved site with no internet. A4 or Letter is chosen from the browser's language (Letter for the United States, Canada and Mexico); both are offered.
+- **Judgement (projections):** the world in Equal Earth (Šavrič et al., 2019) and each continent in Lambert azimuthal equal-area centred on it (Snyder, 1987), so areas compare fairly on every map; the star charts are polar azimuthal equidistant (stereographic for the finders); the Moon is equirectangular. Hand-written from the published formulas, no map library.
+- **Judgement (map data):** Natural Earth 1:50 million countries, rivers (scale rank 6 or less) and lakes (scale rank 3 or less) (Natural Earth, n.d.), simplified to 0.02° (about 2 km), small enough (750 KB) to ship with the site. Borders as Natural Earth draws them, which shows de facto control; the book says so on its world page.
+- **Judgement (country facts):** capital, region, area, languages, currencies, calling codes, neighbours and demonym from mledoze/countries (Le Dozé, n.d.), population and gross domestic product (GDP) from the World Bank through the datasets/population and datasets/gdp packages (World Bank, n.d.; DataHub, n.d.-a, n.d.-b), each with the year it is for. Built once by `tools/build-country-facts.py`.
+- **Approximation (today's world in the book):** the book's "World today" pages show what the Offline kit's Save today's world kept (at most 80 things a layer; quakes of magnitude 4.5 and above), or the last week's quakes and NASA's open natural events if there is internet when the book is made. Planes and ships move too fast to print and are left out.
+- **Approximation (sunrise and sunset table):** day length from the solar declination (NOAA Global Monitoring Laboratory, n.d.) with the Sun's centre 0.833° below the horizon; within about 2 minutes away from the poles.
+- **Approximation (field notes):** finding north by the Sun, a watch or the stars, and the rules of thumb (a hand's width is about 10° at arm's length) are standard navigation practice; they give directions to within a few degrees, not positions.
+- **Judgement (the saved satellite map):** NASA GIBS (Global Imagery Browse Services) true colour from NOAA-20 VIIRS (Visible Infrared Imaging Radiometer Suite), public domain: the whole world at zoom 0 to 5 (1,365 tiles, about 25 MB) and the area round the view at zoom 6 to 9 (about 450 km each way). The tiles are kept without their date, so with no internet a tile of any day is answered from the saved one. It is the picture of one day two days back (the whole world has been imaged by then), clouds included.
+- **Judgement (street maps):** OpenStreetMap's tile policy forbids bulk downloading, so street maps are not saved on purpose; only the streets a viewer has looked at are kept, as before. Esri imagery is not saved either.
+- **Judgement (save everything):** split in two: the core (about 85 MB: pages, data, textures) and the 3D models too (about 200 MB in all). `node tools/build-offline-pack.mjs --check` now runs on every push, so the list cannot fall behind again.
+- **Assumption:** Save today's world loads each live layer once with its present settings for the whole world; a source that does not answer keeps its earlier saved copy. The Replay layer is left out because loading it moves the time machine.
+- **Not verified:** the live sources of Save today's world from the build machine (most are blocked there; the test uses the mocked feeds); printing on real printers (checked as Chromium PDFs at A4 and Letter, with nothing running off a page).
+- **Real imagery rule:** the cover globe, the Earth from space pages, the Moon and the planets are NASA's photographs and maps (Blue Marble, Black Marble, Lunar Reconnaissance Orbiter and the planet maps already in the atlas), painted onto spheres lit by the real Sun.
+
+---
+
+## v2.80: Before and after, NASA's daily satellite picture of one place on two days
+
+Alek (23 December 2026): keep building, testing and verifying, and recommend new features. Of the five recommended, Before and after was built first.
+
+**Overlap check:** the atlas already had NASA's daily VIIRS picture as a base map ("Satellite, yesterday", Global Imagery Browse Services, since v2.1) with a date picker, and the wildfire tracker's 7-day spread (v2.39). Neither shows two days at once. Before and after reuses the same GIBS service and adds three of its layers; it does not change the base map or its date picker. NASA Worldview (NASA Earth Science Data and Information System, n.d.-b) does the same comparison and much more; the atlas links to it rather than copying it.
+
+- **Fix (satellites retired):** checked against GIBS on 23 December 2026, Suomi NPP's pictures stop on 2 November 2026 and Terra's on 2 December 2026 (every later day answers HTTP 404, or an empty image from the map service). So the Satellite base map and four of the seven NASA satellite overlays (clouds and true colour, fires, night lights, snow) had been empty since then. They now come from NOAA-20, which carries the same VIIRS camera; the base map uses Suomi NPP only for days before NOAA-20's first picture in GIBS (5 January 2018).
+- **Judgement (default days):** the after day is the newest whole mosaic, 36 hours back (as the Satellite base map), and the before day ten days before that: long enough for a fire scar or flood to show, short enough that the seasons look the same.
+- **Judgement (pictures):** VIIRS true colour (NOAA-20, Suomi NPP before 2018), MODIS true colour (Aqua, from July 2002), VIIRS bands M11-I2-I1 (burnt land red-brown, water dark) and the VIIRS Day/Night Band (NOAA-20, from March 2024) (NASA Earth Science Data and Information System, n.d.-a). Others GIBS has (Landsat, Sentinel-2 Harmonized Landsat Sentinel) are sharper but not daily, so many chosen days would be blank.
+- **Approximation (zoom):** the zoom level is picked from the globe's camera height so the frame shows about the same ground; it can be a level off. Level 9 (about 300 m a pixel at the equator, finer towards the poles in Web Mercator) is the deepest these layers go, so streets and single buildings are not visible.
+- **Approximation (the gaps):** each day is stitched from that day's passes. Near the equator VIIRS leaves narrow empty strips between passes, and clouds are real clouds; the footer says so. Nothing is filled in from another day.
+- **Assumption (place):** Before and after opens at the middle of the view (or at the point of a card's button), not at the pointer.
+- **Not verified:** real GIBS tiles from the build machine (the host is blocked there); the tests answer GIBS with plain one-colour tiles, one colour per day, to check which day shows on which side. The screenshot in the README was taken with GIBS reached directly.
+- **Real imagery rule:** both sides are NASA's real satellite pictures for those days; nothing is drawn or blended.
+
+---
+
+## v2.79: 3D cities closer to the real thing: buildings drawn as mapped, part by part, and the City model
+
+Alek (22 December 2026): keep building towards the 3D cities of Osiris and similar sites; everything should look realistic and professional, never cartoonish.
+
+**Overlap check:** before v2.79 the drawn city read only `building` ways: a cathedral mapped as parts (nave, tower, dome) was one box at the outline's height, domes and onion domes were flat, multipolygon buildings with courtyards were skipped, and a church had the same walls as a block of flats. Osiris shows a block of the map as a 3D cut-out (terrain, imagery, earth walls); the atlas had nothing like it.
+
+- **Judgement (building parts):** OpenStreetMap's Simple 3D Buildings scheme (OpenStreetMap Wiki contributors, n.d.): when `building:part` ways cover at least 40 % of a building's outline, the outline is hidden and the parts are drawn, each from its own `min_height` to `height`; a part takes the outline's tags (its kind, name, colours) where it has none of its own. The 40 % threshold is the atlas's choice: the wiki says an outline with parts should not be rendered, but partly mapped buildings would then lose their uncovered rest.
+- **Approximation (curved roofs):** dome, onion and cone roofs are lathed from the footprint towards its centre with a fixed profile (a quarter circle; an onion bulging to 1.15 of the base then tapering; a straight cone). With no `roof:height` the roof is as tall as 1, 1.6 or 2.4 times the radius of a circle of the footprint's area, at most the part's own height.
+- **Assumption (stone walls):** a building tagged church, cathedral, chapel, mosque, temple, synagogue, shrine, monastery, basilica or castle, any `amenity=place_of_worship`, and historic castles, forts, city gates and towers are drawn with stone walls and tall arched windows. The material is not read from `building:material`, which is rarely mapped.
+- **Judgement (City model, after Osiris):** a square block (500 m, 1 km or 2 km a side) round the middle of the view is lifted out like a model on a table: the ground from Terrain Tiles (Tilezen, n.d.), the Esri World Imagery photograph on it, every building from OpenStreetMap, walls of earth on the sides. The Sun is placed for that spot and the chosen time, and buildings shade each other and the ground.
+- **Approximation (slopes):** each building stands rigidly on the ground at its centre; on a slope its downhill walls are carried down into the ground, not bent. Error is at most the slope across the building, a few metres on steep streets.
+- **Judgement (edges):** a building whose footprint crosses the block's edge is left off the model rather than cut in half.
+- **Approximation (names):** a name fades when a nearer building is in the line of sight to the top of the named one, checked about twice a second.
+- **Approximation (glass):** curtain walls mirror a drawn sky (paler at the horizon) and a grey street below it, not the real surroundings; panels vary a little in brightness.
+- **Approximation (hills):** "×2" and "×3" multiply the ground's rise from its lowest point; buildings ride on it unscaled.
+- **Not verified:** real Overpass and Esri responses from the build machine (both blocked there); the tests use a made-up town (`tests/e2e/cityfixture.py`). Overpass's main server refused one browser with HTTP 406 while its mirrors answered; the atlas already falls back between mirrors.
+- **Real imagery rule:** the ground, the photograph, every building's outline, parts and height are real data; walls, windows and trees are drawn to look right, and the model says so in its footnote.
+
+---
+
+## v2.78: The Earth in real space, Earth and space as two views, a calmer globe, Clean view
+
+Alek (22 December 2026): everything should look hyper-realistic and professional, nothing cartoonish; the Earth should still have a space background, but the Earth and the whole solar system should be two separate views so that Earth pop-ups do not appear on the space screen. (The 3D cities he also asked for are v2.79, built separately.)
+
+**Overlap check:** v2.61 (scenes.js) already turns the globe's tools off out in space, and v2.45 already hides Earth widgets in the space view; neither covered an Earth seen from far away in the globe view itself, where the symbols and pop-ups stayed on. The day theme (theme.js) hid the stars on purpose since v2.17 ("the globe sits on paper"); this release reverses that choice at Alek's request.
+
+- **Judgement (far away):** "far" is higher than 4.5 Earth radii above the ground (about 29,000 km), where the whole Earth fills less than about a third of a 900-pixel-high stage; below that the symbols are still useful. The handover to the solar system needs about three wheel notches past the farthest Earth view (13 radii), so a single overshoot does not leave the Earth.
+- **Judgement (what steps away far out):** the marker renderer (symbols, names, columns) and every globe.gl layer group after the planet itself (lines, paths, polygons, aircraft); the planet, its clouds, night lights and atmosphere stay.
+- **Judgement (the look):** symbols in one light tone in a dark badge ringed in the layer's colour, as on professional charts; the layer colours are unchanged, so the legend still matches. From orbit, at most 48 symbols, at least 34 pixels apart. These numbers were chosen by eye on 1440 by 900 screenshots.
+- **Assumption:** in space, the Earth's layers panel is put away only if it was the panel showing; it comes back when you return to the Earth.
+- **Approximation:** the aircraft colours by height keep their three bands (under 10,000 ft, under 25,000 ft, higher) in calmer tones.
+- **Not verified:** on a real graphics card at full quality (the test machine draws with software graphics at a few frames a second).
+
+---
+
+## v2.77: Numbers in sentences in four languages (roadmap item 11), a linter (item 12), and the v2.76 Tests fix
+
+Alek (22 December 2026): "keep going". v2.71 to v2.76 were published on 22 December 2026 (main 86cd482); its Tests check failed in one step, the v2.74 helicopter test.
+
+**Overlap check:** v2.76 translated whole phrases and "Label: value"; text built round a number ("13 layers", "3 h ago") and the ticker stayed English. The repository had no linter; `tools/check-workflows.py` checks only workflows.
+
+- **Judgement (tests):** the helicopter test compared a rotor's angle 300 ms apart; GitHub's runner, drawing with software graphics, sometimes drew no frame in that time, so five checks saw a still rotor. It now waits for the next drawn frame, up to 6 seconds. The v2.42 test's accessibility check in the light theme caught a hint in the middle of its 0.3-second fade-in (10 % opacity) and failed the same way on main; it now lets running fades finish (up to 3 seconds) before checking. Nothing in the app changed.
+- **Judgement (numbers):** a dictionary key can hold numbered places, `{0}`, `{1}`, that only numbers fill ("{0} h ago" → "hace {0} h"); the numbers are kept exactly as the atlas wrote them, so "1,204" keeps its English thousands comma in every language. A line of parts joined by " · " swaps each part it knows and keeps the rest (a place name stays). About 40 patterns per language, written by hand for the commonest such text.
+- **Judgement (ticker):** the ticker is now translated like the rest; its headlines and place names carry `translate="no"`.
+- **Judgement (linter):** ESLint 9 (OpenJS Foundation, n.d.) with only the rules that find real mistakes (a name that is not defined, code that can never run, a key written twice, a comparison that is always true or false, a number that cannot be stored exactly); style is not checked. It is installed by the Tests workflow at a fixed version and adds nothing to the repository's own dependencies.
+- **Judgement (what the linter found):** five keys written twice in `site/app/js/sources.js` (osm, nasa3d, clip2021, whisper2023, transformersjs, kelvin1887; the second copy silently replaced the first, so the first role was lost): each is now one entry with both roles. One in `tools/fetch-open-data.mjs` (same value twice). Nine star-map numbers in `site/app/js/outermoons.js` written with more digits than a JavaScript number holds: rewritten as the exact same numbers. A global from a vendored script (`dat` in `site/fluid/fluid-sim.js`) is declared.
+- **Not verified:** the new patterns by native speakers, as in v2.75 and v2.76.
+
+---
+
 ## v2.76: The cards in Spanish, French, German and Portuguese (roadmap item 11), and a Translate link on headlines
 
 Alek (21 December 2026): "keep going". Built on the combined v2.71 to v2.75 push. v2.75 translated the frame of the atlas and left the cards in English; this takes the cards.

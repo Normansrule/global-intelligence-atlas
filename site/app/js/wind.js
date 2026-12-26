@@ -127,3 +127,123 @@ export function windLayer(api) {
     grid: () => G, sampleAt: (lat, lng) => (G ? { wind: sample(lat, lng), t: tempAt(lat, lng) } : null),
   };
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// v2.82 Ocean currents and sea temperature: streaks drift with today's surface current (Copernicus Marine SMOC via the
+// Open-Meteo marine API, sampled on a 3° grid over the sea at deploy time by tools/fetch-ocean.mjs), each coloured by
+// the sea surface temperature where it is. Currents are about a tenth of the wind's speed, so they are drawn sped up
+// (the legend says by how much) and kept to the sea: a streak that drifts onto a grid cell with no sea data starts again.
+let O = null; // ocean grid
+function oceanAt(lat, lng) {
+  const { lat0, lon0, step, nlat, nlon, u, v, t } = O;
+  let x = (lng - lon0) / step; x = ((x % nlon) + nlon) % nlon;
+  const y = (lat - lat0) / step; if (y < 0 || y > nlat - 1.001) return null;
+  const i = Math.floor(y); const j = Math.floor(x); const fy = y - i; const fx = x - j; const j2 = (j + 1) % nlon;
+  const ks = [i * nlon + j, i * nlon + j2, (i + 1) * nlon + j, (i + 1) * nlon + j2]; const ws = [(1 - fx) * (1 - fy), fx * (1 - fy), (1 - fx) * fy, fx * fy];
+  let su = 0; let sv = 0; let st = 0; let w = 0; let wt = 0;
+  for (let n = 0; n < 4; n++) { const k = ks[n]; if (u[k] == null) continue; su += u[k] * ws[n]; sv += v[k] * ws[n]; w += ws[n]; if (t[k] != null) { st += t[k] * ws[n]; wt += ws[n]; } }
+  if (w < 0.5) return null; // mostly land: not sea
+  return { u: su / w, v: sv / w, t: wt ? st / wt : null, s: Math.hypot(su / w, sv / w) };
+}
+/** Sea temperature colour (°C), from ice-cold navy through teal and sand to warm coral. */
+const SST_STOPS = [[-2, [70, 110, 200]], [5, [70, 165, 225]], [12, [90, 210, 205]], [18, [175, 230, 170]], [23, [245, 220, 120]], [27, [250, 160, 80]], [31, [235, 80, 70]]];
+export function sstColor(tc) {
+  if (tc == null) return [200, 225, 240];
+  for (let k = 1; k < SST_STOPS.length; k++) {
+    const [t1, c1] = SST_STOPS[k]; const [t0, c0] = SST_STOPS[k - 1];
+    if (tc <= t1 || k === SST_STOPS.length - 1) { const f = Math.max(0, Math.min(1, (tc - t0) / (t1 - t0))); return c0.map((c, n) => Math.round(c + (c1[n] - c) * f)); }
+  }
+  return SST_STOPS[0][1];
+}
+export const OCEAN_SPEEDUP = 8; // drawn eight times faster than the wind streaks per metre a second
+
+export function oceanLayer(api) {
+  // Each streak is a short curve traced back along the flow (SEG segments), fading towards its tail, so the
+  // currents read as flowing lines rather than hatching.
+  const SEG = 6;
+  let lines = null; let N = 0; let P = null; let last = performance.now();
+  const FLOW = { get obj() { return lines; } };
+  function spawn(k, view) {
+    for (let tries = 0; tries < 12; tries++) {
+      let lat; let lng;
+      if (view && view.altitude < 1.2) { const r = (view.radiusKm / 111) * Math.sqrt(Math.random()); const b = Math.random() * Math.PI * 2; lat = view.lat + r * Math.cos(b); lng = view.lng + (r * Math.sin(b)) / Math.max(0.2, Math.cos(view.lat * D2R)); }
+      else { lat = (Math.asin(Math.random() * 2 - 1) / D2R) * 0.9; lng = Math.random() * 360 - 180; }
+      if (O && oceanAt(lat, lng)) { P[k * 4] = lat; P[k * 4 + 1] = lng; P[k * 4 + 2] = 0; P[k * 4 + 3] = 60 + Math.random() * 100; return; }
+    }
+    P[k * 4] = 0; P[k * 4 + 1] = -150; P[k * 4 + 2] = 0; P[k * 4 + 3] = 1; // the open Pacific, retried next frame
+  }
+  function build(n) {
+    N = n; P = new Float32Array(N * 4);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * SEG * 6), 3).setUsage(THREE.DynamicDrawUsage));
+    geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(N * SEG * 8), 4).setUsage(THREE.DynamicDrawUsage));
+    lines = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }));
+    lines.frustumCulled = false; lines.raycast = () => {}; lines.renderOrder = 3; lines.name = 'ocean-currents';
+    const view = api.view();
+    for (let k = 0; k < N; k++) { spawn(k, view); P[k * 4 + 2] = Math.random() * P[k * 4 + 3]; }
+    lines.onBeforeRender = step;
+  }
+  function step() {
+    if (!O) return;
+    const now = performance.now(); const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const view = api.view(); const alt = Math.max(0.0000012, Math.min(0.0015, view.altitude * 0.005));
+    const z = Math.max(0.0004, Math.min(1.6, view.altitude)) / 2.3;
+    const adv = 0.12 * OCEAN_SPEEDUP * z * dt; const h = (2.2 * OCEAN_SPEEDUP * z) / SEG; // trace step back along the flow
+    const pos = lines.geometry.attributes.position.array; const col = lines.geometry.attributes.color.array;
+    for (let k = 0; k < N; k++) {
+      const o = k * 4; const lat = P[o]; const lng = P[o + 1]; const c = oceanAt(lat, lng); const base = k * SEG;
+      if (!c) { spawn(k, view); for (let m = 0; m < SEG; m++) { col[(base + m) * 8 + 3] = 0; col[(base + m) * 8 + 7] = 0; } continue; }
+      const cosl = Math.max(0.15, Math.cos(lat * D2R)); const nlat = lat + c.v * adv; const nlng = lng + (c.u * adv) / cosl;
+      const [r, g, b] = sstColor(c.t); const lift = Math.min(1, 0.8 + c.s * 0.4);
+      const life = P[o + 2] / P[o + 3]; const fade = Math.min(1, life * 5, (1 - life) * 5) * Math.min(1, 0.65 + c.s * 0.8);
+      let la = nlat; let lo = nlng; let cc = c;
+      for (let m = 0; m < SEG; m++) {
+        const cl = Math.max(0.15, Math.cos(la * D2R)); const pla = la - cc.v * h; const plo = lo - (cc.u * h) / cl;
+        const q = (base + m) * 6; xyz(pos, q, pla, plo, alt); xyz(pos, q + 3, la, lo, alt);
+        const a0 = fade * (1 - (m + 1) / SEG); const a1 = fade * (1 - m / SEG); const w = (base + m) * 8;
+        for (const [d, a] of [[0, a0], [4, a1]]) { col[w + d] = (r / 255) * lift; col[w + d + 1] = (g / 255) * lift; col[w + d + 2] = (b / 255) * lift; col[w + d + 3] = a; }
+        la = pla; lo = plo; cc = oceanAt(la, lo) ?? cc;
+      }
+      P[o] = nlat; P[o + 1] = nlng; P[o + 2] += 1;
+      if (P[o + 2] > P[o + 3] || c.s < 0.01) spawn(k, view);
+    }
+    lines.geometry.attributes.position.needsUpdate = true; lines.geometry.attributes.color.needsUpdate = true;
+  }
+  /** One gentle 3 × 3 smoothing pass over the sea points, so single-point eddies do not scatter the streaks. */
+  function smooth(d) {
+    const { nlat, nlon, u, v } = d; const su = u.slice(); const sv = v.slice();
+    for (let i = 0; i < nlat; i++) for (let j = 0; j < nlon; j++) {
+      const k = i * nlon + j; if (u[k] == null) continue; let a = 0; let bb = 0; let w = 0;
+      for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+        const ii = i + di; if (ii < 0 || ii >= nlat) continue; const kk = ii * nlon + (((j + dj) % nlon) + nlon) % nlon; if (u[kk] == null) continue;
+        const ww = di === 0 && dj === 0 ? 2 : 1; a += u[kk] * ww; bb += v[kk] * ww; w += ww;
+      }
+      su[k] = a / w; sv[k] = bb / w;
+    }
+    return { ...d, u: su, v: sv };
+  }
+  return {
+    id: 'ocean', group: 'science', label: 'Ocean currents and sea temperature', swatch: '#5fc9d8', on: false, fresh: true, refresh: 6 * 3600_000,
+    sources: ['openmeteomarine', 'smoc'],
+    async load() {
+      const d = await getLocal('data/ocean.json').catch(() => { throw new Error('the ocean grid is created when the site deploys — it appears once the Pages workflow has run (it refreshes once a day)'); });
+      O = smooth(d); return d;
+    },
+    channels() {
+      const want = Math.round(api.particleBudget() * 1.5); // the sea is 70 % of the globe and slow: more streaks than the wind
+      if (!lines || N !== want) build(want);
+      return { custom: [FLOW] };
+    },
+    describeLayer: (d) => {
+      const sea = d.u.filter((x) => x != null).length; const fast = d.u.reduce((m, x, k) => (x == null ? m : Math.max(m, Math.hypot(x, d.v[k]))), 0);
+      return { rows: [['Grid', `${d.step}° over the sea (${sea.toLocaleString()} points)`], ['Fastest at a grid point', `${(fast * 3.6).toFixed(1)} km/h (${(fast * 1.944).toFixed(1)} knots)`], ['Updated', new Date(d.generatedAt).toUTCString()], ['Drawn', `${OCEAN_SPEEDUP}× faster than the wind streaks, so the slow sea can be seen moving`], ['Source', 'Copernicus Marine SMOC currents and Météo-France sea temperature, through the Open-Meteo marine API (CC BY 4.0)']] };
+    },
+    learn: {
+      what: 'Streaks drift with the sea’s surface current today; their colour is the water temperature there, from ice-cold blue (−2 °C) through teal and sand to warm coral (31 °C), and faster water is brighter. Find the Gulf Stream carrying warm water from Florida towards Europe, the Kuroshio off Japan, the Agulhas round South Africa and the cold Humboldt current up the coast of Peru and Chile.',
+      how: 'Once a day, while the site deploys, a script asks the Open-Meteo marine API for the current at about 4,400 sea points on a 3° grid. The currents come from Copernicus Marine’s Surface Merged Ocean Currents (SMOC: the ocean model’s flow plus tides and wave drift), the temperature from Météo-France’s ocean forecast, both about 8 km apart. Your browser interpolates between the grid points, so narrow currents and eddies come out wider and smoother than they are; the NASA satellite overlay “Sea surface temperature” shows the water temperature at 1 km.',
+      try: 'Turn on Wind and temperature now too: the trade winds and the westerlies drive the big circular gyres you see in each ocean.',
+      refs: ['openmeteomarine', 'smoc'],
+    },
+    grid: () => O, sampleAt: (lat, lng) => (O ? oceanAt(lat, lng) : null),
+  };
+}

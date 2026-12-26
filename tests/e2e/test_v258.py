@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.76');localStorage.setItem('gia-theme','dark')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.96');localStorage.setItem('gia-theme','dark')}catch(e){}"
 # A street (local metres, 51.5° N): houses with each roof shape and some with none, houses turned a little, flats,
 # an office block and a tower, so every roof path is drawn.
 def street():
@@ -35,7 +35,7 @@ with sync_playwright() as p:
     pg.on('console', lambda m: shader.append(m.text[:200]) if 'Shader Error' in m.text or 'not compiled' in m.text else None)
     pg.goto('http://localhost:8765/app/#@20,80,3.2&l=', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.globe", timeout=60000); pg.wait_for_timeout(1500)
-    check('version 2.76', pg.evaluate("() => gia.VERSION")=='2.76')
+    check('version 2.78', pg.evaluate("() => gia.VERSION")=='2.96')
     # ---- every key on one sheet
     pg.keyboard.press('?')
     sheet=pg.evaluate("() => { const k = document.querySelector('#keys'); return k && { open: !k.hidden, rows: k.querySelectorAll('dt').length, groups: [...k.querySelectorAll('h3')].map((h) => h.textContent), keys: [...k.querySelectorAll('dt kbd')].map((x) => x.textContent), focus: k.contains(document.activeElement) }; }")
@@ -95,7 +95,7 @@ with sync_playwright() as p:
       const hp = w.roofPlanes({ ...g, shape: 'hipped' }); out.hEnd = z(hp, 0, 4); out.hRidge = z(hp, 6, 4) - g.rh;
       return out; }""")
     check('the smallest box around a turned footprint is found (12 × 8 m)', abs(r['L']-12)<0.01 and abs(r['W']-8)<0.01 and r['fill']>0.99, r)
-    check('mapped roof shapes are drawn as mapped; dome stays flat; houses with none get gabled or hipped', r['gabled']=='gabled' and r['hipped']=='hipped' and r['pyramidal']=='pyramidal' and r['skillion']=='skillion' and r['dome']=='flat' and r['none']=='gabled' and r['noneHigh']=='hipped', r)
+    check('mapped roof shapes are drawn as mapped; a dome is drawn as a dome (v2.79; flat before); houses with none get gabled or hipped', r['gabled']=='gabled' and r['hipped']=='hipped' and r['pyramidal']=='pyramidal' and r['skillion']=='skillion' and r['dome']=='dome' and r['none']=='gabled' and r['noneHigh']=='hipped', r)
     check('…an office with no tag keeps a flat roof, an L-shaped house too, and roof:height is honoured', r['office']=='flat' and r['lshape']=='flat' and abs(r['mapped']-2.5)<1e-9, r)
     check('a gable’s ridge runs along the middle at full height, its eaves and gable end where they should be', abs(r['gRidge'])<1e-9 and abs(r['gEave'])<1e-9 and abs(r['gEnd'])<1e-9 and abs(r['hRidge'])<1e-9 and abs(r['hEnd'])<1e-9, r)
     city=pg.evaluate("""async (els) => { const { THREE } = await import('/app/vendor/vendor.min.mjs'); const w = await import('/app/js/world.js');
@@ -107,7 +107,7 @@ with sync_playwright() as p:
       world.update({ night: 0, camLocal: cam.position, sunLocal: new THREE.Vector3(-0.5, -0.7, 0.55), haze: 2500, hour: 12 }); r.render(sc, cam);
       const gl = r.getContext(); const at = (x, y) => { const px = new Uint8Array(4); gl.readPixels(x, 600 - y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return [...px].slice(0, 3); };
       return { ...world.stats(), wall: at(550, 380), ground: at(600, 560) }; }""", street())
-    check('the drawn street: 14 pitched roofs on the houses, the dome-tagged one flat', city['buildings']==18 and city['pitched']==14 and city['homes']==15, city)
+    check('the drawn street: 14 pitched roofs on the houses, the dome-tagged one not pitched', city['buildings']==18 and city['pitched']==14 and city['homes']==15, city)
     check('…plant on the big flat roofs and a lift room on the tower', city['plant']>=3, city)
     check('the drawn buildings show up (a house wall in front of the camera, not the grey ground)', sum(abs(x-y) for x,y in zip(city['wall'], city['ground']))>60, (city['wall'], city['ground']))
     pg.screenshot(path=os.path.join(SHOTS, 'v258-roofs.png'), clip={'x':0,'y':0,'width':1200,'height':600})

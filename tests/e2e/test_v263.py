@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.76');localStorage.setItem('gia-theme','dark')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.96');localStorage.setItem('gia-theme','dark')}catch(e){}"
 LA=51.5; LO=-0.1
 def way(els, tags, pts):
     els.append({'type':'way','id':len(els)+10,'tags':tags,'geometry':[{'lat':LA+y/111320,'lon':LO+x/(111320*0.6225)} for x,y in pts+[pts[0]]]})
@@ -41,7 +41,7 @@ with sync_playwright() as p:
     pg.on('console', lambda m: shader.append(m.text[:200]) if 'Shader Error' in m.text or 'not compiled' in m.text else None)
     pg.goto('http://localhost:8765/app/#@20,80,3.2&l=', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.globe && gia.sunclock", timeout=60000); pg.wait_for_timeout(1500)
-    check('version 2.76', pg.evaluate("() => gia.VERSION")=='2.76')
+    check('version 2.78', pg.evaluate("() => gia.VERSION")=='2.96')
     # ---- buildings shade each other
     PTS=[[-15,25],[-35,-15],[-17,27]]
     off=pg.evaluate(RENDER, [street(), SE, False, PTS])

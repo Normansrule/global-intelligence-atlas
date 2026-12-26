@@ -15,7 +15,7 @@ def axe(pg, ctx):
     except Exception: pass
     pg.evaluate(AXE)
     return pg.evaluate("async () => (await axe.run(%s, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'] }, resultTypes: ['violations'] })).violations.map((v) => v.id + ' ' + v.nodes.length + ' ' + v.nodes[0].target.join(' ') + ' ' + (v.nodes[0].any[0]?.message ?? '').slice(0, 110))" % ctx)
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.76');if(!sessionStorage.getItem('t275')){localStorage.setItem('gia-theme','dark');localStorage.removeItem('gia-studio');localStorage.removeItem('gia-lang');sessionStorage.setItem('t275','1')}}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.96');if(!sessionStorage.getItem('t275')){localStorage.setItem('gia-theme','dark');localStorage.removeItem('gia-studio');localStorage.removeItem('gia-lang');sessionStorage.setItem('t275','1')}}catch(e){}"
 RAIL="() => [...document.querySelectorAll('.rail button span')].map((e) => e.textContent.trim())"
 READY="() => window.gia && gia.boot && gia.boot.stats().gone"
 TOOLS="() => document.querySelector('.rail button[data-section=\"tools\"]').click()"
@@ -25,7 +25,7 @@ with sync_playwright() as p:
     ctx=b.new_context(viewport={'width':1440,'height':900}, locale='en-GB'); pg=ctx.new_page(); pg.route('**/*', handler); pg.add_init_script(INIT)
     pg.on('pageerror', lambda e: errors.append(str(e)))
     pg.goto('http://localhost:8765/app/#@30,10,2.2', wait_until='commit'); pg.wait_for_function(READY, timeout=90000); pg.wait_for_timeout(1500)
-    check('version 2.76', pg.evaluate("() => gia.VERSION")=='2.76')
+    check('version 2.78', pg.evaluate("() => gia.VERSION")=='2.96')
     check('English by default: the page says so, the sections are in English and the language module is not even loaded', pg.evaluate("() => document.documentElement.lang")=='en' and pg.evaluate(RAIL)[:5]==['Layers', 'Map', 'Live', 'Explore', 'Tools'] and pg.evaluate("() => !window.gia.i18n"), pg.evaluate(RAIL))
     # ---- choose Spanish in Style studio
     pg.evaluate(TOOLS); pg.wait_for_function("() => document.querySelector('[data-tool=\"studio\"]')", timeout=30000)
@@ -37,7 +37,7 @@ with sync_playwright() as p:
     pg.wait_for_function(READY, timeout=90000); pg.wait_for_function("() => window.gia.i18n && gia.i18n.count > 50", timeout=30000); pg.wait_for_timeout(800)
     check('choosing Español is kept and the page comes back in Spanish (lang="es")', pg.evaluate("() => localStorage.getItem('gia-lang')")=='es' and pg.evaluate("() => document.documentElement.lang")=='es' and pg.evaluate("() => gia.i18n.lang")=='es')
     rail=pg.evaluate(RAIL)
-    check('the sections: Capas, Mapa, En vivo, Explorar, Herramientas, Noticias, Inteligencia, Guardados, Acerca de', rail==['Capas', 'Mapa', 'En vivo', 'Explorar', 'Herramientas', 'Noticias', 'Inteligencia', 'Guardados', 'Acerca de'], rail)
+    check('the sections: Capas, Mapa, En vivo, Explorar, Herramientas, Simular, Noticias, Inteligencia, Guardados, Acerca de', rail==['Capas', 'Mapa', 'En vivo', 'Explorar', 'Herramientas', 'Simular', 'Noticias', 'Inteligencia', 'Guardados', 'Acerca de'], rail)
     fr=pg.evaluate("() => ({ search: document.querySelector('.topbar input')?.placeholder, layers: [...document.querySelectorAll('#sect-layers, .drawer')].map((e) => e.innerText).join(' '), name: document.querySelector('.topbar')?.innerText })")
     check('the search box, the layers and their groups are in Spanish; the atlas keeps its name', fr['search'].startswith('Busca un lugar') and 'Terremotos' in fr['layers'] and 'Vuelos en vivo' in fr['layers'] and 'Global Intelligence Atlas' in fr['name'], (fr['search'], fr['layers'][:300]))
     pg.evaluate(TOOLS); pg.wait_for_function("() => /Herramientas/.test(document.querySelector('#sect-tools, .drawer h2')?.closest('.drawer, body').innerText)", timeout=30000); pg.wait_for_timeout(600)
@@ -70,7 +70,7 @@ with sync_playwright() as p:
     b.close()
     # ---- by itself for a browser set to Spanish; a saved choice of English wins
     b2=p.chromium.launch(args=ARGS); ctx2=b2.new_context(viewport={'width':1280,'height':800}, locale='es-MX')
-    pg2=ctx2.new_page(); pg2.route('**/*', handler); pg2.add_init_script("try{localStorage.setItem('global-intelligence-atlas-version','2.76');if(!sessionStorage.getItem('t')){localStorage.removeItem('gia-lang');sessionStorage.setItem('t','1')}}catch(e){}")
+    pg2=ctx2.new_page(); pg2.route('**/*', handler); pg2.add_init_script("try{localStorage.setItem('global-intelligence-atlas-version','2.96');if(!sessionStorage.getItem('t')){localStorage.removeItem('gia-lang');sessionStorage.setItem('t','1')}}catch(e){}")
     pg2.on('pageerror', lambda e: errors.append(str(e)))
     pg2.goto('http://localhost:8765/app/', wait_until='commit'); pg2.wait_for_function("() => window.gia && gia.globe && gia.i18n && gia.i18n.count > 30", timeout=90000)
     check('a browser set to Spanish (es-MX) gets Spanish without choosing', pg2.evaluate("() => document.documentElement.lang")=='es' and pg2.evaluate(RAIL)[0]=='Capas', pg2.evaluate(RAIL))
@@ -78,7 +78,7 @@ with sync_playwright() as p:
     check('unless English was chosen', pg2.evaluate("() => document.documentElement.lang")=='en' and pg2.evaluate(RAIL)[0]=='Layers')
     # ---- French, German and Portuguese: each by its browser, the sections named, every name inside its button
     for loc, lang, first, tools in [('fr-FR', 'fr', 'Calques', 'Outils'), ('de-AT', 'de', 'Ebenen', 'Werkzeuge'), ('pt-BR', 'pt', 'Camadas', 'Ferramentas')]:
-        c3=b2.new_context(viewport={'width':1280,'height':800}, locale=loc); pg3=c3.new_page(); pg3.route('**/*', handler); pg3.add_init_script("try{localStorage.setItem('global-intelligence-atlas-version','2.76')}catch(e){}")
+        c3=b2.new_context(viewport={'width':1280,'height':800}, locale=loc); pg3=c3.new_page(); pg3.route('**/*', handler); pg3.add_init_script("try{localStorage.setItem('global-intelligence-atlas-version','2.96')}catch(e){}")
         pg3.on('pageerror', lambda e: errors.append(str(e)))
         pg3.goto('http://localhost:8765/app/', wait_until='commit'); pg3.wait_for_function("() => window.gia && gia.globe && gia.i18n && gia.i18n.count > 30", timeout=90000); pg3.wait_for_timeout(600)
         r3=pg3.evaluate(RAIL); fit=pg3.evaluate("() => [...document.querySelectorAll('.rail button')].map((b) => [b.scrollWidth, b.clientWidth])")

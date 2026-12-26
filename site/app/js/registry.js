@@ -23,7 +23,7 @@ import { crimeLayer } from './crime.js';
 import { webcamsLayer } from './worldcams.js';
 import { powerLayer, internetLayer, radioLayer, shipsLayer, overlayLayer } from './networks.js';
 import { launchesLayer, alertsLayer } from './launches.js';
-import { windLayer } from './wind.js';
+import { windLayer, oceanLayer } from './wind.js';
 import { skyLayer } from './skyfx.js';
 import { moonLayer } from './moon.js';
 import { planetsLayer } from './cosmos.js';
@@ -36,7 +36,12 @@ import { housePricesLayer, homeValuesLayer, propertySalesLayer, exportsLayer, in
 import { worldRadioLayer, transitLayer, bikeLayer, drawingsLayer } from './gevtools.js';
 import { damsLayer } from './dams.js'; // v2.43
 import { shipwrecksLayer } from './shipwrecks.js'; // v2.44
+import { spaceWeatherLayer } from './spaceweather.js'; // v2.88
+import { faaDelaysLayer } from './faadelays.js'; // v2.89
+import { riversLayer } from './rivers.js'; // v2.90
+import { smokeLayer } from './smoke.js'; // v2.96
 import { homesLayer } from './homes.js'; // v2.73
+import { parkingLayer } from './parking.js'; // v2.87
 import { SOURCES } from './sources.js';
 
 /** Groups the registry adds to the core ones, with the index they take. */
@@ -45,6 +50,9 @@ export const EXTRA_GROUPS = [[1, { id: 'cams', label: 'Cameras' }], [3, { id: 'p
 /** Layers added on top of layers.js, in order: make(api, ctx) returns the layer, after names the layer it follows. */
 export const REGISTRY = [
   { make: (api) => flightsLayer(api), after: 'events' },
+  { make: () => spaceWeatherLayer, after: 'aurora' }, // v2.88 space weather now (NOAA scales, solar wind, flares)
+  { make: () => faaDelaysLayer, after: 'aircraft' }, // v2.89 US airport delays (FAA National Airspace System status)
+  { make: () => riversLayer, after: 'events' }, // v2.90 river levels and flood gauges (NWS National Water Prediction Service)
   { make: (api) => camerasLayer(api), after: 'aurora' },
   { make: (api) => webcamsLayer(api), after: 'cameras' },
   { make: (api) => alprLayer(api), after: 'webcams' },
@@ -69,8 +77,10 @@ export const REGISTRY = [
   { make: (api) => airspaceLayer(api), after: 'aircraft' },
   { make: (api) => gnssLayer(api), after: 'airspace' },
   { make: (api) => windLayer(api), after: 'grid' },
+  { make: (api) => oceanLayer(api), after: 'wind' }, // v2.82 ocean currents and sea temperature (wind.js)
   { make: (api) => skyLayer(api), after: 'wind' },
   { make: (api) => airLayer(api), after: 'sky' }, // v2.15 air quality (airquality.js)
+  { make: (api) => smokeLayer(api), after: 'air' }, // v2.96 smoke and dust forecast (CAMS via Open-Meteo, smoke.json)
   { make: () => moonLayer, after: 'sun' },
   { make: () => planetsLayer, after: 'moon' },
   { make: (api) => firesLayer(api), after: 'events' },
@@ -88,6 +98,7 @@ export const REGISTRY = [
   { make: (api) => homeValuesLayer(api), after: 'houseprices' },
   { make: (api) => propertySalesLayer(api), after: 'homevalues' },
   { make: (api) => homesLayer(api), after: 'homevalues' }, // v2.73 homes for sale and sold, as price tags (homes.js)
+  { make: (api) => parkingLayer(api), after: 'homes' }, // v2.87 car parks, how full (parking.js)
   { make: (api) => exportsLayer(api), after: 'propsales' },
   { make: (api) => industryLayer(api), after: 'exports' },
   { make: (api) => osmWorksLayer(api), after: 'industry' },

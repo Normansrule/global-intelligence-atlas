@@ -18,7 +18,7 @@
   --ochre: #835607;       /* Isotype ochre: warnings, time travel */
   --ok: #256a5c; --warn: #835607; --danger: #a8322a; --danger-ink: #a8322a;
   --shadow: 0 12px 32px rgba(60, 45, 20, 0.16);
-  --globe-bg: #e6dece;
+  --globe-bg: #03060d; /* v2.78 space behind the Earth in every theme */
   color-scheme: light;
   --display: 'Jost', 'Futura', 'Century Gothic', 'Trebuchet MS', sans-serif;
   --body: 'Atkinson Hyperlegible', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
@@ -35,12 +35,12 @@
   --ground: #0b1524; --chrome: #0f1b2d; --panel: #13233a; --sunk: #1a2e48; --line: #29425f;
   --ink: #eaeef4; --ink-2: #a7b5c6; --accent: #93b6ff; --on-accent: #0b1524; --accent-2: #72d2be;
   --red: #ff8270; --ochre: #f2b84b; --ok: #72d2be; --warn: #f2b84b; --danger: #ff8270; --danger-ink: #ffb8aa;
-  --shadow: 0 16px 44px rgba(2, 8, 18, 0.6); --globe-bg: #070f1b; color-scheme: dark; } }
+  --shadow: 0 16px 44px rgba(2, 8, 18, 0.6); --globe-bg: #03060d; color-scheme: dark; } }
 :root[data-theme='dark'] {
   --ground: #0b1524; --chrome: #0f1b2d; --panel: #13233a; --sunk: #1a2e48; --line: #29425f;
   --ink: #eaeef4; --ink-2: #a7b5c6; --accent: #93b6ff; --on-accent: #0b1524; --accent-2: #72d2be;
   --red: #ff8270; --ochre: #f2b84b; --ok: #72d2be; --warn: #f2b84b; --danger: #ff8270; --danger-ink: #ffb8aa;
-  --shadow: 0 16px 44px rgba(2, 8, 18, 0.6); --globe-bg: #070f1b; color-scheme: dark; }
+  --shadow: 0 16px 44px rgba(2, 8, 18, 0.6); --globe-bg: #03060d; color-scheme: dark; }
 :root { --accent-dim: color-mix(in srgb, var(--accent) 13%, transparent); --hover: color-mix(in srgb, var(--ink) 5%, transparent); }
 ::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); color: var(--ink); }
 html { scrollbar-color: var(--line) transparent; scrollbar-width: thin; }
@@ -2023,3 +2023,100 @@ body.peg-dragging #globe { cursor: copy; }
 
 /* v2.75 Spanish: the section names are longer ("Herramientas"), so the rail's labels are a little smaller */
 html:not([lang='en']) .rail button { font-size: 10px; letter-spacing: -0.03em; padding-inline: 0; }
+
+/* v2.78 Earth and space, two views: zoomed far out the Earth's pins, labels and pop-ups fade away (main.js farEarth) */
+body[data-far-earth] :is(#globe .scene-container > div:not(.scene-nav-info, .float-tooltip-kap, .city-lens), .hovertip, .pinx, .scene-tooltip) { opacity: 0; pointer-events: none; transition: opacity 0.35s ease; }
+#globe .scene-container > div:not(.scene-nav-info, .float-tooltip-kap, .city-lens) { transition: opacity 0.35s ease; }
+/* v2.78 out in space the Earth's own controls step aside: its base map and its spin */
+body.in-space :is(#view-btn, #spin) { display: none; }
+/* v2.78 Clean view (H): the globe edge to edge, every panel and bar put away; the toast that says how to come back stays */
+body.clean-view :is(.topbar, .rail, .drawer, #notes, .statusbar, .stage .ticker, .stage .mapctl, #hud, .fx-hud, .fx-now, #crumbs, #sunclock, .radar, .fw-dock, #scalebar, .skip) { display: none !important; }
+body.clean-view .stage { inset: 0 !important; }
+/* v2.80 Before and after (beforeafter.js): two days of NASA satellite pictures under a slider, over the stage */
+.ba { position: absolute; inset: 0; z-index: 30; display: grid; grid-template-rows: auto 1fr auto; background: #03060d; color: #e9eef2; }
+.ba[hidden] { display: none; }
+.ba-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 14px; background: rgba(7, 14, 23, 0.94); border-bottom: 1px solid rgba(255, 255, 255, 0.1); font-size: var(--fs-caption); }
+.ba-bar label { display: inline-flex; align-items: center; gap: 6px; color: #9db0bf; }
+.ba-bar input, .ba-bar select { background: #0d1824; color: #e9eef2; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 6px; padding: 4px 6px; font: inherit; color-scheme: dark; }
+.ba-title { font-size: 15px; letter-spacing: 0.02em; margin-right: 6px; }
+.ba-tools { margin-left: auto; display: inline-flex; gap: 6px; }
+.ba-tools .btn { color: #e9eef2; border-color: rgba(255, 255, 255, 0.2); min-width: 36px; }
+.ba-view { position: relative; overflow: hidden; touch-action: none; cursor: ew-resize; background: repeating-linear-gradient(45deg, #070d16 0 10px, #0a121d 10px 20px); }
+.ba-side { position: absolute; inset: 0; }
+.ba-side img { position: absolute; width: 256px; height: 256px; user-select: none; -webkit-user-drag: none; }
+.ba-side img.miss { visibility: hidden; }
+.ba-rule { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: #f2f6f9; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 0 14px rgba(0, 0, 0, 0.6); pointer-events: none; }
+.ba-rule i { position: absolute; top: 50%; left: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: rgba(7, 14, 23, 0.9); border: 2px solid #f2f6f9; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6); }
+.ba-rule i::before, .ba-rule i::after { content: ''; position: absolute; top: 50%; margin-top: -5px; border: 5px solid transparent; }
+.ba-rule i::before { left: 4px; border-right-color: #f2f6f9; } .ba-rule i::after { right: 4px; border-left-color: #f2f6f9; }
+.ba-tag { position: absolute; top: 12px; padding: 4px 10px; border-radius: 5px; background: rgba(7, 14, 23, 0.82); border: 1px solid rgba(255, 255, 255, 0.14); font-size: var(--fs-caption); font-weight: 600; pointer-events: none; }
+.ba-tag-a { left: 12px; } .ba-tag-b { right: 12px; }
+.ba-range { position: absolute; left: 0; right: 0; bottom: 10px; width: calc(100% - 24px); margin: 0 12px; opacity: 0; height: 28px; cursor: ew-resize; }
+.ba-view:has(.ba-range:focus-visible) .ba-rule i { outline: 3px solid #9fe6ff; outline-offset: 3px; }
+.ba-foot { padding: 8px 14px; font-size: var(--fs-micro); color: #9db0bf; background: rgba(7, 14, 23, 0.94); border-top: 1px solid rgba(255, 255, 255, 0.1); }
+.ba-foot a { color: #9fe6ff; }
+
+/* v2.86 elevation profile on the Measure card (profile.js) */
+.pin.pf-here { width: 12px; height: 12px; border-width: 2px; background: #f1e6cc; box-shadow: 0 0 0 2px #e3b55b; }
+.pf-wait { margin: 10px 0; padding: 12px; border-radius: 10px; background: color-mix(in srgb, var(--ink, #e9eef2) 6%, transparent); font-size: 0.86rem; opacity: 0.8; }
+.pf { margin: 12px 0; padding: 10px 10px 4px; border-radius: 12px; background: linear-gradient(180deg, rgba(8, 18, 30, 0.92), rgba(4, 10, 18, 0.96)); color: #e9eef2; }
+.pf-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 0.84rem; margin-bottom: 4px; }
+.pf-read { font-variant-numeric: tabular-nums; color: #f1e6cc; font-size: 0.8rem; text-align: right; }
+.pf-svg { display: block; touch-action: none; cursor: crosshair; border-radius: 6px; }
+.pf-svg:focus-visible { outline: 2px solid #e3b55b; outline-offset: 2px; }
+.pf-svg text { fill: #b9c4cf; font-size: 9px; font-family: inherit; }
+.pf-svg .pf-grid { stroke: rgba(233, 238, 242, 0.12); stroke-width: 0.6; }
+.pf-svg .pf-cursor { stroke: #e3b55b; stroke-width: 1; }
+.pf-svg .pf-dot { fill: #f1e6cc; stroke: #e3b55b; stroke-width: 1.5; }
+.pf .rows { margin-top: 8px; }
+.pf .muted { font-size: 0.74rem; color: #9fb0bf; }
+.pf .rows dt { color: #b9c4cf; }
+.pf .rows dd { color: #eef2f5; }
+
+/* v2.88 space weather now (spaceweather.js) */
+.sw-badges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 10px; }
+.sw-badge { display: flex; flex-direction: column; gap: 2px; padding: 10px 10px 8px; border-radius: 12px; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 26%, #08121e), #060d16); border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); color: #eef2f5; }
+.sw-badge b { font-size: 1.5rem; line-height: 1; color: var(--c); font-variant-numeric: tabular-nums; }
+.sw-badge span { font-size: 0.74rem; color: #c9d3dc; }
+.sw-out .sw-badge { display: inline-flex; flex-direction: row; padding: 2px 8px; border-radius: 8px; }
+.sw-out .sw-badge b { font-size: 0.9rem; }
+.sw-plain { margin: 0 0 10px; padding-left: 1.1em; font-size: 0.88rem; }
+.sw-plain li { margin: 3px 0; }
+.sw-spark { display: block; margin: 2px 0 8px; padding: 6px; border-radius: 8px; background: #08121e; }
+.sw-spark text { fill: #b9c4cf; font-size: 9px; font-family: inherit; }
+.sw-spark .sw-zero { stroke: rgba(233, 238, 242, 0.35); stroke-width: 0.6; stroke-dasharray: 3 3; }
+.sw-out { width: 100%; border-collapse: collapse; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.sw-out th, .sw-out td { padding: 4px 6px; text-align: left; border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+.sw-out thead th { font-weight: 600; font-size: 0.72rem; opacity: 0.8; }
+
+/* v2.89 US airport delays (faadelays.js) */
+.faa-row { display: grid; gap: 2px; margin: 0 0 8px; padding: 10px 12px; border-radius: 10px; border-left: 4px solid var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
+.faa-row b { color: color-mix(in srgb, var(--c) 70%, currentColor); }
+.faa-row small { opacity: 0.8; }
+
+/* v2.91 tools easy to reach: a box to find one, the last ones used, the Simulate section with the three simulators large */
+.tool-filter { position: sticky; top: 0; z-index: 2; display: flex; gap: 8px; align-items: center; margin: -4px 0 10px; padding: 6px 0; background: var(--panel); }
+.tool-filter input { flex: 1; min-width: 0; padding: 8px 12px; background: var(--ground); border: 1px solid var(--line); border-radius: var(--r-panel); color: var(--ink); }
+.tool-filter input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tool b kbd { margin-left: 4px; padding: 0 5px; border: 1px solid var(--line); border-radius: 4px; font: 600 11px/1.5 var(--mono, ui-monospace, monospace); color: var(--ink-2); background: var(--ground); vertical-align: 1px; }
+.tool-recent .tool { background: var(--accent-dim); }
+.tf-none { margin: 8px 2px; }
+.sim-edu { margin: 0 0 10px; font-size: var(--fs-caption); }
+.simgrid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
+.tool.sim-big { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 14px; row-gap: 2px; align-items: center; padding: 14px 16px; border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%), var(--hover); }
+.tool.sim-big .glyph, .tool.sim-big > svg { grid-row: 1 / 3; }
+.tool.sim-big b { font-size: 16px; }
+.tool.sim-big:hover { transform: translateY(-1px); box-shadow: 0 6px 22px -12px var(--accent); }
+@media (prefers-reduced-motion: reduce) { .tool.sim-big:hover { transform: none; } }
+/* phones: ten sections do not fit the tab bar, so Saved moves into Tools (Share and keep, Saved views) */
+@media (max-width: 860px) { .rail button[data-section='saved'] { display: none; } }
+/* v2.90 river levels and flood gauges */
+.rv-words { font-weight: 600; margin: 4px 0 6px; }
+.rv-hydro { width: 100%; height: auto; display: block; margin: 4px 0 8px; color: currentColor; }
+.rv-hydro .rv-axis text { font-size: 9px; fill: currentColor; opacity: 0.7; }
+.rv-stages { border-collapse: collapse; margin: 4px 0 8px; font-size: 0.92em; }
+.rv-stages td { padding: 2px 10px 2px 0; }
+.rv-stages i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+
+/* v2.96 smoke and dust forecast */
+.sm-bars { width: 100%; height: auto; display: block; margin: 4px 0 6px; }

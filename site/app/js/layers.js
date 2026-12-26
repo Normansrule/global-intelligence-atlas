@@ -42,6 +42,7 @@ function countryCcByName(name) {
 }
 const lonLatToLatLng = (pts) => pts.map(([lng, lat]) => [lat, lng]);
 const wiki = (q) => ({ label: 'Wikipedia', url: `https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(q)}` });
+const UCDP_LINK = { label: 'UCDP', url: 'https://ucdp.uu.se/' }; // v2.95: conflict zones and watch regions from its events
 
 let WM = null; // World Monitor static bundle
 let PLANTS = null;
@@ -393,7 +394,7 @@ export const LAYERS = [
       if (!cs._fat) {
         // open data (TeleGeography) splits a cable into several parts; each part is one line pointing at the same cable
         const lines = cs.flatMap((c) => (c.parts ?? [c.points]).map((pts) => [c, pts]));
-        cs._fat = ctx.fatLines(lines.map(([c, pts]) => ({ pts: lonLatToLatLng(pts), color: c.major ? '#6fcab9' : '#3f8a7e', width: c.major ? 1.6 : 1.1, alt: 0.0025 })), { farOpacity: 0.4 });
+        cs._fat = ctx.fatLines(lines.map(([c, pts]) => ({ pts: lonLatToLatLng(pts), color: c.major ? '#63b8aa' : '#3a7d73', width: c.major ? 1.3 : 0.85, alt: 0.0025 })), { farOpacity: 0.26 }); // v2.78 finer and quieter from afar
         cs._set = { segs: cs._fat.segs, items: lines.map(([c]) => ({ ref: { layer: 'cables', d: c }, tip: tip(c.name, c.rfsYear ? `in service ${c.rfsYear}` : c.planned ? 'planned' : 'submarine cable') })) };
       }
       const sel = window.gia?.state?.selected; const open = sel?.layer === 'cables' ? cableOverlay(ctx, sel) : null; // the open cable page (cabledetail.js)
@@ -512,14 +513,14 @@ export const LAYERS = [
     learn: { what: 'Ports of the world: with open data on, every large, medium and small harbour in the U.S. National Geospatial-Intelligence Agency’s World Port Index, sized by harbour size; otherwise World Monitor’s list of the biggest container, oil, LNG and bulk ports. Click one for its port page: the waves, wind and water temperature now, the tide over three days with the next high and low water, a cut-away of its depths showing which of nine typical ships can get in, what limits entry, the cargo it handles and its heaviest lift, the live ships in port now and the nearest airports.', how: 'The World Port Index (Pub. 150) is a U.S. Government publication for mariners, in the public domain. World Monitor’s list was curated from port-authority statistics.', try: 'Notice how many large harbours sit on one stretch of coast between Shanghai and Singapore, then click one and pick the very large crude carrier: only a few hundred ports in the world are deep enough for it.', refs: ['ngawpi', 'openmeteomarine', 'wmocodes', 'worldmonitor'] },
   },
   {
-    id: 'datacenters', pin: 'chip', group: 'infra', label: 'AI data centres', swatch: '#b7a3ff', on: false, sources: ['worldmonitor', 'wri', 'nvdgx', 'nvl72', 'uptime', 'eiahome'],
-    async load() { return (await worldMonitorData()).datacenters; },
+    id: 'datacenters', pin: 'chip', group: 'infra', label: 'AI data centres', swatch: '#b7a3ff', on: false, sources: ['worldmonitor', 'epochdc', 'nominatim', 'wri', 'nvdgx', 'nvl72', 'uptime', 'eiahome'],
+    async load() { return infraData('datacenters', async () => (await worldMonitorData()).datacenters); },
     channels(ds, ctx) { const open = ctx ? infraOverlay(ctx, 'datacenters', window.gia?.state?.selected) : { custom: [] }; // the open data-centre page (infradetail.js)
-      return { ...(open.custom.length ? { custom: open.custom } : {}), points: ds.map((d) => point('datacenters', d, d.lat, d.lon, d.status !== 'planned' ? '#b7a3ff' : 'rgba(183,163,255,0.55)', 0.16 + Math.min(0.35, Math.log10((d.chipCount ?? 1000) + 1) * 0.05), 0.01 + Math.min(0.12, (d.chipCount ?? 0) / 4e6), tip(d.name, `${d.owner ?? ''} · ${d.status}`))) }; },
+      return { ...(open.custom.length ? { custom: open.custom } : {}), points: ds.map((d) => point('datacenters', d, d.lat, d.lon, d.status !== 'planned' ? '#b7a3ff' : 'rgba(183,163,255,0.55)', 0.16 + Math.min(0.35, Math.log10((d.chipCount ?? d.h100e ?? 1000) + 1) * 0.05), 0.01 + Math.min(0.12, (d.chipCount ?? d.h100e ?? 0) / 4e6), tip(d.name, `${d.owner ?? ''} · ${d.status}`))) }; },
     describe(d) { const gi = window.gia; return { title: d.name, sub: `${d.owner ?? ''} · ${d.country}`,
       /** The data-centre page: the power its chips need as homes and reactors, power stations near it, its owners' other sites (infradetail.js). */
-      html: dcHtml(d), async fill(stillOpen) { await dcFill(d, { data: gi.state.data, wm: await worldMonitorData(), plants: powerPlants, stillOpen, refresh: () => gi.refreshLayer('datacenters', { soft: true }) }); }, rows: [['Status', d.status], ['Accelerators', d.chipType ?? '—'], ['Chip count', d.chipCount ? d.chipCount.toLocaleString() : '—']], body: 'Large AI clusters are measured in accelerators and in grid power: a 100,000-GPU site draws on the order of 150 MW, as much electricity as more than 100,000 homes.' }; },
-    learn: { what: 'Announced and operating AI compute clusters from World Monitor. Bar height scales with chip count.', how: 'Compiled from company announcements and press reports; planned sites are faded.', try: 'Turn on Pipelines and Nuclear sites too — compute follows cheap, reliable power.', refs: ['worldmonitor'] },
+      html: dcHtml(d), async fill(stillOpen) { await dcFill(d, { data: gi.state.data, wm: await worldMonitorData(), plants: powerPlants, stillOpen, refresh: () => gi.refreshLayer('datacenters', { soft: true }) }); }, rows: d.src === 'epoch' ? [['Status', d.status], ['Chips', d.chipType ?? '—'], ['H100 equivalents', d.h100e ? d.h100e.toLocaleString() : '—'], ['Power now', d.powerMW ? `${d.powerMW.toLocaleString()} MW` : '—'], ['Placed at', d.placed === 'address' ? 'its address' : 'its town (address not found)']] : [['Status', d.status], ['Accelerators', d.chipType ?? '—'], ['Chip count', d.chipCount ? d.chipCount.toLocaleString() : '—']], body: 'Large AI clusters are measured in accelerators and in grid power: a 100,000-GPU site draws on the order of 150 MW, as much electricity as more than 100,000 homes.' }; },
+    learn: { what: 'The largest AI compute clusters. With open data on (About → Datasets), Epoch AI’s list of AI data centres, each placed by looking its address up in OpenStreetMap; otherwise World Monitor’s list. Bar height scales with chip count (in H100 equivalents for Epoch AI’s list).', how: 'Epoch AI builds its list from permits, satellite pictures and company statements and estimates each site’s chips and power; sites whose address could not be found are left off. Planned sites are faded.', try: 'Turn on Pipelines and Nuclear sites too — compute follows cheap, reliable power.', refs: ['epochdc', 'nominatim', 'worldmonitor'] },
   },
   {
     id: 'nuclear', pin: 'nuclear', group: 'infra', label: 'Nuclear sites', swatch: '#9ff0c9', on: false, sources: ['worldmonitor', 'wikidata', 'iaea', 'opendata'],
@@ -569,27 +570,27 @@ export const LAYERS = [
 
   // ------------------------------------------------------------ GEOPOLITICS (World Monitor data)
   {
-    id: 'conflicts', group: 'geo', label: 'Conflict zones', swatch: '#f07a63', on: false, sources: ['worldmonitor', 'natearth', 'ourairports', 'chamberlain2007'],
-    async load() { return (await worldMonitorData()).conflicts; },
+    id: 'conflicts', group: 'geo', label: 'Conflict zones', swatch: '#f07a63', on: false, sources: ['worldmonitor', 'ucdp', 'natearth', 'ourairports', 'chamberlain2007'],
+    async load() { return infraData('conflicts', async () => (await worldMonitorData()).conflicts); },
     channels(zs) {
       return { polygons: zs.map((z) => ({ geometry: { type: 'Polygon', coordinates: [z.coords] }, cap: 'rgba(240,122,99,0.22)', side: 'rgba(240,122,99,0.12)', stroke: 'rgba(240,122,99,0.9)', alt: 0.012, tip: tip(z.name, z.intensity), ref: { layer: 'conflicts', d: z } })) };
     },
     describe(z) { const gi = window.gia; return { title: z.name, sub: `Intensity: ${z.intensity}`,
       /** The conflict-zone page: its size, the countries it covers, the people inside, the bases in and near it, what is at stake (geodetail.js). */
       html: zoneHtml(z), async fill(stillOpen) { const [cs, as] = await Promise.all([cityRows(), airportRows()]); if (stillOpen && !stillOpen()) return; zoneFill(z, { data: gi.state.data, wm: await worldMonitorData(), countryAt: gi.state.data.borders ? (a, b) => gi.countryAt(a, b) : null, features: gi.state.data.borders, cities: cs, airports: as, refresh: () => gi.refreshLayer('conflicts', { soft: true }) }); },
-      rows: [['Parties', z.parties?.join(', ') ?? '—']], body: z.description, links: [wiki(z.name)] }; },
-    learn: { what: 'Active conflict theatres as outlined in World Monitor’s static configuration. Click one for its page: how big the drawn area is against a country you know, the countries it covers, the people in the cities and towns inside it, the military bases in and near it by the power that runs them, and the nuclear plants, ports, airports, pipelines, cables and chokepoints at stake.', how: 'A hand-drawn baseline; the full World Monitor app enriches it with live event data (not available on this static site).', try: 'Turn on Chokepoints: several theatres sit beside a strategic strait.', refs: ['worldmonitor'] },
+      rows: [['Parties', z.parties?.join(', ') ?? '—'], ...(z.src === 'ucdp' ? [['Deaths', `${z.deaths.toLocaleString()} (${z.from} to ${z.to})`]] : [])], body: z.description, links: z.src === 'ucdp' ? [UCDP_LINK] : [wiki(z.name)] }; },
+    learn: { what: 'Where organised violence killed people in the last 12 months. With open data on (About → Datasets), each zone is the outline around the events the Uppsala Conflict Data Program (UCDP) recorded there; otherwise World Monitor’s hand-drawn theatres. Click one for its page: how big the drawn area is against a country you know, the countries it covers, the people in the cities and towns inside it, the military bases in and near it by the power that runs them, and the nuclear plants, ports, airports, pipelines, cables and chokepoints at stake.', how: 'UCDP’s candidate events, released monthly, are grouped on a 1° grid; touching squares in one country make a zone, kept when its events killed 100 people or more. The outline is drawn around the squares that hold 90 % of the deaths, so it shows where violence was recorded, not a front line. Intensity: high from 1,000 deaths, medium from 250.', try: 'Turn on Chokepoints: several theatres sit beside a strategic strait.', refs: ['ucdp', 'worldmonitor'] },
   },
   {
-    id: 'hotspots', pin: 'eye', group: 'geo', label: 'Watch regions', swatch: '#f07a63', on: false, sources: ['worldmonitor', 'natearth', 'ourairports'],
-    async load() { return (await worldMonitorData()).hotspots; },
+    id: 'hotspots', pin: 'eye', group: 'geo', label: 'Watch regions', swatch: '#f07a63', on: false, sources: ['worldmonitor', 'ucdp', 'natearth', 'ourairports'],
+    async load() { return infraData('hotspots', async () => (await worldMonitorData()).hotspots); },
     channels(hs, ctx) { const open = ctx ? geoOverlay(ctx, 'hotspots', window.gia?.state?.selected) : { custom: [] }; // the open watch region's 500 km ring (geodetail.js)
       return { ...(open.custom.length ? { custom: open.custom } : {}), points: hs.map((h) => point('hotspots', h, h.lat, h.lon, '#f07a63', 0.32, 0.02, tip(h.name, h.subtext))) }; },
     describe(h) { const gi = window.gia; return { title: h.name, sub: h.location,
       /** The watch-region page: everything within 500 km, and the nearest conflict (geodetail.js). */
       html: spotHtml(h), async fill(stillOpen) { const [cs, as] = await Promise.all([cityRows(), airportRows()]); if (stillOpen && !stillOpen()) return; spotFill(h, { data: gi.state.data, wm: await worldMonitorData(), countryAt: gi.state.data.borders ? (a, b) => gi.countryAt(a, b) : null, cities: cs, airports: as, refresh: () => gi.refreshLayer('hotspots', { soft: true }) }); },
-      links: [wiki(h.name)] }; },
-    learn: { what: 'Regions World Monitor tracks for geopolitical developments. Click one for its page: the countries, people, military bases and key sites within 500 km of it, and the nearest conflict zone.', how: 'Static baseline positions; in the full app their level rises with matching news volume.', try: 'Open one, then use the country card to read background on the countries involved.', refs: ['worldmonitor'] },
+      links: h.src === 'ucdp' ? [UCDP_LINK] : [wiki(h.name)] }; },
+    learn: { what: 'Places to watch. With open data on, the 30 provinces where UCDP recorded the most deaths in the last 90 days, each marked rising, falling or steady against the 90 days before; otherwise the regions World Monitor tracks. Click one for its page: the countries, people, military bases and key sites within 500 km of it, and the nearest conflict zone.', how: 'Each sits at the middle of its events, weighted by deaths. UCDP’s monthly figures are first estimates and change when it checks them again.', try: 'Open one, then use the country card to read background on the countries involved.', refs: ['ucdp', 'worldmonitor'] },
   },
 ];
 

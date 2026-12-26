@@ -2,11 +2,16 @@
 # Probes every public source and the data jobs (tools/probe-sources.mjs). When something is broken it opens a
 # GitHub issue labelled "data-health" (or comments on the one already open); when everything works again it
 # closes that issue. The same results show in the app under Tools → Data health.
+# v2.92: it also runs the atlas's own reader for each source on a live answer (site/app/js/sourcecheck.js), and runs
+# once after each publish that changes those readers, so a new feature is checked against the real service at once.
 name: Data health probe
 on:
   schedule:
     - cron: '23 6 * * 3'   # Wednesdays 06:23 UTC
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['site/app/js/sourcecheck.js', 'tools/probe-sources.mjs', '.github/workflows/health.yml']
 permissions:
   contents: read
   issues: write
@@ -20,7 +25,9 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             tools
+            site/app/js
             site/app/data/cameras.json
+            site/app/data/country-facts.json
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -28,6 +35,8 @@ jobs:
       - name: Probe every source
         id: probe
         continue-on-error: true
+        env:
+          METACULUS_TOKEN: ${{ secrets.METACULUS_TOKEN }}
         run: node tools/probe-sources.mjs "$GITHUB_REPOSITORY"
       - name: Open, update or close the data-health issue
         env:

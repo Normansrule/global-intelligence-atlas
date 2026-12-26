@@ -4,6 +4,155 @@ Release notes for Global Intelligence Atlas (GIA), newest first. Versions before
 
 ---
 
+## 🌫️ v2.96: Smoke and dust forecast
+
+- **Smoke and dust forecast (Layers, Earth science):** where wildfire smoke, haze, pollution and desert dust will be near the ground over the next four days, as a colour wash on the globe in the US air quality bands, with a time slider and Play under the layer.
+- **Worst places:** pins on the worst spots at the time shown; each opens four days of 3-hourly bars, the worst moment and plain-words advice.
+- **Data:** the Copernicus Atmosphere Monitoring Service global forecast via Open-Meteo, sampled every 4° and every 3 hours when the site is deployed (`tools/fetch-smoke.mjs`, `site/app/js/smokemath.js`).
+- **Tests:** `tests/e2e/test_v296.py` (14 checks).
+
+## ⚔️ v2.95: Open data for conflict zones, watch regions and AI data centres
+
+- **Conflict zones from recorded events (roadmap item 9):** with open data on (the default), each zone is drawn around the deadly events the Uppsala Conflict Data Program (UCDP) recorded in the last 12 months, named after its deadliest provinces, with its deaths, dates, parties and kinds of violence. 38 zones on 25 December 2026.
+- **Watch regions that follow the violence:** the 30 provinces with the most deaths in the last 90 days, each marked rising, falling, steady or new against the 90 days before.
+- **AI data centres from Epoch AI:** the largest sites with their chips in H100 equivalents, power, cost, owners and users, placed by looking each address up in OpenStreetMap; the card shows Epoch AI's power figure and says when a site is drawn at its town.
+- **Monthly job:** `tools/fetch-open-data.mjs` adds `conflicts`, `hotspots` and `datacenters` (the grouping is in `tools/open-derive.mjs`); About → Datasets still switches back to World Monitor's lists. Pipelines and trade routes stay World Monitor's (no open source with routes).
+- **Tests:** `tests/opendata295/test-derive.mjs` (24 checks) and `tests/e2e/test_v295.py` (18 checks).
+
+## ⬆️ v2.94: The desktop app updates itself
+
+- **Signed automatic updates (roadmap item 10):** the desktop app asks the latest GitHub Release for `latest.json` once a day, 20 seconds after start, and says when a newer version is ready; About → **Check for updates** shows the version, date and release notes with **Install and restart**. It installs only an update whose signature matches the public key built into the app (Tauri's updater plugin, `desktop/src-tauri/src/updates.rs`, `site/app/js/updates.js`).
+- **Switched on by the owner:** `desktop.yml` signs the release and writes `latest.json` when the `TAURI_SIGNING_PRIVATE_KEY` secret and the `GIA_UPDATER_PUBKEY` variable are set (`HANDOFF.md` section 5 has the four commands). Until then the builds are as before and the app says it does not update itself.
+- **Tests:** `tests/e2e/test_v294.py` (13 checks).
+
+## 🧰 v2.93: Code health and an up-to-date handoff guide
+
+- **Type checks (roadmap item 12):** TypeScript now checks the pure modules (the ones the Node tests import: airport delays, space weather, car parks, homes, street view, impact and outbreak simulators, Where was this? and more) on every push, with `tsconfig.check.json`. It found no bugs; the code was made type-clean with small changes (numbers from dates written as `+date`, and table types in JSDoc).
+- **Offline kit:** `offline-pack.json` lists the two files v2.92 added, so the Offline kit saves them too.
+- **Handoff guide:** `HANDOFF.md` section 6 describes the atlas as it is now (the data jobs and when they run, what has been checked against the live services and what only on stand-ins, the known gaps), section 2 records how the owner works, and section 7 lists the newest checks. Roadmap item 10 (desktop polish) is marked started: notifications, offline mode and the Offline kit are done.
+
+## 🩺 v2.92: Every source checked, live
+
+- **Check every source now (Tools → Data health):** 38 checks, one for each service the atlas reads, from space weather and airport delays to transit, homes sold, car parks and NASA. Each asks for a small live answer and reads it with the atlas's own reader for that layer or card, so a service that changed its format fails the check, not only one that is down. Services that browsers cannot read show what the live-data job last got from them.
+- **Weekly probe:** `tools/probe-sources.mjs` runs the same checks on GitHub, plus one row for each source in `outlook.json` and `parking.json` and the age of `faa-delays.json`, and opens the "data-health" issue when one fails. It also runs after a publish that changes the checks.
+- **Live data every few minutes again:** GitHub started the live-data job only about every 4 to 7 hours (14 runs from 20 to 24 December 2026), so each run now starts the next one, and starts the news and replay jobs when they are over 40 minutes old. Run the workflow with `chain=no`, or disable it, to pause.
+- **Air quality fixed:** the live-data job left `site/app/data/cities.json` out of its checkout, so the air quality step failed on every run.
+- **Readable errors:** camera feed errors in Data health show the host, not the whole address.
+- **Code:** NOAA's readers move to `site/app/js/spaceweathermath.js` so Node can run them; `site/app/js/sourcecheck.js` holds the checks.
+- **Tests:** `tests/sourcecheck292/test-sourcecheck.mjs` (19 checks) and `tests/e2e/test_v292.py` (12 checks).
+## 🎯 v2.91: Simulators and tools, one step away
+
+- **Simulate on the rail (K):** the nuclear blast, the asteroid impact and the outbreak as large cards, then eclipses, quake replay, docking with the ISS, the time machine and the future view.
+- **Find a tool:** Tools starts with a search box (other names work: nuke, meteor, pandemic) and the four tools used last; every card shows its key.
+- **Command palette:** Ctrl+K now finds every tool and leads with the simulators.
+- **Links:** `app/?tool=nuke` (asteroid, outbreak, firemap, clock …) opens a tool; with `#@lat,lng,alt` the simulator aims at that place. The home page links straight to the three simulators.
+- **No tap needed:** "Use the middle of the view" sets ground zero. Keys-only features (Where was this?, Drop in, Future view, Clean view) now have cards.
+- **Phones:** Simulate has a tab; Saved moved into Tools so every tab name still fits.
+- **Tests:** `tests/e2e/test_v291.py` (26 checks).
+
+## 🌊 v2.90: River levels and flood gauges
+
+- **River levels and floods (Layers, Live Earth):** about 12,000 US river gauges coloured by flood category (major, moderate, minor, near flood stage, below it), with forecast flooding shown before it happens and pulsing rings where rivers flood now.
+- **Each gauge's card:** the level and flow now, rising or falling, the forecast, where it stands against its flood stages in plain words, a hydrograph of the last week and the forecast with the flood bands, the forecast crest and the highest crests on record.
+- **Data:** the National Weather Service's National Water Prediction Service, collected every 15 minutes by the live-data job (`tools/fetch-live.mjs`, `site/app/js/rivermath.js`).
+- **Fix:** the desktop app may now read the FAA's airport status (needed by v2.89) and the water service.
+- **Tests:** `tests/e2e/test_v290.py` (12 checks).
+
+## 🛬 v2.89: US airport delays
+
+- **US airport delays (Layers, Live Earth):** the FAA's ground stops (red, pulsing), ground delay programs (orange, pulsing), arrival and departure delays (amber), closures (grey) and deicing (blue) as pins at US airports, each with a card in plain words: how long, why, and until when.
+- **Data:** the FAA's National Airspace System status, read every few minutes by the live-data job into `faa-delays.json` (`tools/fetch-live.mjs`, `site/app/js/faamath.js`).
+- **Tests:** `tests/e2e/test_v289.py` (11 checks).
+
+## ☀️ v2.88: Space weather now
+
+- **Space weather now (Layers, Live Earth):** NOAA's three scales right now (radio blackouts R, radiation storms S, geomagnetic storms G) in plain words, the solar wind and its north–south magnetic field over the last day, the Sun's X-rays and the biggest flare, the planetary K-index, and NOAA's outlook for the next three days.
+- **On the globe:** during a radio blackout the sunlit side is shaded, strongest where the Sun is high; during a radiation storm the polar caps are.
+- **Data:** NOAA Space Weather Prediction Center feeds, read in the browser; the readers accept NOAA's 2026 formats.
+- **Tests:** `tests/e2e/test_v288.py` (12 checks).
+
+## 🅿️ v2.87: Car parks, how busy shops and town centres are
+
+- **Car parks, how full:** Layers → Economy → **Car parks: how full (business activity)** shows about 800 to 1,000 car parks that count their own cars, coloured from empty (green) to full (red): Dresden, Freiburg, Kaiserslautern, Nuremberg and the rest of Baden-Württemberg (ParkAPI and MobiData BW), Strasbourg, Ghent and Hong Kong. A Hong Kong car park that gives free places but no size shows its free places only.
+- **Against its usual level:** click one for its free places, how full it usually is at this hour of this weekday (learned from four weeks of counts, from about two weeks on), this week against last, a week chart and the place from above (Esri World Imagery, an older picture).
+- **Measured, estimated, unknown:** counted numbers are solid; close in, OpenStreetMap car parks with no count show an estimate from at least three counting car parks of the same kind nearby, labelled "est.", or a question mark. Old counts (over 90 minutes) are marked and kept out of the comparisons.
+- **Shops against usual:** the panel ranks towns by how busy their shopping car parks are against their own usual level, and the Outlook (E) lists big swings under Business as signals, never as odds. No free feed covers the United States.
+- **Bot:** a new `parking` job in the live-data snapshot (every 20 minutes or so) writes `parking.json` and `parking-usual.json`; the app reads the feeds itself when the snapshot is old.
+- **Tests:** `tests/parking287/test-parking.mjs` (14 checks on real recorded answers from each feed) and `tests/e2e/test_v287.py` (20 checks with the accessibility check).
+
+## ⛰️ v2.86: Elevation profile on measured lines
+
+- **Elevation profile (Measure, M):** after picking two points, the Measure card draws the ground under the line, and the sea floor where it crosses water, with the highest and lowest points, total climb and descent, the share over the sea and the average slope. Moving along the chart (or using the arrow, Home and End keys) reads the height at that point and marks the spot on the globe.
+- **Data:** Terrain Tiles (Mapzen / Tilezen on AWS), as already used by the street-level views; sea depths from ETOPO1 inside them.
+- **Tests:** `tests/e2e/test_v286.py` (12 checks).
+
+## 🔭 v2.85: The Outlook, what may happen next
+
+- **Outlook:** press **E** (or Tools → **Outlook**, or Outlook in the Future view's Simulate row) for what may happen next in the world, each with its chance, its date and who says so: Polymarket and Manifold prediction markets, the Metaculus forecasters, the VIEWS conflict model (the chance of deadly fighting in each country next month), the IMF's growth and inflation projections, NOAA's space weather for the next three days, the National Hurricane Center's forecast peaks, launch weather and the elections and referendums ahead.
+- **On the globe:** every forecast with a place is a pin in the colour of its kind, bigger when likelier; click a pin or a row for what kind of forecast it is, what the number means, how it is made and a link to the source. Filter by kind; order by kind, soonest, most likely or most traded; keep the pins on the globe.
+- **Aftershock odds:** after an M6 or larger earthquake, the chance of a strong aftershock in the next week from the Reasenberg and Jones model: the one chance the Atlas works out itself, labelled as such.
+- **Company jets:** when that layer is in the build, its pairings appear under Business as speculative signals, never as odds.
+- **Bot:** a new hourly `outlook` job in the live-data snapshot gathers the markets, Metaculus, VIEWS, the IMF and Wikidata, each on its own so one failing leaves the rest.
+- **Tests:** `tests/outlook/test-outlook.mjs` (14 checks, each source's published format and the aftershock formula worked by hand) and `tests/e2e/test_v285.py` (22 checks).
+
+## ✈️ v2.84: Company jets, and trips that might hint at a deal
+
+- **Company jets:** Tools → **Company jets** lists the jets that the public aircraft register (the OpenSky Network aircraft database) ties to 63 large listed companies as owner or operator, never trusts, trustees, lessors or people: where they are now and where they landed in the last 45 days. A company jet's flight card names the company and its last trips.
+- **Possible deal hints, marked speculation:** a trip by one company's jet to an airport within 60 km of another company's head office, weighed by how unusual it is (less where many companies are based, none for trips home or routine trips, more when both companies' jets were there), every trip listed as evidence. Faint, weak or worth a look, never more; faint ones are folded away.
+- **Bot:** the weekly Aircraft types job also writes `fleet.json` (address, registration, type, company only) to the aircraft-db branch; the live-data job keeps the trips in `corpjets.json`.
+- **Tests:** `tests/corpjets284/test-corpjets.mjs` (30 checks: matching, arrivals, hint weights, the weekly job on a made-up register) and `tests/e2e/test_v284.py` (14 checks, WCAG 2.2 AA with axe-core).
+
+## 🌊 v2.82: Ocean currents and sea temperature
+
+- **Ocean currents (Layers, Earth science):** thousands of streaks drift with today's surface current across every ocean, coloured by the water temperature (ice-cold blue to warm coral); faster water is brighter. The Gulf Stream, Kuroshio, Agulhas, Humboldt and the great gyres show at a glance.
+- **Data:** Copernicus Marine SMOC currents and Météo-France sea temperature through the Open-Meteo marine API, sampled on a 3° grid over the sea once a day while the site deploys (`tools/fetch-ocean.mjs`, `site/app/data/ocean.json`).
+- **Tests:** `tests/e2e/test_v282.py` (11 checks) on a made-up ocean grid.
+
+## 📖 v2.81: The Atlas with no internet and on paper
+
+- **The Atlas book:** Tools → **Atlas book** (or the Offline kit) lays out the whole atlas as a printed atlas, about 47 pages, to print or save as a PDF: a cover with the Earth lit by the real Sun, contents and how to use it; the world (Equal Earth) with where people live; the Earth from space by day and night; eight continent maps (Lambert equal-area) with every country, capital and big city, rivers, lakes, airports, a grid and a scale; moving plates and the last quakes; the world today; time zones; every country (capital, people, area, GDP, languages, money, calling code, neighbours); 450 cities and 600 airports with their map page; star charts for the north and the south and a calendar of Moon phases, seasons and eclipses to 2032; the Moon with its landing sites; the planets to scale; finding your way with no instruments, day length and distances. A4 or Letter, black and white for a plain printer, or just some sections.
+- **A full offline mode:** the Offline kit says how ready the device is (the site, today's world, the satellite map) and can **Save today's world** (every live layer once, kept on the device and printed in the book), **Save the satellite map** (NASA's picture of the whole world, or the area round the view in detail; the Satellite base map then works with no internet) and save everything with or without the 3D models.
+- **Fixed:** the saved-site list had fallen 300 files behind (new pages and data since v2.60 were not saved for offline); rebuilt, and a Tests step now fails when it is out of date.
+- **Tests:** `tests/e2e/test_v281.py` (24 checks): the book at A4 and Letter with nothing overflowing, its PDF, the Offline kit, Save today's world, the saved satellite map answering with no internet.
+
+ 3D cities closer to the real thing: the City model, buildings as mapped
+
+- **City model (after Osiris's map cut-out):** the **City model** button in the city view lifts a square block (500 m, 1 km or 2 km a side) round the middle of the view out as a 3D model on a table: the ground from Terrain Tiles with earth walls on its sides, the Esri aerial photograph on top, every OpenStreetMap building, and trees. The Sun stands where it is there now; buildings shade each other and the ground. Drag to turn, scroll to zoom, a time slider runs through the day into night (lit windows), hills ×2 or ×3, Turn, Names over the landmarks (faded when a nearer building hides them), Save picture (PNG with credits). A footnote says what is real and what is drawn.
+- **Click a building:** in the City model, a card with its name (or the name of the building it is part of), kind, height and how it is known, where it starts, roof shape, address, year built, architect, operator, Wikipedia and OpenStreetMap links; the building glows gold.
+- **Buildings as they are mapped (Simple 3D Buildings):** a building mapped in parts is drawn part by part (each from its own lowest to highest point) with its outline hidden; dome, onion and cone roofs are curved; multipolygon buildings keep their courtyards open; churches, cathedrals, mosques, temples, castles and city gates get stone walls with tall arched windows; glass towers mirror the sky and the street, pane by pane. The street close-ups now read building parts and multipolygons too (up to 8,000 shapes).
+- **Tests:** `tests/e2e/test_v279.py` (20 checks) on a made-up town (`tests/e2e/cityfixture.py`: map data, aerial tiles and ground heights); `test_v258.py` now expects a dome roof to be drawn as a dome.
+
+## 🛰️ v2.80: Before and after, from NASA's satellites
+
+- **Before and after (J, or Tools):** NASA's real daily satellite picture (Global Imagery Browse Services) of the middle of the view on two days, with a divider to drag between them, from the keyboard too; each side labelled with its day; Swap, zoom in and out, and **Open in NASA Worldview** for the same place and day.
+- **Fix, NASA satellite pictures:** Suomi NPP's pictures in NASA's service stopped on 2 November 2026 and Terra's on 2 December, so the Satellite base map and the clouds, fires, night lights and snow overlays had gone blank; they now come from NOAA-20 (the same camera).
+- **Four pictures:** VIIRS true colour, MODIS true colour (Aqua, back to 2002), a false-colour picture where burnt land and flood water stand out, and night lights.
+- **From a card:** fires, storms, earthquakes, dams, disaster alerts and weather warnings have a **Before and after** button for that spot.
+- **Languages:** its words in Spanish, French, German and Portuguese.
+- **Tests:** `tests/e2e/test_v280.py` (19 checks).
+
+## 🏙️ v2.79: 3D cities closer to the real thing: the City model, buildings as mapped
+
+- **City model (after Osiris's map cut-out):** the **City model** button in the city view lifts a square block (500 m, 1 km or 2 km a side) round the middle of the view out as a 3D model on a table: the ground from Terrain Tiles with earth walls on its sides, the Esri aerial photograph on top, every OpenStreetMap building, and trees. The Sun stands where it is there now; buildings shade each other and the ground. Drag to turn, scroll to zoom, a time slider runs through the day into night (lit windows), hills ×2 or ×3, Turn, Names over the landmarks (faded when a nearer building hides them), Save picture (PNG with credits). A footnote says what is real and what is drawn.
+- **Click a building:** in the City model, a card with its name (or the name of the building it is part of), kind, height and how it is known, where it starts, roof shape, address, year built, architect, operator, Wikipedia and OpenStreetMap links; the building glows gold.
+- **Buildings as they are mapped (Simple 3D Buildings):** a building mapped in parts is drawn part by part (each from its own lowest to highest point) with its outline hidden; dome, onion and cone roofs are curved; multipolygon buildings keep their courtyards open; churches, cathedrals, mosques, temples, castles and city gates get stone walls with tall arched windows; glass towers mirror the sky and the street, pane by pane. The street close-ups now read building parts and multipolygons too (up to 8,000 shapes).
+- **Tests:** `tests/e2e/test_v279.py` (20 checks) on a made-up town (`tests/e2e/cityfixture.py`: map data, aerial tiles and ground heights); `test_v258.py` now expects a dome roof to be drawn as a dome.
+
+## 🌍 v2.78: The Earth in real space, Earth and space as two views, a calmer globe, Clean view
+
+- **Always in space:** the Earth hangs among the real stars (Tycho star map and catalogue stars) on the day theme too; the day theme now lightens only the panels round it.
+- **Earth and space, two views:** above about 29,000 km the Earth's symbols, names, columns, drawn layers and the Future view grid step away and nothing on it answers the pointer, so no Earth pop-up sits on the starfield; scrolling out past the farthest Earth view (or pressing − there) opens the whole solar system. Out in space the Earth's layers panel, base-map button and spin button step aside and come back with the Earth.
+- **A calmer, more realistic globe:** symbols drawn in one light tone inside round dark-glass badges with a ring in the layer's colour; finer name cards and "+N" counts; from orbit at most 48 symbols spaced further apart; aircraft a fifth smaller from orbit in calmer height colours; undersea cables finer and fainter from afar; the Future view grid and ring fainter.
+- **Clean view (H):** the globe edge to edge with every panel and bar put away; H or Esc brings them back.
+- **Tests:** `tests/e2e/test_v278.py` (14 checks); `test_space.py` now expects the stars on the day theme.
+
+## 🌐 v2.77: Numbers in four languages, a linter, and the v2.76 Tests fix
+
+- **Numbers in sentences:** with the atlas in Spanish, French, German or Portuguese, text built round a number is translated too: "13 layers" → "13 capas", "3 h ago" → "hace 3 h", "120 km from the view", "one figure = 5", "Sun over 23° S, 56° W", and each part of a line joined by " · ". The ticker is translated too, its headlines left as written.
+- **Code health (roadmap item 12):** `eslint.config.mjs` and a Tests step run ESLint with the rules that find real mistakes. It found six keys written twice in the references (a role was being lost), one in a data tool, and nine over-long numbers; all fixed.
+- **The red Tests check on v2.76:** the helicopter test now waits for the next frame instead of a fixed 300 ms (GitHub's runner is slower), and the v2.42 light-theme accessibility check waits for a hint's fade-in to finish. Nothing in the app changed.
+- **Tests:** `tests/e2e/test_v277.py` (9 checks) and `tests/i18n275/test-i18n.mjs` (36).
+
 ## 🌐 v2.76: The cards in Spanish, French, German and Portuguese
 
 - **The cards speak the atlas's language:** in Español, Français, Deutsch or Português, the cards' labels, buttons, notes, "About this layer" and each layer's description are now translated as well as the frame: about 6,000 phrases per language (from about 700).

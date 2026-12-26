@@ -26,13 +26,13 @@ DTS="() => [...document.querySelectorAll('#notes-body dt')].map((d) => d.textCon
 errors=[]
 def page(b, loc, lang):
     ctx=b.new_context(viewport={'width':1440,'height':900}, locale=loc); pg=ctx.new_page(); pg.route('**/*', handler); pg.route('**/news-data/**', news)
-    pg.add_init_script("try{localStorage.setItem('global-intelligence-atlas-version','2.76');localStorage.setItem('global-intelligence-atlas-section','layers');localStorage.setItem('gia-lang','%s')}catch(e){}" % lang)
+    pg.add_init_script("try{localStorage.setItem('global-intelligence-atlas-version','2.96');localStorage.setItem('global-intelligence-atlas-section','layers');localStorage.setItem('gia-lang','%s')}catch(e){}" % lang)
     pg.on('pageerror', lambda e: errors.append(str(e)))
     pg.goto('http://localhost:8765/app/#@48.8,2.3,1.6', wait_until='commit'); return ctx, pg
 with sync_playwright() as p:
     b=p.chromium.launch(args=ARGS)
     ctx, pg = page(b, 'es-ES', 'es'); pg.wait_for_function(READY, timeout=90000); pg.wait_for_timeout(1500)
-    check('version 2.76', pg.evaluate("() => gia.VERSION")=='2.76')
+    check('version 2.78', pg.evaluate("() => gia.VERSION")=='2.96')
     pg.evaluate(PARIS); pg.wait_for_function("() => [...document.querySelectorAll('#notes-body dt')].length > 3", timeout=30000)
     try: pg.wait_for_function("() => /Tiempo ahora/.test(document.querySelector('#notes-body').innerText)", timeout=20000)
     except Exception: pass

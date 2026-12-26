@@ -7,6 +7,7 @@
 import { positions } from './satellites.js';
 import { getLocal } from './feeds.js';
 import { EMERGENCY } from './flights.js';
+import { TOOLS, runTool } from './toolreg.js';
 
 const KEY = 'global-intelligence-atlas-views';
 const readViews = () => { try { return JSON.parse(localStorage.getItem(KEY) ?? '[]'); } catch { return []; } };
@@ -56,6 +57,8 @@ export function installExtras(x) {
     c('Action', 'Where was this? Find a place from a photo or a sound', () => x.where?.(), 'or drop a file on the globe, press W');
     c('Action', 'Drop in: street view and photo view of the middle of the map', () => x.dropIn?.(), 'or drag the figure onto the map, press P');
     c('Action', 'Keyboard shortcuts', () => x.keys?.open(), 'every key, press ?');
+    // v2.91 every tool (toolreg.js), with its other names, so "nuke", "meteor" or "pandemic" finds the simulator
+    for (const t of TOOLS) if (t.pal !== false) out.push({ group: t.g === 'Simulate' ? 'Simulate' : 'Tool', label: t.label, run: () => runTool(t.id), hint: `${t.blurb}${t.key ? ` (${t.key})` : ''}`, key: `${t.label} ${t.g} ${t.blurb} ${t.words ?? ''}`.toLowerCase() });
     for (const l of LAYERS) c('Layer', `${state.on.has(l.id) ? 'Hide' : 'Show'} ${l.label}`, () => { x.toggleLayer(l.id, !state.on.has(l.id)); x.renderLayerPanel(); toast(`${state.on.has(l.id) ? 'Showing' : 'Hidden'}: ${l.label}`); }, l.group);
     for (const l of LAYERS) c('Learn', `About ${l.label}`, () => x.showLearn(l.id));
     x.PRESETS.forEach(([n], i) => c('Preset', n, () => x.preset(i)));
@@ -67,7 +70,7 @@ export function installExtras(x) {
     return out;
   }
   function score(it, q) {
-    if (!q) return it.group === 'Action' ? 3 : it.group === 'Saved view' ? 2.5 : it.group === 'Preset' ? 2 : it.group === 'Place' ? -1 : 1;
+    if (!q) return it.group === 'Simulate' ? 3.5 : it.group === 'Action' ? 3 : it.group === 'Saved view' ? 2.5 : it.group === 'Preset' ? 2 : it.group === 'Place' ? -1 : 1;
     const l = it.label.toLowerCase();
     if (l.startsWith(q)) return 10 - l.length / 100;
     if (l.includes(` ${q}`)) return 8;

@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.76');localStorage.setItem('gia-theme','dark')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.96');localStorage.setItem('gia-theme','dark')}catch(e){}"
 # v2.64: leaning in and the lens are off unless ticked, so this test ticks them (p:2 = settings made from v2.64 on)
 LEAN="try{if(!localStorage.getItem('gia-city'))localStorage.setItem('gia-city',JSON.stringify({p:2,lean:true,lens:true,cams:true}))}catch(e){}"
 TILES="try{localStorage.setItem('gia-city',JSON.stringify({p:2,lean:true,lens:true,cams:true,src:{provider:'url',url:'https://tiles.test.invalid/tileset.json'}}))}catch(e){}"
@@ -23,7 +23,7 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: errors.append(str(e)))
     pg.goto('http://localhost:8765/app/#@40.7075,-74.0110,0.0005&l=', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.city && gia.city()", timeout=60000)
-    check('version 2.76', pg.evaluate("() => gia.VERSION") == '2.76')
+    check('version 2.78', pg.evaluate("() => gia.VERSION") == '2.96')
     h=pg.evaluate("""async () => { const m = await import('/app/js/citymode.js'); const t = await import('/app/js/citytiles.js'); const w = await import('/app/js/world.js');
       const e = t.ecef(0, 0, 0); const p = t.ecef(90, 0, 0);
       const T = (await import('/app/vendor/vendor.min.mjs')).THREE; const M = t.tilesToGlobe(new T.Matrix4(), 100, 40.7075, -74.011, 10); const g = t.ecef(40.7075, -74.011, 10); const v = new T.Vector3(...g).applyMatrix4(M); const c = gia.globe.getCoords(40.7075, -74.011, 0);
@@ -100,7 +100,7 @@ with sync_playwright() as p:
     check('choosing open map data turns the tiles off', pg.evaluate("() => gia.city().tiles.stats().source") is None)
     ctx.close()
     # ---------------------------------------------------------------- What's new and the Simulate row
-    ctx=b.new_context(viewport={'width':1440,'height':900}); pg=ctx.new_page(); pg.route('**/*', handler); pg.add_init_script(INIT.replace("'2.76'", "'2.52'"))
+    ctx=b.new_context(viewport={'width':1440,'height':900}); pg=ctx.new_page(); pg.route('**/*', handler); pg.add_init_script(INIT.replace("'2.96'", "'2.52'"))
     pg.on('pageerror', lambda e: errors.append(str(e)))
     pg.goto('http://localhost:8765/app/#@30,10,2.2&l=', wait_until='commit'); pg.wait_for_function("() => /What’s new in v2\.(5[3-9]|[6-9][0-9])/.test(document.querySelector('#notes')?.textContent ?? '')", timeout=60000)
     check('What’s new leads with flying into a city at its real size', pg.evaluate("() => /real size/.test(document.querySelector('#notes')?.textContent ?? '')"))

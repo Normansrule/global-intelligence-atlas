@@ -22,10 +22,41 @@ export function translate(text, dict) {
   if (core.length < 2) return null; const t = dict[core]; if (t) return m[1] + t + m[3];
   // v2.76: a label and its value in one piece of text ("Nearest airport: Heathrow") swaps the label only
   const lv = /^([^:]{2,48}:)\s+(\S[\s\S]*)$/.exec(core); const tl = lv && dict[lv[1]];
-  return tl ? `${m[1]}${tl} ${lv[2]}${m[3]}` : null;
+  if (tl) return `${m[1]}${tl} ${dict[lv[2]] ?? lv[2]}${m[3]}`;
+  // v2.77: a phrase with numbers in it ("13 layers", "3 h ago") by a pattern whose key holds {0}, {1}… for the numbers
+  const pt = byPattern(core, dict); if (pt) return m[1] + pt + m[3];
+  // v2.77: a line of parts joined by " · " ("Earthquake · 3 h ago · 120 km from the view") swaps each part it knows
+  // …and a part that follows another on the page starts with its own "· " ("· Sun over 23° S, 56° W")
+  if (core.startsWith('· ')) { const r = translate(core.slice(2), dict); if (r) return `${m[1]}· ${r}${m[3]}`; }
+  if (core.includes(' · ')) {
+    const parts = core.split(' · '); let hit = 0;
+    const out = parts.map((x) => { const y = dict[x] ?? byPattern(x, dict); if (y) { hit++; return y; } return x; });
+    if (hit) return m[1] + out.join(' · ') + m[3];
+  }
+  return null;
+}
+const NUM = '([-+\u2212]?\\d(?:[\\d,.\\u202f\\u00a0]*\\d)?)';
+const patCache = new WeakMap();
+/** The dictionary's number patterns, compiled once: "{0} h ago" → /^(number) h ago$/ and its translation. */
+function patterns(dict) {
+  let list = patCache.get(dict); if (list) return list; list = [];
+  for (const [k, v] of Object.entries(dict)) {
+    if (!k.includes('{0}')) continue;
+    const order = [...k.matchAll(/\{(\d)\}/g)].map((x) => Number(x[1]));
+    const src = k.split(/\{\d\}/).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join(NUM);
+    list.push({ re: new RegExp(`^${src}$`), order, v });
+  }
+  patCache.set(dict, list); return list;
+}
+/** A phrase with numbers, by pattern; the numbers are kept as written. Null when no pattern fits. */
+export function byPattern(text, dict) {
+  if (!/\d/.test(text)) return null;
+  for (const p of patterns(dict)) { const g = p.re.exec(text); if (!g) continue; const val = {}; p.order.forEach((n, i) => { val[n] = g[i + 1]; }); return p.v.replace(/\{(\d)\}/g, (_, n) => val[n] ?? ''); }
+  return null;
 }
 // [translate="no"] (the HTML attribute browsers' own translators obey) keeps names and quoted data as they are
-const SKIP = '#globe, script, style, textarea, [data-noi18n], [translate="no"], [lang]:not(html), .ticker, .newsfeed';
+const SKIP = '#globe, script, style, textarea, [data-noi18n], [translate="no"], [lang]:not(html), .newsfeed';
+// (v2.77: the ticker is translated too, its headlines and place names carry translate="no")
 /** Swap every phrase the dictionary knows under `root` (text and the title, aria-label and placeholder attributes). */
 export function translateTree(root, dict, seen = new WeakMap()) {
   let n = 0; if (!root) return 0;

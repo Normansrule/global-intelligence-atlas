@@ -15,7 +15,7 @@ def axe(pg, ctx):
     if not AXE: return []
     pg.evaluate(AXE)
     return pg.evaluate("async () => (await axe.run(%s, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'] }, resultTypes: ['violations'] })).violations.map((v) => v.id + ' ' + v.nodes.length + ' ' + v.nodes[0].target.join(' '))" % ctx)
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.76');if(!sessionStorage.getItem('t272')){localStorage.setItem('gia-theme','dark');localStorage.removeItem('gia-mapillary-token');sessionStorage.setItem('t272','1')}}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.96');if(!sessionStorage.getItem('t272')){localStorage.setItem('gia-theme','dark');localStorage.removeItem('gia-mapillary-token');sessionStorage.setItem('t272','1')}}catch(e){}"
 SPOT="() => { const s = gia.globe.getScreenCoords(48.86, 2.30025, 0); const r = document.getElementById('globe').getBoundingClientRect(); return [s.x + r.left, s.y + r.top]; }"
 errors=[]; got=[]
 with sync_playwright() as p:
@@ -25,7 +25,7 @@ with sync_playwright() as p:
     pg.on('request', lambda r: got.append(r.url))
     pg.goto('http://localhost:8765/app/#@48.86,2.3003,0.003&l=borders', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.boot && gia.boot.stats().gone", timeout=90000); pg.wait_for_timeout(1200)
-    check('version 2.76', pg.evaluate("() => gia.VERSION")=='2.76')
+    check('version 2.78', pg.evaluate("() => gia.VERSION")=='2.96')
     check('the figure sits with the map controls, named for screen readers, 42 px to press', pg.evaluate("() => { const b = document.getElementById('pegman'); const r = b.getBoundingClientRect(); return b.closest('.mapctl') && /Drop in/.test(b.getAttribute('aria-label')) && r.width >= 24 && r.height >= 24; }"))
     check('the street view code is not loaded until the figure is used, and no picture service is asked', not any('streetview.js' in u or 'panoramax' in u for u in got))
     # ---- drag the figure onto the map

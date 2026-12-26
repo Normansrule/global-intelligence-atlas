@@ -127,22 +127,31 @@ function drawPin(cv, { icon, color, title, sub, detailed, more, selected, size =
   cv.width = Math.ceil(w); cv.height = Math.ceil(h);
   const g = cv.getContext('2d');
   const cx = left + box / 2; const cy = h / 2;
-  if (detailed) { // name card, with a stripe in the symbol's colour
-    const x0 = left + box - 6 * S; const y0 = cy - cardH / 2; const cw = w - x0 - 2 * S;
-    g.fillStyle = 'rgba(8,24,39,0.9)'; g.strokeStyle = 'rgba(36,73,107,1)'; g.lineWidth = 1 * S;
-    roundRect(g, x0, y0, cw, cardH, 7 * S); g.fill(); g.stroke();
-    g.fillStyle = color; roundRect(g, x0, y0, 4 * S, cardH, 2 * S); g.fill();
-    g.fillStyle = '#eef3f6'; g.font = `700 ${13 * S}px ${FONT}`; g.textBaseline = 'middle';
+  if (detailed) { // v2.78 name card: dark glass and a hairline edge (the badge's ring carries the colour)
+    const x0 = left + box - 4 * S; const y0 = cy - cardH / 2; const cw = w - x0 - 2 * S;
+    g.shadowColor = 'rgba(0,0,0,0.45)'; g.shadowBlur = 6 * S; g.shadowOffsetY = 1.5 * S;
+    g.fillStyle = 'rgba(7,14,23,0.86)'; roundRect(g, x0, y0, cw, cardH, 5 * S); g.fill();
+    g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetY = 0;
+    g.strokeStyle = 'rgba(255,255,255,0.13)'; g.lineWidth = 1 * S; roundRect(g, x0 + 0.5 * S, y0 + 0.5 * S, cw - S, cardH - S, 5 * S); g.stroke();
+    g.fillStyle = '#f1f5f8'; g.font = `600 ${12.5 * S}px ${FONT}`; g.textBaseline = 'middle';
     g.fillText(ellipsis(g, title, 230 * S), x0 + pad + 2 * S, sub ? cy - 7 * S : cy);
-    if (sub) { g.fillStyle = '#a9bccb'; g.font = `400 ${11.5 * S}px ${FONT}`; g.fillText(ellipsis(g, sub, 230 * S), x0 + pad + 2 * S, cy + 8 * S); }
+    if (sub) { g.fillStyle = '#9db0bf'; g.font = `400 ${11 * S}px ${FONT}`; g.fillText(ellipsis(g, sub, 230 * S), x0 + pad + 2 * S, cy + 8 * S); }
   }
-  drawGlyph(g, icon, color, cx, cy, G, { selected });
+  // v2.78 the symbol sits in a round badge (dark glass, a ring in its colour), drawn in one light tone, as on a
+  // professional chart, instead of a large multicoloured picture
+  const br = G * 0.5;
+  g.shadowColor = selected ? color : 'rgba(0,0,0,0.6)'; g.shadowBlur = (selected ? 12 : 5) * S; g.shadowOffsetY = selected ? 0 : 1.5 * S;
+  g.fillStyle = 'rgba(7,14,23,0.9)'; g.beginPath(); g.arc(cx, cy, br - 1 * S, 0, Math.PI * 2); g.fill();
+  g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetY = 0;
+  g.strokeStyle = color; g.lineWidth = (selected ? 2.6 : 1.6) * S; g.beginPath(); g.arc(cx, cy, br - 1.8 * S, 0, Math.PI * 2); g.stroke();
+  if (selected) { g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 1 * S; g.beginPath(); g.arc(cx, cy, br + 0.6 * S, 0, Math.PI * 2); g.stroke(); }
+  drawGlyph(g, icon, lighten(color), cx, cy, G * 0.6, { halo: 'rgba(7,14,23,0.9)' });
   let badgeBox = null;
   if (more) { // cluster badge: "+N more like this here"
     const txt = `+${more > 99 ? '99' : more}`; g.font = `700 ${10 * S}px ${FONT}`; const bw = g.measureText(txt).width + 8 * S;
     const bx = Math.max(1 * S, cx - G * 0.3 - bw); const by = cy - G / 2 - 4 * S;
-    g.fillStyle = '#eef3f6'; g.strokeStyle = INK; g.lineWidth = 1.5 * S; roundRect(g, bx, by, bw, 13 * S, 6.5 * S); g.fill(); g.stroke();
-    g.fillStyle = '#081827'; g.textBaseline = 'middle'; g.fillText(txt, bx + 4 * S, by + 6.7 * S);
+    g.fillStyle = 'rgba(7,14,23,0.88)'; g.strokeStyle = 'rgba(255,255,255,0.34)'; g.lineWidth = 1 * S; roundRect(g, bx, by, bw, 13 * S, 6.5 * S); g.fill(); g.stroke(); // v2.78 dark glass, like the cards
+    g.fillStyle = '#dfe8ee'; g.textBaseline = 'middle'; g.fillText(txt, bx + 4 * S, by + 6.7 * S);
     // badge rectangle in screen pixels relative to the symbol's centre (for "click +N to zoom in")
     badgeBox = { x0: (bx - cx) / S - 3, x1: (bx + bw - cx) / S + 3, y0: (by - cy) / S - 3, y1: (by + 13 * S - cy) / S + 3 };
   }
@@ -150,12 +159,12 @@ function drawPin(cv, { icon, color, title, sub, detailed, more, selected, size =
 }
 function drawLabel(cv, { text, color, size }) {
   const ctx = cv.getContext('2d'); const fs = Math.round(size * S);
-  ctx.font = `700 ${fs}px ${FONT}`;
+  ctx.font = `600 ${fs}px ${FONT}`;
   const w = Math.ceil(ctx.measureText(text).width + 14 * S); const h = Math.ceil(fs * 1.6 + 4 * S);
   cv.width = w; cv.height = h;
-  const g = cv.getContext('2d'); g.font = `700 ${fs}px ${FONT}`; g.textBaseline = 'middle';
-  g.fillStyle = color; g.beginPath(); g.arc(4 * S, h / 2, 2.6 * S, 0, Math.PI * 2); g.fill();
-  g.lineWidth = 3.5 * S; g.strokeStyle = 'rgba(0,0,0,0.75)'; g.lineJoin = 'round'; g.strokeText(text, 10 * S, h / 2);
+  const g = cv.getContext('2d'); g.font = `600 ${fs}px ${FONT}`; g.textBaseline = 'middle';
+  g.fillStyle = color; g.beginPath(); g.arc(4 * S, h / 2, 2.2 * S, 0, Math.PI * 2); g.fill();
+  g.lineWidth = 3 * S; g.strokeStyle = 'rgba(2,6,12,0.62)'; g.lineJoin = 'round'; g.strokeText(text, 10 * S, h / 2); // v2.78 a softer halo
   g.fillStyle = color; g.fillText(text, 10 * S, h / 2);
   return { anchorX: (4 * S) / w };
 }

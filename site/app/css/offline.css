@@ -25,3 +25,11 @@ body.is-offline .live-dot { background: var(--ink-2); box-shadow: none; animatio
 .ok-here dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .ok .linkbtn { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font: inherit; text-decoration: underline; text-underline-offset: 2px; min-height: 24px; }
 @media (max-width: 420px) { .ok-here { grid-template-columns: 1fr; } .ok-here dt { margin-top: 6px; } }
+/* v2.81 how ready this device is for no internet */
+.ok-ready { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 6px; }
+.ok-ready li { padding-left: 22px; position: relative; line-height: 1.35; }
+.ok-ready li::before { content: ''; position: absolute; left: 2px; top: 0.3em; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink-2); box-sizing: border-box; }
+.ok-ready li.ok-yes::before { background: var(--ok); border-color: var(--ok); }
+.ok-ready span { display: block; color: var(--ink-2); font-size: var(--fs-caption); }
+.ok a.btn { text-decoration: none; display: inline-flex; align-items: center; }
+a.tool { text-decoration: none; } /* v2.81 Atlas book in Tools */

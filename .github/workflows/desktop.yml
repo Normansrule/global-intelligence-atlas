@@ -1,5 +1,8 @@
 # Global Intelligence Atlas — build the Tauri desktop app for Windows, macOS and Linux and attach it to a GitHub Release.
 # Trigger: push a tag like v1.0.0  (git tag v1.0.0 && git push origin v1.0.0), or run it by hand.
+# v2.94 signed automatic updates: when the TAURI_SIGNING_PRIVATE_KEY secret (and TAURI_SIGNING_PRIVATE_KEY_PASSWORD, if the
+# key has one) and the GIA_UPDATER_PUBKEY repository variable are set, the builds carry the public key, the release gets
+# signed update files and latest.json, and installed apps offer the update. Without them the builds are as before.
 name: Build desktop app
 on:
   push:
@@ -43,9 +46,23 @@ jobs:
       - name: Install Tauri CLI
         working-directory: desktop
         run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Signed updates (v2.94), only when the signing key is set
+        shell: bash
+        env:
+          HAS_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' && vars.GIA_UPDATER_PUBKEY != '' }}
+        run: |
+          if [ "$HAS_KEY" = "true" ]; then
+            node -e "const f='desktop/src-tauri/tauri.conf.json',fs=require('fs'),c=JSON.parse(fs.readFileSync(f,'utf8'));c.bundle.createUpdaterArtifacts=true;fs.writeFileSync(f,JSON.stringify(c,null,2))"
+            echo "Signed updates: on"
+          else
+            echo "Signed updates: off. Set the TAURI_SIGNING_PRIVATE_KEY secret and the GIA_UPDATER_PUBKEY variable to turn them on (HANDOFF.md section 5)."
+          fi
       - uses: tauri-apps/tauri-action@84b9d35b5fc46c1e45415bdb6144030364f7ebc5 # v0.6.2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          GIA_UPDATER_PUBKEY: ${{ vars.GIA_UPDATER_PUBKEY }}
         with:
           projectPath: desktop
           tagName: ${{ github.ref_type == 'tag' && github.ref_name || 'desktop-v__VERSION__' }}
@@ -54,7 +71,7 @@ jobs:
             Desktop builds of Global Intelligence Atlas (GIA), the educational 3D Earth built on World Monitor (github.com/koala73/worldmonitor, © Elie Habib, AGPL-3.0).
             The desktop app runs the same site/ code as the web app (https://normansrule.github.io/global-intelligence-atlas/app/), so every layer and tool is the same; it adds native fetching (no CORS proxy), the flights board, the AIS ship collector and system notifications.
             Windows: .msi or -setup.exe · macOS: .dmg (aarch64 = Apple silicon, x64 = Intel) · Linux: .AppImage, .deb or .rpm.
-            The apps are not code-signed; see the Download page for how to open them.
+            The apps are not code-signed; see the Download page for how to open them. Installed apps update themselves from here when signed updates are set up (About → Check for updates).
           releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}

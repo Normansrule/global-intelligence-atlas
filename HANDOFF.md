@@ -8,7 +8,7 @@ A briefing for the next developer or AI agent. Read this first, then `README.md`
 
 - **Repository:** https://github.com/Normansrule/global-intelligence-atlas (licence AGPL-3.0-only)
 - **Website:** https://normansrule.github.io/global-intelligence-atlas/ (the globe app is at `/app/`)
-- **Version:** 2.1.0 (October 2026)
+- **Version:** `VERSION` in `site/app/js/main.js` (2.95 when this guide was last brought up to date, December 2026)
 - **Owner:** Aleksander Norman
 
 **History.** Until v1.12 the project was called Terra Atlas and lived inside a fork of World Monitor (https://github.com/koala73/worldmonitor, Elie Habib, AGPL-3.0-only). In v2.0.0 it became this standalone repository. None of World Monitor's server code, continuous integration (CI) or documentation is included any more. What remains is World Monitor's curated datasets (`site/app/data/worldmonitor-static.json`), its country outlines, and the original concept and layer catalogue. That is why the licence stays AGPL-3.0-only and why World Monitor is credited in the About panel, `NOTICE.md`, `CITATION.cff` and `docs/REFERENCES.md`. Do not remove those credits.
@@ -20,6 +20,9 @@ A briefing for the next developer or AI agent. Read this first, then `README.md`
 - The interface must never have overlapping panels: lots of information, in clearly separated sections that are easy to navigate. Run the overlap check after any layout change.
 - Performance matters: the owner notices lag and flicker. Measure before and after.
 - Every data source, library and paper must appear in `docs/REFERENCES.md` in APA 7th edition style. Add the source to `site/app/js/sources.js` and `tools/build-references.py`, then run `python3 tools/build-references.py`.
+- The owner is the only contributor on GitHub: no pull requests or commits from an AI agent and no co-author lines. Changes are handed over as a zip of the changed files (with `MANIFEST.txt` and `DELETED.txt`) and one Ubuntu command block that unpacks it, commits as the owner and pushes; several unpublished releases go out as one combined push.
+- Use real photos and imagery. Where there is no data and a drawing stands in, say so on screen.
+- Every GitHub workflow must pass; check them before building more.
 - Bump the version in all places (section 8) and add a "What's new" entry, a README section, a `NOTICE.md` row and a `docs/ASSUMPTIONS.md` section for each release.
 
 ## 3. Repository map
@@ -102,7 +105,7 @@ docs/REFERENCES.md       APA 7 reference list (generated)
 - **Daily data job** (`.github/workflows/data.yml`): traffic cameras (`tools/fetch-cameras.mjs`, 15 sources; a failing source keeps its previous list; each source's state, error and last good time are stored in `cameras.json`), internet infrastructure and licence-plate reader (ALPR) data. Optional secrets `ONTARIO_511_KEY`, `ALBERTA_511_KEY`.
 - **Weekly aircraft types** (`.github/workflows/aircraft-db.yml` + `tools/build-aircraft-db.mjs`): OpenSky Network aircraft database → `types/<2 hex>.json` on the orphan branch `aircraft-db` (force-pushed, never grows).
 - **Hourly history** (`.github/workflows/history.yml` + `tools/build-history.mjs`, v2.4): at 29 minutes past each hour, a compact frame of the live-data snapshot (aircraft as [lat×100, lng×100, flight level, track], ships, GDACS alerts, fire counts; about 200 KB) goes to `frames/YYYYMMDDHH.json` on the orphan branch `history`, with `index.json`. Frames older than `HISTORY_DAYS` (14) are dropped and the branch is force-pushed as one commit. Earthquakes are not copied: the Replay layer asks the USGS catalogue (FDSN event service) for the window.
-- **Monthly open data** (`.github/workflows/open-data.yml` + `tools/fetch-open-data.mjs`, v2.9): Wikidata (nuclear plants, spaceports, exchanges and central banks, critical-mineral mines), the NGA World Port Index and TeleGeography cables, one JSON file per layer on the orphan branch `open-data` in the shape the layer draws. Each source that fails keeps its previous file; an answer with too few items is treated as a failure. Local files: `WIKIDATA_DIR`, `WPI_FILE`, `CABLE_GEO_FILE`, `LANDING_GEO_FILE`, `CABLE_DETAIL_DIR`.
+- **Monthly open data** (`.github/workflows/open-data.yml` + `tools/fetch-open-data.mjs`, v2.9): Wikidata (nuclear plants, spaceports, exchanges and central banks, critical-mineral mines), the NGA World Port Index and TeleGeography cables, and (v2.95) conflict zones and watch regions derived from the Uppsala Conflict Data Program's candidate events (`tools/open-derive.mjs`) and Epoch AI's data centres placed with OpenStreetMap's Nominatim (answers kept in `geocode-cache.json` on the branch, one search a second), one JSON file per layer on the orphan branch `open-data` in the shape the layer draws. Each source that fails keeps its previous file; an answer with too few items is treated as a failure. Local files: `WIKIDATA_DIR`, `WPI_FILE`, `CABLE_GEO_FILE`, `LANDING_GEO_FILE`, `CABLE_DETAIL_DIR`, `UCDP_DIR`, `EPOCH_FILE`; `NOMINATIM=0` uses only cached places. Node's own `fetch` ignores `HTTPS_PROXY`: behind a proxy, run with `NODE_USE_ENV_PROXY=1` (Node 22.21 or later).
 - **Monthly regional data** (`.github/workflows/regional.yml` + `tools/fetch-regional.mjs`, v2.6): the newest California Pesticide Use Reporting archive (CDPR, `pur{year}.zip`, about two years behind) added up by PLSS section and chemical with aerial pounds kept apart; the USGS EPest county estimates placed at Census Gazetteer county centres; and the EPA TRI basic data file added up by facility. v2.8 added the Water Quality Portal (`wqp/sites.json`: sites with pesticide results, state by state). v2.7 added CalEnviroScreen 4.0 (OEHHA's results spreadsheet, read by a small built-in .xlsx reader: tracts with their indicator values and percentiles) and EPA ECHO Exporter (only facilities with a violation, a formal action or a penalty). Output on the orphan branch `regional-data` (`pur/`, `usgs/`, `tri/`, `ces/`, `echo/`, `wqp/`, `status.json`). Each source that fails keeps its previous files. Local files for tests or manual runs: `PUR_ZIP`, `EPEST_FILE`, `GAZETTEER_FILE`, `TRI_FILE`, `CES_FILE`, `ECHO_FILE`, `WQP_FILE` (with `WQP_STATION_FILE` for the older format).
 - **Weekly probe** (`.github/workflows/health.yml` + `tools/probe-sources.mjs`): probes every source and the data jobs; opens, comments on or closes an issue labelled `data-health`.
 - **Repository secrets:** `OPENSKY_CLIENT_ID`, `OPENSKY_CLIENT_SECRET` (recommended); `FIRMS_MAP_KEY`, `ONTARIO_511_KEY`, `ALBERTA_511_KEY` (optional).
@@ -115,7 +118,7 @@ docs/REFERENCES.md       APA 7 reference list (generated)
 | `node tools/fetch-cameras.mjs` | Rebuild `site/app/data/cameras.json` |
 | `node tools/fetch-worldcams.mjs [file.geojson]` | Rebuild `site/app/data/worldcams/` from WorldCam (weekly in `data.yml`; the webcams layer is empty until it has run once) |
 | `python3 tools/make-redaction-sample.py` | Rebuild `site/app/data/redaction-sample.pdf`, the demo file for the redaction inspector |
-| `node tools/fetch-open-data.mjs open-data [nuclear,spaceports,economic,minerals,ports,cables]` | Build the open-data files into `./open-data` (the `open-data` workflow does this) |
+| `node tools/fetch-open-data.mjs open-data [nuclear,spaceports,economic,minerals,ports,cables,conflicts,hotspots,datacenters]` | Build the open-data files into `./open-data` (the `open-data` workflow does this) |
 | `node tools/fetch-regional.mjs regional [pur,usgs,tri,ces,echo,wqp]` | Build the regional-data files into `./regional` (the `regional` workflow does this) |
 | `node tools/build-history.mjs live history` | Add this hour's frame from `./live` to `./history` and rebuild its index (the `history` workflow does this) |
 | `node tools/build-aircraft-db.mjs adb` | Build the aircraft type table into `./adb` (the `aircraft-db` branch) |
@@ -127,7 +130,41 @@ docs/REFERENCES.md       APA 7 reference list (generated)
 | `python3 tools/build-references.py` | Regenerate `docs/REFERENCES.md` in APA 7 style |
 | `python3 tools/screenshots.py [names] [--offline]`, `tools/make_gif.py [--looks] [--offline]` | README screenshots and the two animations; `ATLAS_URL=https://…` shoots the live site (the manual `screenshots.yml` workflow does this). `--offline` blocks outside requests and switches off layers that failed, so the pictures show only what really drew |
 
-## 6. Current state (v2.12.0)
+**Signed desktop updates (v2.94, optional, the owner's call).** The desktop app updates itself only from releases signed with the owner's key. To turn it on once, from the repository folder in Ubuntu: `cd desktop && npx tauri signer generate -w ~/.tauri/gia-updater.key` (choose a password), then `gh secret set TAURI_SIGNING_PRIVATE_KEY < ~/.tauri/gia-updater.key`, `gh secret set TAURI_SIGNING_PRIVATE_KEY_PASSWORD` (type the password) and `gh variable set GIA_UPDATER_PUBKEY < ~/.tauri/gia-updater.key.pub`. The next tag builds signed update files and `latest.json`; apps built from then on offer updates (About → Check for updates, and once a day by themselves). Keep a backup of `~/.tauri/gia-updater.key`: without it, installed apps cannot be updated and everyone has to reinstall. This is separate from code signing (Windows SmartScreen, macOS Gatekeeper), which needs paid certificates.
+
+## 6. Current state (v2.93.0)
+
+This section was last brought up to date in v2.93. Each release's own notes are in [`CHANGELOG.md`](CHANGELOG.md), and what each release assumed or could not check is in [`docs/ASSUMPTIONS.md`](docs/ASSUMPTIONS.md); read those for anything after v2.12. The notes further down are kept for the details of v2.1 to v2.12.
+
+**What it is now.** One static site (`site/`, about 180 modules in `site/app/js/`, `main.js` about 3,100 lines) served by GitHub Pages and wrapped by the Tauri desktop app. Earth view and space view are separate scenes (`scenes.js`). Layers come from `layers.js` and `registry.js`; cards open in the notes panel (`openNotes`); tools open from the Tools rail. The frame and cards are in English, Spanish, French, German and Portuguese (`i18n.js`). The whole site can be saved for offline use (the Offline kit, `offline-pack.json`) and printed as the Atlas book (v2.81).
+
+**Data jobs (GitHub Actions, each writes an orphan branch the app reads):**
+
+| Workflow | When | Writes | Notes |
+|---|---|---|---|
+| `live.yml` | each run starts the next (v2.92); cron every 30 minutes as a back-up | `live-data` (`status.json`, flights, ships, quakes, outlook, parking, FAA delays and more) | Runs about 50 minutes, then hands over. Pause: disable it, or run it with `chain=no`. It also starts `news.yml` and `history.yml` when they are over 40 minutes old |
+| `news.yml` | every 30 minutes (and from `live.yml`) | `news-data` | Headlines' title, link and time only |
+| `history.yml` | hourly (and from `live.yml`) | `history` | Frames for Replay, 14 days |
+| `data.yml` | daily | cameras, worldwide webcams, plate readers | Only ever append camera sources (section 6 notes, v2.11) |
+| `intel.yml` | daily | `intel-data` | Sanctions list, exploited vulnerabilities |
+| `aircraft-db.yml` | weekly | `live-data` | Aircraft types by ICAO address |
+| `health.yml` | weekly, and after a publish that changes the checks | the "data-health" issue | Since v2.92 it runs the atlas's own readers on a live answer from every source (`site/app/js/sourcecheck.js`) |
+| `economy.yml`, `regional.yml`, `open-data.yml` | monthly | `economy-data`, `regional-data`, `open-data` | |
+| `pages.yml`, `tests.yml`, `security.yml`, `keys.yml` | on push (Pages also every 6 hours) | | Tests must stay green (section 7) |
+
+GitHub starts scheduled runs late and irregularly: from 20 to 24 December 2026 it started `live.yml` only about every 4 to 7 hours, which is why v2.92 made the job start its own next run.
+
+**Checked against the live services and only on stand-ins.** Tools → Data health → **Check every source now** runs every check in this browser, and the weekly probe runs them on GitHub. The build container reaches only a few hosts, so many readers were written to each service's published format and tested on stand-in answers. After a publish, the first probe run (Actions → Data health probe → its summary) is the first live test of: NOAA space weather (v2.88), FAA airport delays (v2.89), the Outlook's sources (v2.85), homes sold (v2.73), the open-data job (v2.9) and the regional chemical records (v2.6 to v2.8). Car park feeds (v2.87) and Open-Meteo marine were read live from the build container in v2.92.
+
+**Known gaps:**
+1. Two layers still draw only World Monitor's lists: pipelines and trade routes (item 9; `WM_ONLY` in `opendata.js`). Wikidata has 821 gas pipelines but no drawn routes and only 21 with a position; Global Energy Monitor's trackers need a sign-up. No open source with routes was found for either.
+2. Desktop builds are not code-signed, and automatic updates (v2.94) wait for the owner's signing key (section 5) (item 10).
+3. No free car park feed covers the United States; mainland China publishes no open road cameras.
+4. Translations need a native speaker's review (item 11).
+5. Flight times like Flighty's, US home listings and photoreal 3D tiles need the viewer's own key; the atlas never ships a key.
+6. Shader compilation can still pause the first close zoom on weak GPUs.
+
+### Notes from v2.1 to v2.12
 
 v2.12.0 adds the News section (rail button between Tools and Intel). `site/app/js/newslist.js` is the one list of publishers (feeds by region) and live channels (YouTube channel id, a known live video id, the broadcaster's own HLS streams), with an ownership label on each; `sources.js` and `tools/build-references.py` generate their credits from it, so adding a publisher or channel there credits it everywhere. `tools/fetch-news.mjs` (run by `news.yml` every 30 minutes, branch `news-data`) keeps only the title, link and time of each story from the last 48 hours, and checks each channel: a YouTube channel's `/live` page for a live video that may be embedded, and each HLS stream for a playlist with open Cross-Origin Resource Sharing (CORS) for the site's origin. YouTube shows GitHub's runners a sign-in check, so most YouTube channels come out as `live: null`: the app then plays them through YouTube's own channel live embed (`embed/live_stream?channel=`), which shows the broadcaster's current live stream or says it is offline. Do not work round the sign-in check. `newsdesk.js` stops playback when the section is hidden or the drawer closes. Tests: `tests/news/test-news.mjs` (offline) and `tests/e2e/test_news.py`.
 
@@ -180,6 +217,8 @@ python3 tests/docs/check_readme.py              # README pictures, links, versio
 bash tests/e2e/run.sh test_v210.py              # GIA branding, modulepreload, service-worker cache (10 checks)
 bash tests/e2e/run.sh test_v29.py               # open data instead of World Monitor's lists, About → Datasets (17 checks)
 node tests/opendata/test-open-data.mjs          # open-data job on stand-in Wikidata, World Port Index and TeleGeography files (15 checks)
+node tests/opendata295/test-derive.mjs          # v2.95 conflict zones, watch regions and data centres from stand-in UCDP and Epoch AI files (24 checks)
+bash tests/e2e/run.sh test_v295.py              # the three layers drawing open data, their cards, the fallback (18 checks)
 bash tests/e2e/run.sh test_v28.py               # Water Quality Portal pesticides in rivers and wells (11 checks)
 bash tests/e2e/run.sh test_v27.py               # CalEnviroScreen tracts and ECHO violations (9 checks)
 bash tests/e2e/run.sh test_v26.py               # chemicals and environment: pesticide use, county estimates, TRI (13 checks)
@@ -197,10 +236,14 @@ bash tests/e2e/run.sh test_v274_aircraft.py     # 105 more aeroplanes, wheels up
 node tests/sv272/test-svmath.mjs && bash tests/e2e/run.sh test_v272.py   # drop in: street view and photo view
 node tests/homes273/test-homes.mjs && bash tests/e2e/run.sh test_v273.py # homes and every kind of ship (30 checks)
 node tests/i18n275/test-i18n.mjs && bash tests/e2e/run.sh test_v275.py   # four languages and landing-site pop-ups (21 checks)
+node tests/sourcecheck292/test-sourcecheck.mjs && bash tests/e2e/run.sh test_v292.py   # every source checked with the atlas's own readers (19 + 12 checks)
+npm install --prefix /tmp/lint eslint@9.39.5 globals@16.5.0 typescript@5.9.3
+ESLINT_GLOBALS=/tmp/lint/node_modules/globals/index.js /tmp/lint/node_modules/.bin/eslint .   # ESLint (v2.77)
+/tmp/lint/node_modules/.bin/tsc -p tsconfig.check.json                                         # TypeScript on the pure modules (v2.93)
 bash tests/e2e/run.sh overlap.py                # expect "no overlaps" at all six window sizes
 cd desktop/src-tauri && cargo check             # desktop crate
 ```
-`tests/e2e/mock.py` intercepts every external request. `MOCK_REAL=1` serves the recorded snapshot in `tests/e2e/fixtures/`; `MOCK_CORS=1` makes flight and orbit hosts fail as they do in a browser. Tests use software WebGL (SwiftShader), so their timings are pessimistic; the browser console object is `window.gia`. The same two tests run in `.github/workflows/tests.yml`.
+`tests/e2e/mock.py` intercepts every external request. `MOCK_REAL=1` serves the recorded snapshot in `tests/e2e/fixtures/`; `MOCK_CORS=1` makes flight and orbit hosts fail as they do in a browser. Tests use software WebGL (SwiftShader), so their timings are pessimistic; the browser console object is `window.gia`. `.github/workflows/tests.yml` is the full list: every release adds its tests there with the expected SUMMARY line, so run what it runs before publishing.
 
 ## 8. Release checklist
 
@@ -218,10 +261,10 @@ Items 1–4 shipped in v2.1.0; item 5 in v2.2.0; item 6 in v2.3.0; item 7 in v2.
 6. **(Done) Terrain and buildings for the ground view:** open terrain tiles (e.g. AWS Terrain Tiles) and OpenStreetMap buildings at street level, so planes and cameras sit in a real 3D landscape.
 7. **(Done) History and replay:** keep daily compressed snapshots (flights, quakes, alerts) on a `history` branch and add a replay timeline for the last 7–30 days.
 8. **(Done) Layer plugin system:** turn each layer into a self-describing module (manifest with id, group, sources, licence, refresh, capabilities) loaded from a registry. This makes it easy to ship different editions of the atlas from one codebase.
-9. **(Started in v2.9: seven layers can use open data; see section 6.) Replace or make optional World Monitor's datasets** with independently sourced open data (e.g. TeleGeography cables, Global Energy Monitor pipelines, NGA World Port Index), keeping attribution. Only once nothing from World Monitor remains could the licence be reconsidered; until then it stays AGPL-3.0-only.
-10. **Desktop polish:** code signing, the Tauri updater with signed releases, offline caching of the last snapshot, native notifications for item 4.
-11. **(Started in v2.71: the list view (I) and high contrast in v2.71; Spanish, French, German and Portuguese for the frame in v2.75 and for the cards in v2.76, see `site/app/js/i18n.js`. Left: sentences built from numbers and names, and a native speaker's review.) Accessibility and languages:** a keyboard and screen-reader list view of what is on the map, high-contrast theme, and translations (start with Spanish).
-12. **Code health:** JSDoc types checked by TypeScript (`checkJs`), ESLint, splitting `main.js` (about 1,700 lines) into camera, picking, cards and compose modules.
+9. **(Started in v2.9: ten of twelve layers can use open data, the last three in v2.95; see section 6.) Replace or make optional World Monitor's datasets** with independently sourced open data (e.g. TeleGeography cables, Global Energy Monitor pipelines, NGA World Port Index), keeping attribution. Only once nothing from World Monitor remains could the licence be reconsidered; until then it stays AGPL-3.0-only.
+10. **(Started: native notifications in v2.1, offline mode in v2.14, the full offline kit in v2.81, signed automatic updates in v2.94 once the owner sets the key, section 5.) Desktop polish:** code signing, the Tauri updater with signed releases, offline caching of the last snapshot, native notifications for item 4.
+11. **(Started in v2.71: the list view (I) and high contrast in v2.71; Spanish, French, German and Portuguese for the frame in v2.75 and for the cards in v2.76, numbers in sentences in v2.77 (patterns with {0}), see `site/app/js/i18n.js`. Left: longer sentences built from names, and a native speaker's review.) Accessibility and languages:** a keyboard and screen-reader list view of what is on the map, high-contrast theme, and translations (start with Spanish).
+12. **(Started in v2.77: ESLint with the rules that find real mistakes runs on every push, `eslint.config.mjs`. v2.93: TypeScript checks the pure modules, `tsconfig.check.json`.) Code health:** JSDoc types checked by TypeScript (`checkJs`) across the whole app (needs type stubs for the bundled vendor files, which TypeScript otherwise reads too), ESLint, splitting `main.js` (about 3,100 lines) into camera, picking, cards and compose modules.
 
 ## 10. Moving from the old fork (one-time)
 

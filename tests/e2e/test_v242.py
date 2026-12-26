@@ -7,13 +7,15 @@ from playwright.sync_api import sync_playwright
 res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.76');localStorage.setItem('gia-theme','%s');localStorage.removeItem('global-intelligence-atlas-scene')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.96');localStorage.setItem('gia-theme','%s');localStorage.removeItem('global-intelligence-atlas-scene')}catch(e){}"
 AXE_PATHS=[os.environ.get('AXE_JS', ''), '/tmp/axe/node_modules/axe-core/axe.min.js', '/tmp/claude-0/axe/node_modules/axe-core/axe.min.js']
 AXE_SHA='b511cd9dec01c76f4b2ad1723b66b6db37d4c2eb4ed199076e1829d9ee7b75e3'
 AXE=next((open(p).read() for p in AXE_PATHS if p and os.path.exists(p)), None)
 AXE_OK = AXE and hashlib.sha256(AXE.encode()).hexdigest()==AXE_SHA
 def axe(pg, ctx):
     if not AXE_OK: return ['axe-core missing']
+    # v2.77: let the panel's fade-in finish first (a hint caught at 10 % opacity mid-fade fails the contrast check)
+    pg.evaluate("async () => { for (let i = 0; i < 30 && document.getAnimations().some((a) => a.playState === 'running' && a.effect?.target?.closest?.('.panel, section, aside')); i++) await new Promise((r) => setTimeout(r, 100)); }")
     pg.evaluate(AXE)
     return pg.evaluate("async () => (await axe.run(%s, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'] }, resultTypes: ['violations'] })).violations.map((v) => v.id + ' ' + v.nodes.length + ' ' + v.nodes[0].target.join(' '))" % ctx)
 def shot(pg, name): pg.screenshot(path=os.path.join(SHOTS, name))
@@ -24,7 +26,7 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: errors.append(str(e)))
     pg.goto('http://localhost:8765/app/#@50,0,1.4&l=sun,borders,aircraft', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.tracker && gia.tracker() && gia.state.data.aircraft?.ac?.length", timeout=60000); pg.wait_for_timeout(2500)
-    check('version 2.76', pg.evaluate("() => gia.VERSION")=='2.76')
+    check('version 2.78', pg.evaluate("() => gia.VERSION")=='2.96')
 
     # ---------------------------------------------------------------- Track anything: a flight
     pg.evaluate("() => { const a = gia.state.data.aircraft.ac.find((x) => x.kt > 200 && !x.ground && /^[0-9a-f]{6}$/.test(x.id)); window.__a = a.id; gia.select({ layer: 'aircraft', d: a }); }"); pg.wait_for_timeout(1500)

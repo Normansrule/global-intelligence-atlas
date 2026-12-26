@@ -11,7 +11,7 @@ res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
 ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.76');localStorage.setItem('gia-theme','dark')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.96');localStorage.setItem('gia-theme','dark')}catch(e){}"
 JPG=open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tile.jpg'), 'rb').read()
 nasa_calls=[]
 def nasa(route):
@@ -48,7 +48,7 @@ with sync_playwright() as p:
     pg.on('console', lambda m: csp.append(m.text) if 'Content Security Policy' in m.text and ('WebAssembly' in m.text or 'eval' in m.text) else None)
     pg.goto('http://localhost:8765/app/#@20,80,3.2&l=', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.globe && gia.boot", timeout=60000)
-    check('version 2.76', pg.evaluate("() => gia.VERSION")=='2.76')
+    check('version 2.78', pg.evaluate("() => gia.VERSION")=='2.96')
     # ---------------------------------------------------------------- loading screen
     pg.wait_for_function("() => gia.boot.stats().gone", timeout=30000)
     bs=pg.evaluate("() => ({ ...gia.boot.stats(), steps: document.querySelectorAll('#loading .ld-steps li').length, done: document.querySelectorAll('#loading .ld-steps li.done').length })")

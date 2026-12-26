@@ -27,6 +27,7 @@ const GRID_FS = `
 
 // Every simulation in the atlas, one click from the card: each button reuses the feature's own trigger.
 const SIMS = [
+  { label: 'Outlook', attr: 'data-tool="outlook"', title: 'What may happen next: published forecasts with their odds (E)' }, // v2.85
   { label: 'Eclipse', attr: 'data-eclipses="1"', title: 'The next eclipses, and watch the Moon’s shadow cross the Earth' },
   { label: 'Quake replay', attr: 'data-start="replay"', title: 'Replay the last 7 days of earthquakes' },
   { label: 'Impact', attr: 'data-sim="impact"', title: 'What a nuclear blast or an asteroid strike would do here', when: () => !!document.querySelector('[data-sim-impact-ready]') },
@@ -98,7 +99,7 @@ export function installHolo({ globe, R, state, $, sunDir, reduceMotion, wake, co
     btn.setAttribute('aria-pressed', String(on)); sync(); wake?.(600);
   }
   function sync() {
-    const visible = on && !state.space; // not out in space
+    const visible = on && !state.space && !state.farEarth; // not out in space, nor round an Earth seen from far away (v2.78)
     group.visible = visible; document.body.classList.toggle('future', on); hud.hidden = !on; card.hidden = !on;
   }
   let t0 = performance.now(); let lastSun = 0;
@@ -107,7 +108,7 @@ export function installHolo({ globe, R, state, $, sunDir, reduceMotion, wake, co
     if (!reduceMotion) gridMat.uniforms.uTime.value = (now - t0) / 1000;
     // the grid and ring fade as you come down to the ground, where they would only get in the way
     const alt = state.pov?.altitude ?? 2.4; const k = Math.max(0, Math.min(1, (alt - 0.08) / 0.5));
-    gridMat.uniforms.amt.value = k; ringMat.opacity = 0.55 * k; ring.visible = sunMark.visible = viewMark.visible = k > 0.02;
+    gridMat.uniforms.amt.value = k * 0.45; ringMat.opacity = 0.3 * k; // v2.78 fainter: an instrument's overlay over a real planet, not a cartoon cage ring.visible = sunMark.visible = viewMark.visible = k > 0.02;
     if (now - lastSun > 5000) { lastSun = now; updateSun(); }
     place(viewMark, state.pov?.lng ?? 0); term.visible = !state.on.has('sun') && k > 0.02; // the Day and night layer draws its own; none down in a city
   };

@@ -102,10 +102,10 @@ export const herdThreshold = (r0) => Math.max(0, 1 - 1 / r0);
 /**
  * Runs one outbreak.
  * @param net  from prepare()
- * @param p    { r0, inc, inf, ifr (percent), route, start (node), seed, days, levers: { test, travel, masks (0..1),
+ * @param {object} p    { r0, inc, inf, ifr (percent), route, start (node), seed, days, levers: { test, travel, masks (0..1),
  *             vaccine (bool), vaccineDays (after detection), vaccineRate (% of people a week), delay (days after
  *             detection before the measures start) } }
- * @param opt  { light: true skips the per-city history (used for the no-response comparison) }
+ * @param {object} [opt]  { light: true skips the per-city history (used for the no-response comparison) }
  */
 export function simulate(net, p, opt = {}) {
   const N = net.N; const days = p.days ?? DAYS; const route = ROUTES[p.route] ?? ROUTES.resp; const L = { ...DEFAULT_LEVERS, ...(p.levers ?? {}) };

@@ -168,7 +168,7 @@ export function zoneFill(z, { data, wm, countryAt, features, cities, airports, r
   const ring = z.coords; const region = polyRegion(ring); const like = sizeLike(region.areaKm2, features);
   set('gx-head', head('swords', `${fmt(region.areaKm2 / 1000)} thousand km²`, `${sizeWords(region.areaKm2, like)}`, TONE[z.intensity] ?? 'ochre')
     + `<div class="pt-chips"><span class="ld-chip tone-${TONE[z.intensity] ?? 'unk'}">Intensity: ${esc(z.intensity ?? 'unknown')}</span>${(z.parties ?? []).map((p) => `<span class="ld-chip tone-unk">${esc(p)}</span>`).join('')}</div>`
-    + `<p class="cd-key">The area as World Monitor draws it, by hand: a rough outline of where the fighting and its effects are, not a front line.</p>`);
+    + `<p class="cd-key">${z.src === 'ucdp' ? `The outline around the deadly events the Uppsala Conflict Data Program recorded here from ${esc(z.from)} to ${esc(z.to)}: where violence was recorded, not a front line.` : 'The area as World Monitor draws it, by hand: a rough outline of where the fighting and its effects are, not a front line.'}</p>`);
   const cs = countriesHtml(countryAt ? countryShares(region, countryAt) : { rows: [], seaShare: 0, samples: 0 });
   set('gx-land', countryAt ? cs : '<p class="cd-key">Switch on Countries to see which countries it covers.</p>');
   const s = stakes(region, { wm, data, cities, airports }, 100);
@@ -192,7 +192,7 @@ export function spotFill(h, { data, wm, countryAt, cities, airports, refresh }) 
   set('gx-people', peopleHtml(s, region)); sum('gx-people-sum', s.towns.length ? `${people(s.pop)}+` : '');
   set('gx-forces', forcesHtml(s, 0, region).replace(' within 0 km of it', '')); sum('gx-forces-sum', s.bases.length ? `${s.bases.length} bases` : 'none');
   set('gx-stakes', stakeHtml(s, 0).replace('Inside it or within 0 km, ', 'Within 500 km, ')); sum('gx-stakes-sum', `${stakeCount(s)} sites`);
-  const zs = (wm?.conflicts ?? []).map((z) => ({ z, km: ringDistKm(h.lat, h.lon, z.coords) })).sort((a, b) => a.km - b.km);
+  const zs = (data?.conflicts ?? wm?.conflicts ?? []).map((z) => ({ z, km: ringDistKm(h.lat, h.lon, z.coords) })).sort((a, b) => a.km - b.km);
   set('gx-near', zs.length ? `<div class="lm-near">${zs.slice(0, 3).map((x) => openBtn('conflicts', x.z, esc(x.z.name), x.km ? `${fmt(x.km)} km` : 'here')).join('')}</div><p class="cd-key">Distance to the edge of each drawn conflict zone.</p>` : '');
   sum('gx-near-sum', zs.length ? (zs[0].km ? `${fmt(zs[0].km)} km` : 'inside one') : '');
   Object.assign(gx, { kind: 'spot', d: h, fat: null, lines: null });
@@ -222,7 +222,7 @@ export function baseFill(b, { data, wm, refresh }) {
   set('gx-rivals', g.length ? `<ul class="ix-alts">${g.map((p) => `<li><span class="gx-pow">${dot(p.color)}<b>${esc(p.name)}</b> · ${p.n}</span><small>nearest ${openBtn('bases', p.near.b, esc(p.near.b.name), `${fmt(p.near.km)} km`)}</small></li>`).join('')}</ul><p class="cd-key">Lines on the globe join it to the nearest base of each other power.</p>` : `<p class="cd-key">No base of another power within ${fmt(RIVAL_KM)} km in the atlas’s list.</p>`);
   sum('gx-rivals-sum', g.length ? `${rivals.length} bases, ${g.length} powers` : 'none');
   const ch = near(data?.waterways ?? wm?.waterways, b.lat, b.lon, 20000)[0];
-  const zs = (wm?.conflicts ?? []).map((z) => ({ z, km: ringDistKm(b.lat, b.lon, z.coords) })).sort((x, y) => x.km - y.km)[0];
+  const zs = (data?.conflicts ?? wm?.conflicts ?? []).map((z) => ({ z, km: ringDistKm(b.lat, b.lon, z.coords) })).sort((x, y) => x.km - y.km)[0];
   const hs = near(wm?.hotspots, b.lat, b.lon, 20000)[0];
   set('gx-watch', `<ul class="ix-alts">${ch ? `<li>${openBtn('waterways', ch.o, esc(ch.o.name.replace(/\b\w+/g, (w) => w[0] + w.slice(1).toLowerCase())), `${fmt(ch.km)} km`)}<small>the nearest chokepoint, about ${sig(ch.km / (15 * 1.852 * 24))} days’ sailing at 15 knots if the base is on the coast</small></li>` : ''}
     ${zs ? `<li>${openBtn('conflicts', zs.z, esc(zs.z.name), zs.km ? `${fmt(zs.km)} km` : 'inside')}<small>${zs.km ? 'the nearest drawn conflict zone, to its edge' : 'the base is inside this drawn conflict zone'}</small></li>` : ''}

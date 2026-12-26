@@ -1,0 +1,41 @@
+{
+  "//": "v2.93 code health (roadmap item 12): TypeScript checks the pure modules (the ones Node tests import) for calls with the wrong number of arguments, misspelt properties, wrong types in JSDoc and code that cannot run. Nothing is compiled. Run: npm install --prefix /tmp/lint typescript@5.9.3, then /tmp/lint/node_modules/.bin/tsc -p tsconfig.check.json",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "target": "es2023",
+    "module": "es2022",
+    "moduleResolution": "bundler",
+    "lib": [
+      "es2023",
+      "dom",
+      "dom.iterable"
+    ],
+    "types": [],
+    "strict": false,
+    "noImplicitAny": false,
+    "noFallthroughCasesInSwitch": true,
+    "allowUnreachableCode": false,
+    "allowUnusedLabels": false
+  },
+  "files": [
+    "site/app/js/faamath.js",
+    "site/app/js/fitmath.js",
+    "site/app/js/flightstatusmath.js",
+    "site/app/js/hillmath.js",
+    "site/app/js/homesmath.js",
+    "site/app/js/impactmath.js",
+    "site/app/js/outbreakmath.js",
+    "site/app/js/parkingmath.js",
+    "site/app/js/rivermath.js",
+    "site/app/js/smokemath.js",
+    "site/app/js/spaceweathermath.js",
+    "site/app/js/svmath.js",
+    "site/app/js/trackmath.js",
+    "site/app/js/wheremath.js",
+    "site/app/js/osint-core.js",
+    "site/app/js/updates.js"
+  ]
+}

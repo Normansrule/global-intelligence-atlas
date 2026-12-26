@@ -14,7 +14,7 @@ export const SIZE_KM = {
   landmarks: 1.2, cameras: 0.8, webcams: 1.5, alpr: 0.6, transit: 1.6, bikeshare: 0.8, shipwrecks: 1.5, wildlife: 25, crime: 1,
   airports: 6, ports: 8, ships: 2.5, nuclear: 4, power: 4, dams: 5, irradiators: 1.5, datacenters: 2.5, cloud: 6, ailabs: 1.5,
   techhqs: 1.5, startups: 2, industry: 3, osmworks: 2, mining: 8, minerals: 8, spaceports: 15, bases: 8, radio: 2, worldradio: 30,
-  radar: 40, gnss: 60, internet: 30, tri: 3, pur: 3, wqp: 3, pestus: 5, homevalues: 6, houseprices: 6, propsales: 3, homes: 0.5,
+  radar: 40, gnss: 60, internet: 30, tri: 3, pur: 3, wqp: 3, pestus: 5, homevalues: 6, houseprices: 6, propsales: 3, homes: 0.5, parking: 1.5,
   volcano: 18, events: 30, fires: 12, perimeters: 20, cyclones: 900, warnings: 120, alerts: 200, hotspots: 600, economic: 40,
   quakes: 60, cities: 30, drawings: 5, watch: 5, echo: 5, overlay: 50,
 };

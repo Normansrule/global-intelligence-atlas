@@ -23,7 +23,12 @@ import { airSites, batchUrl, batchRows, CURRENT } from '../site/app/js/aqi.js';
 import { NWS_ACTIVE, slim, fillZones } from '../site/app/js/warnings.js';
 import { clusterFires, maybeIndustrial, thin, packSpread } from '../site/app/js/wildfire.js';
 import { cadUrl, sbdbUrl, parseCad, parseSbdb, packEl } from '../site/app/js/neo.js';
+import { arrivals, airportFinder, VISIT_FIELDS } from '../site/app/js/corpjets.js'; // v2.84 company jets
 import { EXO_FIELDS, exoUrl, packExo } from '../site/app/js/exoplanets.js';
+import { placeIndex, POLY_TAGS, polymarketUrl, parsePolymarket, MANIFOLD_TOPICS, manifoldUrl, parseManifold, metaculusUrl, parseMetaculus, viewsCsvLink, parseViews, IMF_INDICATORS, imfUrl, parseImf, electionsQuery, wikidataUrl, parseElections, SWPC_SCALES, SWPC_GEOMAG, parseScales, parseGeomag } from '../site/app/js/outlook.js'; // v2.85
+import * as PK from '../site/app/js/parkingmath.js'; // v2.87 car parks
+import { FAA_URL, parseFaa } from '../site/app/js/faamath.js'; // v2.89 US airport delays
+import { BOXES, boxUrl, packGauge, ROW_FIELDS as GAUGE_FIELDS } from '../site/app/js/rivermath.js'; // v2.90 river gauges
 import { lightningUrl, LIGHTNING_CAPS, lightningTime, NHC_STATUS, NHC_QUERIES, assembleStorms, wfigsUrl, slimFires, suaUrl, slimZones, GNSS_HUBS, gnssUrl, gnssRow, gnssCells } from '../site/app/js/watchfeeds.js';
 
 const OUT = process.argv[2] ?? 'live';
@@ -123,7 +128,22 @@ async function flights() {
   const types = typeTable(); let typed = 0;
   if (types) for (const r of res.rows) { const t = types.get(r[0]); if (t) { if (!r[10]) r[10] = t[0]; if (!r[11] && t[1]) r[11] = t[1]; } if (r[10]) typed += 1; }
   const n = write('flights.json', { generatedAt: new Date(res.at).toISOString(), src: res.src, fields: FIELDS, ac: res.rows, typed });
-  return { note: `${res.rows.length} aircraft from ${res.src}, ${typed} with a known type${types ? '' : ' (no aircraft-db table yet)'}, ${(n / 1024).toFixed(0)} KB`, count: res.rows.length };
+  let corp = ''; try { corp = companyJets(res.rows, res.at); } catch (e) { corp = ` (company jets: ${e.message})`; } // v2.84
+  return { note: `${res.rows.length} aircraft from ${res.src}, ${typed} with a known type${types ? '' : ' (no aircraft-db table yet)'}, ${(n / 1024).toFixed(0)} KB${corp}`, count: res.rows.length };
+}
+// v2.84 company jets: jets the public register ties to a followed company (fleet.json from the aircraft-db job) that
+// came down at an airport, kept 45 days in corpjets.json next to the flights (site/app/js/corpjets.js has the rules).
+let nearestAirport = null;
+function companyJets(rows, at) {
+  const fp = join(process.env.AIRCRAFT_DB_DIR ?? 'adb', 'fleet.json'); if (!existsSync(fp)) return ' (no company-jet list yet)';
+  const fleet = new Map(JSON.parse(readFileSync(fp, 'utf8')).jets.map((j) => [j[0], [j[1], j[2], j[3]]]));
+  nearestAirport ??= airportFinder(JSON.parse(readFileSync(new URL('../site/app/data/airports.json', import.meta.url), 'utf8')));
+  let prev = []; try { prev = JSON.parse(readFileSync(join(OUT, 'corpjets.json'), 'utf8')).visits ?? []; } catch { /* first run */ }
+  const now = typeof at === 'number' ? at : Date.parse(at) || Date.now();
+  const visits = arrivals(prev, rows, fleet, nearestAirport, now);
+  const air = rows.filter((r) => fleet.has(r[0])).map((r) => [r[0], fleet.get(r[0])[2], r[1], r[2], r[3], r[4], r[5], r[6], r[7]]);
+  write('corpjets.json', { generatedAt: new Date(now).toISOString(), fleet: fleet.size, fields: VISIT_FIELDS, visits, nowFields: ['icao', 'company', 'call', 'lat', 'lng', 'altFt', 'ground', 'kt', 'trk'], now: air });
+  return `, ${air.length} of ${fleet.size} company jets in the feed, ${visits.length - prev.length >= 0 ? visits.length - prev.length : 0} new arrivals`;
 }
 
 // ------------------------------------------------------------------ slower feeds (only refreshed when stale)
@@ -448,11 +468,94 @@ async function news() {
   return `${done.join(', ')} places via ${geoDown ? 'event export' : 'GEO API'}`;
 }
 
+// ------------------------------------------------------------------ v2.85 the Outlook: published forecasts
+// Prediction markets (Polymarket, Manifold), the Metaculus community, the VIEWS conflict model (monthly), the IMF
+// World Economic Outlook (daily is plenty), Wikidata's coming elections, NOAA SWPC space weather; each source on its
+// own, so one that fails leaves the others. Hourly. METACULUS_TOKEN (optional) is sent if Metaculus asks for one.
+async function outlook() {
+  if (ageMin('outlook.json') < 55) return 'fresh enough';
+  // the country names and centres; live.yml checks out only tools and site/app/js, so they come from main on GitHub then
+  const factsFile = new URL('../site/app/data/country-facts.json', import.meta.url);
+  const facts = existsSync(factsFile) ? JSON.parse(readFileSync(factsFile, 'utf8')) : await get(`https://raw.githubusercontent.com/${process.env.GITHUB_REPOSITORY ?? 'Normansrule/global-intelligence-atlas'}/main/site/app/data/country-facts.json`);
+  const index = placeIndex(facts.rows);
+  let prev = {}; try { prev = JSON.parse(readFileSync(join(OUT, 'outlook.json'), 'utf8')); } catch { /* first run */ }
+  const now = Date.now(); const sources = {}; const parts = {};
+  const keep = (id, hours) => prev.sources?.[id]?.ok && prev.parts?.[id] && (now - Date.parse(prev.sources[id].at)) / 3600000 < hours;
+  async function run(id, hours, fn) {
+    if (keep(id, hours)) { parts[id] = prev.parts[id]; sources[id] = prev.sources[id]; return; }
+    try { const items = await fn(); parts[id] = items; sources[id] = { ok: true, at: new Date().toISOString(), n: items.length }; }
+    catch (e) { log('outlook', id, e.message); parts[id] = prev.parts?.[id] ?? []; sources[id] = { ...(prev.sources?.[id] ?? {}), ok: false, note: e.message, failedAt: new Date().toISOString() }; }
+    await sleep(800);
+  }
+  await run('polymarket', 1, async () => { const all = []; for (const t of POLY_TAGS) { all.push(...parsePolymarket(await get(polymarketUrl(t)), index)); await sleep(500); } return all; });
+  await run('manifold', 1, async () => { const all = []; for (const t of MANIFOLD_TOPICS) { all.push(...parseManifold(await get(manifoldUrl(t)), index)); await sleep(500); } return all; });
+  await run('metaculus', 3, async () => parseMetaculus(await get(metaculusUrl(), { headers: process.env.METACULUS_TOKEN ? { Authorization: `Token ${process.env.METACULUS_TOKEN}` } : {} }), index));
+  await run('views', 24, async () => { const link = viewsCsvLink(await get('https://viewsforecasting.org/data/', { type: 'text' })); if (!link) throw new Error('no country-month file linked on the VIEWS data page'); const v = parseViews(await get(link, { type: 'text', timeout: 120_000 }), index); if (!v.items.length) throw new Error('VIEWS file had no rows this parser knows'); return v.items.slice(0, 60); });
+  await run('imf', 24, async () => { const y = new Date().getUTCFullYear() + (new Date().getUTCMonth() >= 9 ? 1 : 0); const [g, i] = await Promise.all(Object.keys(IMF_INDICATORS).map((k) => get(imfUrl(k, [y])))); return parseImf(g, i, y, index); });
+  await run('elections', 24, async () => parseElections(await get(wikidataUrl(electionsQuery(now)), { headers: { Accept: 'application/sparql-results+json' }, timeout: 90_000 }), index));
+  await run('swpc', 1, async () => [...parseScales(await get(SWPC_SCALES), now), ...parseGeomag(await get(SWPC_GEOMAG, { type: 'text' }), now)]);
+  const total = Object.values(parts).reduce((s, a) => s + a.length, 0);
+  if (!total) throw new Error('no source answered');
+  write('outlook.json', { generatedAt: new Date().toISOString(), sources, parts });
+  return { note: `${total} forecasts (${Object.entries(sources).map(([k, v]) => `${k} ${v.ok ? v.n : 'failed'}`).join(', ')})`, count: total };
+}
+
+// v2.87 car parks: every open car-park count (ParkAPI, MobiData BW round its main towns, Hong Kong, Ghent, Strasbourg)
+// every 20 minutes into parking.json, and the usual fill of each car park for each hour of the week into
+// parking-usual.json (site/app/js/parkingmath.js has the rules). Each source on its own, so one that fails leaves the rest.
+async function parking() {
+  if (ageMin('parking.json') < 19) return 'fresh enough';
+  const rows = []; const sources = {};
+  const run = async (id, fn) => { try { const r = await fn(); rows.push(...r); sources[id] = `${r.length}`; } catch (e) { sources[id] = `failed: ${e.message}`; log('parking', id, e.message); } };
+  for (const c of PK.PARKENDD_CITIES) await run(`parkendd:${c}`, async () => PK.fromParkenDD(await get(PK.PARKENDD(c), { timeout: 30_000 }), c));
+  await run('hk', async () => { const [i, v] = await Promise.all([get(PK.HK_INFO), get(PK.HK_VACANCY)]); return PK.fromHongKong(i, v); });
+  await run('gent', async () => PK.fromGent(await get(PK.GENT)));
+  await run('strasbourg', async () => PK.fromStrasbourg(await get(PK.STRASBOURG)));
+  for (const [t, lat, lng] of PK.MOBIDATA_TOWNS) { await run(`mobidata:${t}`, async () => PK.fromMobiData(await get(PK.MOBIDATA(lat, lng, 15000), { timeout: 30_000 }))); await sleep(300); }
+  const now = Date.now(); const merged = PK.mergeRows(rows, now);
+  if (!merged.length) throw new Error('no car-park feed answered');
+  let usual = null; try { usual = JSON.parse(readFileSync(join(OUT, 'parking-usual.json'), 'utf8')); } catch { /* first run */ }
+  usual = PK.learn(usual, merged, now);
+  write('parking.json', { generatedAt: new Date(now).toISOString(), fields: PK.ROW_FIELDS, sources, rows: PK.pack(merged) });
+  write('parking-usual.json', usual);
+  const live = merged.filter((r) => PK.liveness(r, now) === 'live').length;
+  return { note: `${merged.length} car parks, ${live} counted live, usual level learned for ${Object.keys(usual.lots).length}`, count: merged.length };
+}
+
+// v2.89 US airport delays: the FAA's National Airspace System status (XML, no CORS headers) as faa-delays.json, every
+// round (it changes by the minute when storms move through).
+async function faaDelays() {
+  if (ageMin('faa-delays.json') < 3) return 'fresh enough';
+  const x = await get(FAA_URL, { type: 'text', timeout: 30_000, headers: { Accept: 'application/xml' } });
+  if (!/AIRPORT_STATUS_INFORMATION/.test(x)) throw new Error('the FAA answered without its status document');
+  const { updated, items } = parseFaa(x);
+  write('faa-delays.json', { generatedAt: new Date().toISOString(), src: 'FAA National Airspace System status', updated, items });
+  return { note: `${items.length} programs at ${new Set(items.map((p) => p.arpt)).size} airports (FAA ${updated || 'time not given'})`, count: items.length };
+}
+
+// v2.90 river levels and flood gauges: every gauge of the National Weather Service's National Water Prediction Service,
+// asked for in boxes (the whole list in one request times out), four at a time, every 15 minutes into river-gauges.json.
+// A box that fails is asked once more; if one still fails, its gauges are kept from the last file rather than dropped.
+async function riverGauges() {
+  if (ageMin('river-gauges.json') < 14) return 'fresh enough';
+  const seen = new Map(); const failed = [];
+  const one = async (b) => { for (let i = 0; i < 2; i++) { try { const j = await get(boxUrl(b), { timeout: 90_000 }); for (const g of j.gauges ?? []) seen.set(g.lid, g); return; } catch (e) { if (i) failed.push(b); else await sleep(2000); } } };
+  for (let i = 0; i < BOXES.length; i += 4) await Promise.all(BOXES.slice(i, i + 4).map(one));
+  const rows = [...seen.values()].map(packGauge).filter(Boolean);
+  if (failed.length) {
+    try { const old = JSON.parse(readFileSync(join(OUT, 'river-gauges.json'), 'utf8')); const have = new Set(rows.map((r) => r[0])); const inBox = (r) => failed.some((b) => r[4] >= b[0] && r[4] <= b[2] && r[3] >= b[1] && r[3] <= b[3]); for (const r of old.rows ?? []) if (!have.has(r[0]) && inBox(r)) rows.push(r); } catch { /* first run */ }
+  }
+  if (rows.length < 1000) throw new Error(`only ${rows.length} gauges answered`);
+  write('river-gauges.json', { generatedAt: new Date().toISOString(), src: 'NOAA National Water Prediction Service', fields: GAUGE_FIELDS, rows });
+  const flood = rows.filter((r) => ['minor', 'moderate', 'major'].includes(r[5])).length;
+  return { note: `${rows.length} gauges, ${flood} in flood now${failed.length ? `, ${failed.length} boxes kept from the last run` : ''}`, count: rows.length };
+}
+
 // status.json feeds the app's Data health panel. A feed that is "fresh enough" keeps the time and count of its
 // last real refresh from the previous status file.
 const prevStatus = (() => { try { return JSON.parse(readFileSync(join(OUT, 'status.json'), 'utf8')).feeds ?? {}; } catch { return {}; } })();
 const only = process.env.LIVE_ONLY?.split(','); // e.g. LIVE_ONLY=ships for a quick local test
-for (const [name, fn] of [['flights', flights], ['gdacs', gdacs], ['launches', launches], ['tle', tles], ['news', news], ['fires', fires], ['spread', fireSpread], ['neo', neos], ['exoplanets', exoplanets], ['ships', ships], ['air', air], ['nws', nws], ['lightning', lightning], ['nhc', nhc], ['perimeters', perimeters], ['airspace', airspace], ['gnss', gnss]]) {
+for (const [name, fn] of [['flights', flights], ['gdacs', gdacs], ['launches', launches], ['tle', tles], ['news', news], ['fires', fires], ['spread', fireSpread], ['neo', neos], ['exoplanets', exoplanets], ['ships', ships], ['air', air], ['nws', nws], ['lightning', lightning], ['nhc', nhc], ['perimeters', perimeters], ['airspace', airspace], ['gnss', gnss], ['outlook', outlook] /* v2.85 */, ['parking', parking] /* v2.87 */, ['faa', faaDelays] /* v2.89 */, ['rivers', riverGauges] /* v2.90 */]) {
   if (only && !only.includes(name)) { if (prevStatus[name]) status.feeds[name] = prevStatus[name]; continue; }
   const t0 = Date.now();
   try {
@@ -462,5 +565,5 @@ for (const [name, fn] of [['flights', flights], ['gdacs', gdacs], ['launches', l
   } catch (e) { status.feeds[name] = { ...prevStatus[name], ok: false, note: e.message, failedAt: new Date().toISOString() }; log(name, 'FAILED:', e.message); }
 }
 write('status.json', status);
-write('README.md', `# Global Intelligence Atlas live-data\n\nMachine-written snapshots for https://normansrule.github.io/global-intelligence-atlas/app/ — rebuilt every ~4 minutes by \`.github/workflows/live.yml\` on the main branch. Nothing here is edited by hand; each run replaces the whole branch.\n\nLast run: ${status.generatedAt}\n\n${Object.entries(status.feeds).map(([k, v]) => `- **${k}**: ${v.ok ? 'ok' : 'failed'} — ${v.note}`).join('\n')}\n\nData: OpenSky Network / airplanes.live / adsb.lol (flights), NASA FIRMS (fire hotspots), AISStream (ships), The Space Devs (launches), GDACS (disaster alerts), CelesTrak (orbits), The GDELT Project (news), Open-Meteo / CAMS (air quality), US National Weather Service (weather warnings), NOAA nowCOAST (lightning density), NHC (hurricane forecasts), NIFC WFIGS (fire perimeters), FAA (special use airspace), adsb.lol (GPS integrity). See docs/REFERENCES.md on main for licences.\n`);
+write('README.md', `# Global Intelligence Atlas live-data\n\nMachine-written snapshots for https://normansrule.github.io/global-intelligence-atlas/app/ — rebuilt every ~4 minutes by \`.github/workflows/live.yml\` on the main branch. Nothing here is edited by hand; each run replaces the whole branch.\n\nLast run: ${status.generatedAt}\n\n${Object.entries(status.feeds).map(([k, v]) => `- **${k}**: ${v.ok ? 'ok' : 'failed'} — ${v.note}`).join('\n')}\n\nData: OpenSky Network / airplanes.live / adsb.lol (flights), NASA FIRMS (fire hotspots), AISStream (ships), The Space Devs (launches), GDACS (disaster alerts), CelesTrak (orbits), The GDELT Project (news), Open-Meteo / CAMS (air quality), US National Weather Service (weather warnings), NOAA nowCOAST (lightning density), NHC (hurricane forecasts), NIFC WFIGS (fire perimeters), FAA (special use airspace), adsb.lol (GPS integrity), Polymarket, Manifold, Metaculus, VIEWS, IMF, Wikidata and NOAA SWPC (the Outlook's forecasts, v2.85), ParkAPI, MobiData BW, Hong Kong Transport Department, Stad Gent and Eurométropole de Strasbourg (car parks, v2.87), FAA (airport delays, v2.89), NOAA National Water Prediction Service and USGS (river gauges, v2.90). See docs/REFERENCES.md on main for licences.\n`);
 if (!only && !status.feeds.flights?.ok && !existsSync(join(OUT, 'flights.json'))) process.exitCode = 1;

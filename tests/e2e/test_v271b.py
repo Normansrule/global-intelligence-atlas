@@ -16,7 +16,7 @@ def axe(pg, ctx):
     pg.evaluate(AXE)
     return pg.evaluate("async () => (await axe.run(%s, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'] }, resultTypes: ['violations'] })).violations.map((v) => v.id + ' ' + v.nodes.length + ' ' + v.nodes[0].target.join(' ') + ' ' + (v.nodes[0].any[0]?.message ?? '').slice(0, 110))" % ctx)
 MOUNT=open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'test_v250.py')).read().split('MOUNT="""')[1].split('"""')[0]
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.76');if(!sessionStorage.getItem('t271b')){localStorage.setItem('gia-theme','dark');localStorage.removeItem('gia-studio');localStorage.removeItem('gia-radar');sessionStorage.setItem('t271b','1')}}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.96');if(!sessionStorage.getItem('t271b')){localStorage.setItem('gia-theme','dark');localStorage.removeItem('gia-studio');localStorage.removeItem('gia-radar');sessionStorage.setItem('t271b','1')}}catch(e){}"
 VAR="(n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim().toLowerCase()"
 OVERLAP="""() => { const r = [...document.querySelectorAll('.space-label:not([hidden]):not(.crowded)')].map((e) => [e.textContent.trim(), e.getBoundingClientRect()]); const hits = [];
   for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) { const a = r[i][1]; const b = r[j][1]; if (a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top) hits.push(r[i][0] + ' / ' + r[j][0]); }
@@ -28,7 +28,7 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: errors.append(str(e)))
     pg.goto('http://localhost:8765/app/#@30,10,2.2', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.cosmos && gia.boot && gia.boot.stats().gone", timeout=90000); pg.wait_for_timeout(1500)
-    check('version 2.76', pg.evaluate("() => gia.VERSION")=='2.76')
+    check('version 2.78', pg.evaluate("() => gia.VERSION")=='2.96')
     # ---- modern business jets
     s=pg.evaluate(MOUNT, ['GLF5', 'NJET1', True]); r=s.get('real') or {}
     check('a Gulfstream G550 is its own detailed model at its real length (29.4 m), with its own textures', r.get('file')=='j-g550' and abs(r.get('L', 0)-29.4) < 0.3 and r.get('textured') and 'Gulfstream' in s.get('note', ''), (r, s.get('note')))

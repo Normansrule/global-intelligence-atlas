@@ -86,6 +86,19 @@ export async function listSaved() {
   const all = await tx('readonly', (s) => s.getAll()) ?? [];
   return all.map(({ k, id, t, n }) => ({ k, id, t, n })).sort((a, b) => b.t - a.t);
 }
+// v2.81 The world today, for the printed Atlas book: the Offline kit's "Save today's world" loads every live layer
+// once and keeps a short list of what each showed (title, place, position, time) under one key. The book reads it
+// back, so its "World today" pages work with no internet. Kept 45 days like other saved copies.
+export const DIGEST_KEY = 'book:digest';
+export function saveDigest(d) {
+  const raw = JSON.stringify(d); if (raw.length > MAX_ENTRY) return Promise.resolve(false);
+  return tx('readwrite', (s) => s.put({ k: DIGEST_KEY, id: 'digest', type: 'json', raw, t: Date.now(), n: raw.length })).then(() => true);
+}
+export async function loadDigest() {
+  const e = await tx('readonly', (s) => s.get(DIGEST_KEY));
+  if (!e || Date.now() - e.t > DEFAULT_FRESH) return null;
+  try { return { ...JSON.parse(e.raw), savedAt: e.t }; } catch { return null; }
+}
 export async function clearSaved() { lastSaved.clear(); await tx('readwrite', (s) => s.clear()); }
 
 async function prune() {

@@ -123,13 +123,25 @@ export function installCity({ globe, R, state, $, api, reduceMotion, wake = () =
 
   // ------------------------------------------------------------------ the city bar
   const hud = document.createElement('div'); hud.className = 'city-hud'; hud.hidden = true; hud.setAttribute('role', 'group'); hud.setAttribute('aria-label', 'City view');
-  hud.innerHTML = '<span class="city-src-tag">Open map 3D</span><button type="button" class="city-real" data-city-real title="Real photographed 3D buildings: add your own free key">Real-life 3D…</button><span class="city-scale"></span><button type="button" class="city-cam-n" data-city-cams hidden></button>';
+  hud.innerHTML = '<span class="city-src-tag">Open map 3D</span><button type="button" class="city-model-btn" data-city-model title="Lift this block of the city out as a 3D model you can walk round (real ground, aerial photo and buildings, lit by the Sun)">City model</button><button type="button" class="city-real" data-city-real title="Real photographed 3D buildings: add your own free key">Real-life 3D…</button><span class="city-scale"></span><button type="button" class="city-cam-n" data-city-cams hidden></button>';
   stage.append(hud);
   // v2.63 one click from the drawn city to the photographed one: open Map → 3D cities with Google chosen and its steps shown
   hud.querySelector('[data-city-real]').addEventListener('click', () => {
     document.getElementById('view-btn')?.click();
     setTimeout(() => { box.scrollIntoView?.({ block: 'center' }); if (!kind.value) { kind.value = 'google'; kind.dispatchEvent(new Event('change')); } keyIn.focus(); }, 250);
   });
+  // v2.79 the city model (citymodel.js): the square around the middle of the screen as a block you can walk round
+  let model = null;
+  async function openModel() {
+    if (model || state.space) return;
+    const p = globe.pointOfView(); const label = api.placeName?.(p.lat, p.lng)?.replace(/^the /, '') || 'this place';
+    const m = await import('./citymodel.js');
+    globe.pauseAnimation?.();
+    model = m.openCityModel({ lat: p.lat, lng: p.lng, label, size: p.altitude < 0.00025 ? 500 : 1000, now: api.now ?? (() => new Date()), onClose: () => { model = null; globe.resumeAnimation?.(); } });
+    if (!model) globe.resumeAnimation?.();
+    return model;
+  }
+  document.addEventListener('click', (e) => { if (e.target.closest?.('[data-city-model]')) openModel(); });
   hud.querySelector('[data-city-cams]').addEventListener('click', () => { prefs.cams = !prefs.cams; save(); syncForm(); refreshCams(true); });
 
   // ------------------------------------------------------------------ live camera screens
@@ -236,6 +248,8 @@ export function installCity({ globe, R, state, $, api, reduceMotion, wake = () =
     nearestCity,
     /** True while the tilt on screen is the automatic lean-in (not one you chose), so the tilt button still opens the hilltop view. */
     leaning: () => leaning > 0 && !manual,
+    /** v2.79 open the city model of the block in the middle of the screen. */
+    openModel,
     stats: () => ({ lean: leaning, manual, lens: lensK, cams: camList.length, screens: shown.length, hud: !hud.hidden, tiles: tiles.stats() }),
   };
 }

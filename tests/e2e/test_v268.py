@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.76');localStorage.setItem('gia-theme','dark')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.96');localStorage.setItem('gia-theme','dark')}catch(e){}"
 errors=[]
 ST="async () => { const m = await import('/app/js/wherewas.js'); const r = m.whereWas.state.radius; const c = gia.state.tool.paths.filter((p) => p.color === '#5fe3ff'); return { r: r && { km: r.km, at: r.at, wide: r.wide, around: r.around, ev: r.ev }, circle: c.length, pts: c[0]?.pts?.length ?? 0, first: c[0]?.pts?.[0] ?? null, text: document.querySelector('#ww-out .ww-radius')?.innerText ?? '' }; }"
 with sync_playwright() as p:
@@ -16,7 +16,7 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: errors.append(str(e)))
     pg.goto('http://localhost:8765/app/#@20,0,2.4&l=', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.globe", timeout=60000); pg.wait_for_timeout(1500)
-    check('version 2.76', pg.evaluate("() => gia.VERSION")=='2.76')
+    check('version 2.78', pg.evaluate("() => gia.VERSION")=='2.96')
     pg.evaluate("() => document.querySelector('.rail [data-section=\"intel\"]').click()"); pg.wait_for_function("() => document.querySelector('[data-intel-tab=\"tools\"]')", timeout=20000); pg.wait_for_timeout(300)
     pg.evaluate("() => document.querySelector('[data-intel-tab=\"tools\"]')?.click()"); pg.wait_for_timeout(300)
     pg.evaluate("() => document.querySelector('[data-intel-tool=\"where\"]')?.click()")

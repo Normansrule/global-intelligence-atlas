@@ -18,7 +18,7 @@ with sync_playwright() as p:
     errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)))
     shader=[]; pg.on('console', lambda m: ('Shader Error' in m.text or 'shader' in m.text.lower() and m.type == 'error') and shader.append(m.text[:300]))
     pg.route('**/*', handler); pg.route('https://trek.nasa.gov/**', trek)
-    pg.add_init_script("try{localStorage.setItem('global-intelligence-atlas-version','2.76');localStorage.setItem('gia-theme','dark')}catch(e){}")
+    pg.add_init_script("try{localStorage.setItem('global-intelligence-atlas-version','2.96');localStorage.setItem('gia-theme','dark')}catch(e){}")
     pg.goto('http://localhost:8765/app/?debug#@20,10,2.4&b=daynight&l=sun,borders,planets', wait_until='commit'); pg.wait_for_timeout(14000)
     pg.wait_for_function('() => gia.cosmos.ready()', timeout=20000)
     m=pg.evaluate("() => gia.cosmos.info('moon')")
@@ -31,7 +31,7 @@ with sync_playwright() as p:
       const lon = Math.atan2(toE.dot(E), toE.dot(P)) * 180 / Math.PI; const lat = Math.asin(toE.dot(N)) * 180 / Math.PI; const l = A.Libration(t);
       return { lon, lat, elon: l.elon, elat: l.elat }; }""")
     check('the Moon turns the face it really shows us, libration included (within 0.2°)', abs(lib['lon']-lib['elon']) < 0.2 and abs(lib['lat']-lib['elat']) < 0.2, lib)
-    calls=pg.evaluate("() => { const { scene } = gia.cosmos.debug(); let pts = 0; scene.traverse((o) => { if (o.isPoints && !o.material.uniforms?.uAU) pts++; }); return pts; }")
+    calls=pg.evaluate("() => { const { scene } = gia.cosmos.debug(); let pts = 0; scene.traverse((o) => { if (o.isPoints && !o.material.uniforms?.uAU && o.name !== 'stars') pts++; /* v2.78 the catalogue stars are always loaded now (the Earth hangs in space on both themes): they are not bodies */ }); return pts; }")
     check('all far-away bodies are one set of dots (one draw call; the two belts are separate and drawn only out in the solar system)', calls == 1, calls)
     check('no shader errors (Earth, air, bodies, rings, sky)', not shader, shader)
     # Explore: fly to the Moon
@@ -71,13 +71,13 @@ with sync_playwright() as p:
     check('switching the layer off hides the Moon and planets from the sky', v == 0, v)
     check('no page errors', not errs, errs)
     pg.close()
-    # A link into space opens there; the day theme keeps the paper background but space is still black
+    # A link into space opens there; since v2.78 the day theme keeps the stars behind the Earth too
     pg=b.new_page(viewport={'width':1280,'height':800}); errs2=[]; pg.on('pageerror', lambda e: errs2.append(str(e)))
     pg.route('**/*', handler); pg.route('https://trek.nasa.gov/**', trek)
-    pg.add_init_script("try{localStorage.setItem('global-intelligence-atlas-version','2.76');localStorage.setItem('gia-theme','light')}catch(e){}")
+    pg.add_init_script("try{localStorage.setItem('global-intelligence-atlas-version','2.96');localStorage.setItem('gia-theme','light')}catch(e){}")
     pg.goto('http://localhost:8765/app/#@20,10,2.4&b=daynight&l=sun,planets&sp=jupiter', wait_until='commit'); pg.wait_for_timeout(16000)
     j=pg.evaluate("() => ({ focus: gia.cosmos.focus(), stars: gia.cosmos.stars.visible })")
-    check('a link with &sp=jupiter opens at Jupiter; the day theme hides the night sky on the globe', j['focus'] == 'jupiter' and j['stars'] is False, j)
+    check('a link with &sp=jupiter opens at Jupiter; the Earth hangs in real space on the day theme too (v2.78)', j['focus'] == 'jupiter' and j['stars'] is True, j)
     o=pg.evaluate(ON_SCREEN, 'jupiter')
     check('…and Jupiter is drawn even on the day theme', o['visible'] and o['px'] > 60, o)
     check('no page errors (second page)', not errs2, errs2)

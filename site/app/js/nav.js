@@ -5,7 +5,7 @@
 // camera move: dragging covers about one screen-width of ground whatever the zoom, and each wheel notch
 // changes your height by a fixed fraction (about a quarter), from orbit down to street level in roughly 30
 // notches. The wheel zooms towards the point under the cursor, like a web map, and eases smoothly.
-export function installNavigation({ globe, R, $, reduceMotion, onLocate }) {
+export function installNavigation({ globe, R, $, reduceMotion, onLocate, onLeave }) {
   const controls = globe.controls();
   controls.enableDamping = true; controls.dampingFactor = 0.09;
   controls.minDistance = R * 1.00008; controls.maxDistance = R * 14;
@@ -64,13 +64,17 @@ export function installNavigation({ globe, R, $, reduceMotion, onLocate }) {
     globe.pointOfView(done ? goal : n, 0);
     if (done) goal = null; else raf = requestAnimationFrame(step);
   }
-  const host = document.getElementById('globe');
+  const host = document.getElementById('globe'); let push = 0;
   host.addEventListener('wheel', (e) => {
     e.preventDefault(); e.stopPropagation();
     let dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
     if (e.ctrlKey) dy *= 3; // trackpad pinch sends small steps
     dy = Math.max(-240, Math.min(240, dy));
     const from = goal ?? globe.pointOfView();
+    // v2.78 Earth and space are two views: past the farthest Earth view, a few more notches out leave for the
+    // solar system (where Earth's pins and pop-ups do not follow); any notch back in resets the count
+    if (onLeave && dy > 0 && from.altitude >= 12.9) { push += dy; if (push > 700) { push = 0; goal = null; onLeave(); } return; }
+    push = 0;
     const alt = Math.min(13, Math.max(MIN_ALT, from.altitude * Math.exp(dy * 0.0029))); // 100 px ≈ 25 % closer
     const f = alt / from.altitude; let { lat, lng } = from;
     // keep the point under the cursor where it is (only meaningful once the globe fills the screen)
@@ -97,7 +101,7 @@ export function installNavigation({ globe, R, $, reduceMotion, onLocate }) {
     const mv = { ArrowUp: [step, 0], ArrowDown: [-step, 0], ArrowLeft: [0, -step], ArrowRight: [0, step] }[e.key];
     if (mv) { e.preventDefault(); globe.pointOfView({ lat: Math.max(-89, Math.min(89, p.lat + mv[0])), lng: p.lng + mv[1] / Math.max(0.2, Math.cos(p.lat * Math.PI / 180)), altitude: p.altitude }, 250); }
     if (e.key === '+' || e.key === '=') zoomBy(0.6);
-    if (e.key === '-' || e.key === '_') zoomBy(1.6);
+    if (e.key === '-' || e.key === '_') { if (onLeave && globe.pointOfView().altitude >= 12.9 && !document.body.classList.contains('in-space')) onLeave(); else zoomBy(1.6); }
   });
   /** Fly straight down to a spot: 'street' (≈1.5 km up), 'area' (≈25 km) or a globe altitude. */
   function zoomTo(lat, lng, level = 'street') {

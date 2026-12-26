@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.76');localStorage.setItem('gia-theme','dark')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.96');localStorage.setItem('gia-theme','dark')}catch(e){}"
 B744={'id':'4ca1d3','type':'B744','call':'BAW1','lat':51.0,'lng':-20.0,'altFt':37000,'kt':480,'vs':0,'trk':270}
 A320={'id':'4ca1d4','type':'A320','call':'EZY12','lat':51.0,'lng':0.0,'altFt':9000,'kt':280,'vs':2200,'trk':90}
 MOUNT="""async (ac) => { document.querySelector('#__pv')?.remove(); const fdb = await import('/app/js/flightdb.js'); await fdb.loadFlightDb();
@@ -25,7 +25,7 @@ with sync_playwright() as p:
     pg.on('console', lambda m: shader.append(m.text[:200]) if 'Shader Error' in m.text or 'not compiled' in m.text else None)
     pg.goto('http://localhost:8765/app/#@20,80,3.2&l=', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.globe", timeout=60000); pg.wait_for_timeout(1500)
-    check('version 2.76', pg.evaluate("() => gia.VERSION")=='2.76')
+    check('version 2.78', pg.evaluate("() => gia.VERSION")=='2.96')
     # ---- the pose from the live data
     pose=pg.evaluate("""async () => { const f = await import('/app/js/planeflight.js');
       return { level: f.flightPose({ kt: 480, vs: 0 }), climb: f.flightPose({ kt: 280, vs: 2200 }), down: f.flightPose({ kt: 300, vs: -1800 }), steep: f.flightPose({ kt: 150, vs: 6000 }),

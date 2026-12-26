@@ -5,7 +5,9 @@
 //  • every feed this browser has asked for in this session (which route answered: desktop, direct, proxy or
 //    snapshot), and every layer that is on.
 // A weekly workflow (tools/probe-sources.mjs) probes the same services and opens a GitHub issue when one breaks.
-import { status as feedStatus, onStatus, getSnapshot, getLocal, isDesktop, liveProxy } from './feeds.js';
+// v2.92: "Check every source now" runs the atlas's own reader for each source on a live answer, in this browser
+// (site/app/js/sourcecheck.js, the same list the weekly workflow runs), and the live-data feeds have plain names.
+import { status as feedStatus, onStatus, getSnapshot, getLocal, getFeed, isDesktop, liveProxy } from './feeds.js';
 import { SOURCES } from './sources.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -14,13 +16,18 @@ const ago = (t) => {
   const m = (Date.now() - new Date(t).getTime()) / 60_000;
   return m < 1 ? 'just now' : m < 90 ? `${Math.round(m)} min ago` : m < 48 * 60 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`;
 };
-const LIVE_FEEDS = { flights: 'Flights (OpenSky Network or ADS-B exchanges)', gdacs: 'Disaster alerts (GDACS)', launches: 'Rocket launches (The Space Devs)', tle: 'Satellite orbits (CelesTrak)', news: 'Places in the news (GDELT)', fires: 'Fire hotspots (NASA FIRMS)', ships: 'Ships worldwide (AISStream)' };
+const LIVE_FEEDS = { flights: 'Flights (OpenSky Network or ADS-B exchanges)', gdacs: 'Disaster alerts (GDACS)', launches: 'Rocket launches (The Space Devs)', tle: 'Satellite orbits (CelesTrak)', news: 'Places in the news (GDELT)', fires: 'Fire hotspots (NASA FIRMS)', ships: 'Ships worldwide (AISStream)',
+  spread: 'Wildfire spread, last 7 days (NASA FIRMS)', neo: 'Asteroid close approaches (NASA JPL)', exoplanets: 'Exoplanets (NASA Exoplanet Archive)', air: 'Air quality at big cities (Open-Meteo, CAMS)', nws: 'US weather warnings (National Weather Service)', lightning: 'Lightning (NOAA nowCOAST)', nhc: 'Hurricane forecasts (NHC)', perimeters: 'Fire perimeters (NIFC)', airspace: 'Special use airspace (FAA)', gnss: 'GPS interference (adsb.lol)', outlook: 'The Outlook’s forecasts (Polymarket, Manifold, Metaculus, VIEWS, IMF, Wikidata, NOAA)', parking: 'Car parks, how full (ParkAPI, MobiData BW, Hong Kong, Ghent, Strasbourg)', faa: 'US airport delays (FAA)' };
 // How old each live-data feed may be before it counts as stale (minutes). Slow feeds are refreshed less often.
-const MAX_AGE = { flights: 15, gdacs: 30, launches: 180, tle: 360, news: 90, fires: 120, ships: 20 };
+const MAX_AGE = { flights: 15, gdacs: 30, launches: 180, tle: 360, news: 90, fires: 120, ships: 20, spread: 720, neo: 1500, exoplanets: 2900, air: 120, nws: 30, lightning: 30, nhc: 60, perimeters: 120, airspace: 2900, gnss: 60, outlook: 180, parking: 45, faa: 20 };
 const VIA = { desktop: 'desktop app', direct: 'direct', proxy: 'your proxy', snapshot: 'live-data snapshot', saved: 'the copy saved on this device (offline mode)' };
+
+/** v2.92 An error with its addresses cut to the host, so a long query string does not fill the panel. */
+const hostsOnly = (t) => String(t).replace(/https?:\/\/([^/\s?#]+)\S*/g, '$1');
 
 export function installHealth(api) {
   let open = false; let timer = null; let last = { snap: null, adb: null, cams: null, err: {} };
+  let checks = null; // v2.92: { running, results: Map(key → result), total, at }
 
   function row(state, name, detail, when = '') {
     const icon = { ok: '●', warn: '▲', bad: '■', idle: '○' }[state];
@@ -41,6 +48,21 @@ export function installHealth(api) {
   function render() {
     const { snap, adb, cams, err } = last; const sections = []; const tally = { ok: 0, warn: 0, bad: 0 };
     const add = (rows) => { for (const r of rows) { const s = r.match(/data-h="(\w+)"/)?.[1]; if (tally[s] != null) tally[s] += 1; } return rows; };
+
+    // 0. v2.92: the atlas's own readers on live answers, run in this browser on request
+    if (checks) {
+      const rows = checks.list.map((c) => {
+        const key = c.key ?? c.id; const r = checks.results.get(key);
+        if (c.where === 'server') {
+          const f = snap?.feeds?.[SERVER_FEED[c.id] ?? ''];
+          return row(f ? (f.ok ? 'ok' : 'bad') : 'idle', c.feature, `${esc(SOURCES[c.id]?.name ?? c.id)} · read by the live-data job, not from browsers${f ? `: ${esc(f.note ?? '')}` : ''}`, f?.at ? ago(f.at) : '');
+        }
+        if (!r) return row('idle', c.feature, `${esc(SOURCES[c.id]?.name ?? c.id)} · ${checks.running ? 'waiting…' : 'not checked'}`);
+        return row(r.ok ? 'ok' : r.soft ? 'warn' : 'bad', c.feature, `${esc(SOURCES[c.id]?.name ?? c.id)} · ${esc(r.note)}`, `${(r.ms / 1000).toFixed(1)} s`);
+      });
+      const done = [...checks.results.values()].length; const browserN = checks.list.filter((c) => c.where !== 'server').length;
+      sections.push([`Every source, checked now${checks.running ? ` (${done} of ${browserN})` : ''}`, 'Each check asks the service for a small live answer and reads it with the same code that draws the layer or fills the card, so a service that answers in a changed format shows as failing too.', add(rows)]);
+    }
 
     // 1. live-data job
     const live = [];
@@ -64,7 +86,7 @@ export function installHealth(api) {
       jobs.push(row(cage < 3 ? 'ok' : 'warn', 'Traffic camera collector (daily)', `${cams.cams.length.toLocaleString()} cameras from ${cams.sources.filter((s) => s.count).length} of ${cams.sources.length} sources`, ago(cams.generatedAt)));
       for (const s of cams.sources) {
         const st = s.state === 'ok' || (!s.state && s.count) ? 'ok' : s.count ? 'warn' : 'bad';
-        jobs.push(row(st, s.name, `${s.count.toLocaleString()} cameras${s.state === 'kept' ? ' · kept from an earlier run' : ''}${s.error && st !== 'ok' ? ` · ${esc(s.error)}` : ''}`, s.okAt ? `updated ${ago(s.okAt)}` : s.state ? 'never worked' : ''));
+        jobs.push(row(st, s.name, `${s.count.toLocaleString()} cameras${s.state === 'kept' ? ' · kept from an earlier run' : ''}${s.error && st !== 'ok' ? ` · ${esc(hostsOnly(s.error))}` : ''}`, s.okAt ? `updated ${ago(s.okAt)}` : s.state ? 'never worked' : ''));
       }
     } else jobs.push(row('bad', 'Traffic camera collector (daily)', esc(err.cams ?? 'no camera list')));
     sections.push(['Scheduled data jobs', 'Collected by GitHub Actions on a timetable and shipped with the site.', add(jobs)]);
@@ -83,8 +105,9 @@ export function installHealth(api) {
 
     const repo = api.repoUrl();
     const html = `<div class="health-sum"><span data-h="ok"><b>${tally.ok}</b> working</span><span data-h="warn"><b>${tally.warn}</b> stale or partial</span><span data-h="bad"><b>${tally.bad}</b> failing</span></div>
+      ${checks ? '' : '<p class="row"><button class="btn" data-health="checkall">Check every source now</button> <span class="muted">reads each service live with the atlas’s own code</span></p>'}
       ${sections.map(([t, sub, rows]) => `<h4>${esc(t)}</h4><p class="muted">${esc(sub)}</p>${list(rows)}`).join('')}
-      <div class="row"><button class="btn" data-health="refresh">Check again</button><button class="btn ghost" data-health="copy">Copy a report</button>
+      <div class="row"><button class="btn" data-health="checkall"${checks?.running ? ' disabled' : ''}>${checks?.running ? 'Checking every source…' : checks ? 'Check every source again' : 'Check every source now'}</button><button class="btn ghost" data-health="refresh">Check again</button><button class="btn ghost" data-health="copy">Copy a report</button>
         <a class="btn ghost" href="${esc(repo)}/actions" target="_blank" rel="noopener">Workflow runs</a><a class="btn ghost" href="${esc(repo)}/issues?q=label%3Adata-health" target="_blank" rel="noopener">Source issues</a></div>
       <p class="muted">A weekly workflow probes every source and opens a GitHub issue labelled “data-health” when one stops answering.</p>`;
     const body = document.getElementById('notes-body');
@@ -100,13 +123,32 @@ export function installHealth(api) {
     await fetchAll(); render();
     clearInterval(timer); timer = setInterval(() => { if (!api.isOpen('health')) { clearInterval(timer); open = false; return; } fetchAll().then(render); }, 60_000);
   }
+  // v2.92: run every browser-readable check, a few at a time, redrawing as results come in.
+  async function checkAll() {
+    if (checks?.running) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) { api.toast?.('You are offline: the sources can be checked once you are back online'); return; }
+    const m = await import('./sourcecheck.js');
+    checks = { list: m.CHECKS, results: new Map(), running: true, at: Date.now() }; render();
+    const ctx = { index: m.indexFrom(() => getLocal('data/country-facts.json')) };
+    let pending = false;
+    // Each source goes the way the atlas itself reaches it (the desktop app, directly, or your proxy), never from a saved copy.
+    const plain = m.plainGet({ timeout: 30_000 });
+    const get = Object.assign(plain, { for: (c) => (url, o = {}) => (o.headers ? plain(url, o) : getFeed(c.id, url, { type: o.type === 'text' ? 'text' : 'json', ttl: 0, timeout: 30_000 })) });
+    await m.runChecks(m.CHECKS.filter((c) => c.where !== 'server'), get, ctx, { parallel: 4, onEach: (r) => { checks.results.set(r.key, r); if (!pending) { pending = true; setTimeout(() => { pending = false; if (api.isOpen('health')) render(); }, 300); } } });
+    checks.running = false; if (api.isOpen('health')) render();
+    const bad = [...checks.results.values()].filter((r) => !r.ok && !r.soft).length;
+    api.toast?.(bad ? `${bad} source${bad === 1 ? '' : 's'} failed: see Data health` : 'Every source this browser can read answered');
+  }
   let queued = false;
   onStatus(() => { if (!open || queued || !api.isOpen('health')) return; queued = true; setTimeout(() => { queued = false; if (api.isOpen('health')) render(); }, 800); });
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-health]'); if (!b) return;
     if (b.dataset.health === 'open') show();
+    if (b.dataset.health === 'checkall') { if (!open) show(); checkAll(); }
     if (b.dataset.health === 'refresh') { b.textContent = 'Checking…'; fetchAll().then(render); }
     if (b.dataset.health === 'copy') navigator.clipboard?.writeText(`Global Intelligence Atlas data health, ${new Date().toISOString()}\n${report()}`).then(() => api.toast('Report copied'), () => api.toast('Could not copy: select the text instead'));
   });
-  return { show };
+  return { show, checkAll, results: () => (checks ? { running: checks.running, results: [...checks.results.values()] } : null) };
 }
+/** Which live-data feed carries each server-only check's source. */
+const SERVER_FEED = { faanas: 'faa', polymarket: 'outlook', manifold: 'outlook', metaculus: 'outlook', viewsfc: 'outlook', imfweo: 'outlook', wikidata: 'outlook', jplcad: 'neo', exoarchive: 'exoplanets' };

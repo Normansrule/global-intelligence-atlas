@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 res=[]
 def check(n, ok, info=''): res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ')+n, '' if ok else info)
 SHOTS=os.environ.get('SHOT_DIR', '/tmp')
-INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.76');localStorage.setItem('gia-theme','dark');localStorage.setItem('global-intelligence-atlas-quality','high')}catch(e){}"
+INIT="try{localStorage.setItem('global-intelligence-atlas-version','2.96');localStorage.setItem('gia-theme','dark');localStorage.setItem('global-intelligence-atlas-quality','high')}catch(e){}"
 SIM="/app/js/outbreaksim.js"
 def stats(pg): return pg.evaluate(f"async () => (await import('{SIM}')).stats()")
 def until(pg, js, timeout=60):
@@ -26,7 +26,7 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: errors.append(str(e)))
     pg.goto('http://localhost:8765/app/#@20,80,3.2&l=', wait_until='commit')
     pg.wait_for_function("() => window.gia && gia.globe", timeout=60000); pg.wait_for_timeout(2500)
-    check('version 2.76', pg.evaluate("() => gia.VERSION")=='2.76')
+    check('version 2.78', pg.evaluate("() => gia.VERSION")=='2.96')
     pg.click('.rail [data-section="tools"]'); pg.wait_for_selector('[data-outbreak-open]', timeout=15000)
     check('Tools → Simulate has the outbreak simulator next to the impact simulators', pg.evaluate("() => { const b = document.querySelector('[data-outbreak-open]'); return !!b && b.parentElement === document.querySelector('[data-impact-open=\"nuke\"]').parentElement && /Outbreak spread/.test(b.textContent); }"))
     pg.click('[data-outbreak-open]'); pg.wait_for_selector('.ob-edu', timeout=20000)
@@ -67,7 +67,7 @@ with sync_playwright() as p:
     check('Clear takes everything off the globe', not stats(pg)['onGlobe'])
     ctx.close()
     # What's new, and the Future view card's Simulate row
-    ctx=b.new_context(viewport={'width':1440,'height':900}, bypass_csp=True); pg=ctx.new_page(); pg.route('**/*', handler); pg.add_init_script(INIT.replace("'2.76'", "'2.49'"))
+    ctx=b.new_context(viewport={'width':1440,'height':900}, bypass_csp=True); pg=ctx.new_page(); pg.route('**/*', handler); pg.add_init_script(INIT.replace("'2.96'", "'2.49'"))
     pg.on('pageerror', lambda e: errors.append(str(e)))
     pg.goto('http://localhost:8765/app/#@20,80,3.2&l=', wait_until='commit'); pg.wait_for_function("() => /What’s new in v2\.[5-9][0-9]/.test(document.querySelector('#notes')?.textContent ?? '')", timeout=60000)
     check('What’s new has the outbreak simulator', pg.evaluate("() => /outbreak simulator/.test(document.querySelector('#notes')?.textContent ?? '')"))

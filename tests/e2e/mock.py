@@ -182,6 +182,24 @@ def weather_grid():
             W['pr'].append(pr); W['wc'].append(wc)
     return json.dumps({"generatedAt":iso(now-40*60000),"source":"Open-Meteo (CC BY 4.0)","step":S,"lat0":LA0,"lon0":LO0,"nlat":NLA,"nlon":NLO,**W})
 WEATHER=weather_grid()
+# v2.82: ocean grid for the Ocean currents layer (data/ocean.json is written at deploy time): a gyre in each ocean
+# basin, a fast warm Gulf Stream off the US east coast, a cold current up the coast of Peru; land (rough boxes) has none.
+def ocean_grid():
+    import math
+    S,LA0,LO0,NLA,NLO=3,-78,-180,54,120
+    LAND=[(25,70,-125,-78),(-55,12,-80,-35),(36,70,-10,140),(-35,35,-17,50),(-40,-11,112,153),(8,30,70,90)]
+    O={'u':[],'v':[],'t':[]}
+    for i in range(NLA):
+        for j in range(NLO):
+            la,lo=LA0+i*S,LO0+j*S
+            if la<-70 or any(a<=la<=b and c<=lo<=d for a,b,c,d in LAND): O['u'].append(None); O['v'].append(None); O['t'].append(None); continue
+            u=-0.15 if abs(la)<20 else (0.2 if abs(la)<50 else 0.1); v=0.05*math.sin(math.radians(lo*2))
+            if 30<=la<=42 and -76<=lo<=-55: u,v=1.2,0.6
+            t=round(29*math.cos(math.radians(la))-2,1)
+            if -40<=la<=-5 and -90<=lo<=-81: u,v,t=-0.05,0.3,round(t-6,1)
+            O['u'].append(round(u,2)); O['v'].append(round(v,2)); O['t'].append(t)
+    return json.dumps({"generatedAt":iso(now-3*3600000),"source":"Open-Meteo marine API (CC BY 4.0)","step":S,"lat0":LA0,"lon0":LO0,"nlat":NLA,"nlon":NLO,**O})
+OCEAN=ocean_grid()
 def handler(route):
     u=route.request.url
     if 'elevation-tiles-prod/terrarium/' in u: return route.fulfill(status=200, body=TERRAIN_TILE, headers={'Content-Type':'image/png','Access-Control-Allow-Origin':'*'})
@@ -189,6 +207,7 @@ def handler(route):
         import re as _re; m=_re.search(r'around:\d+,(-?[\d.]+),(-?[\d.]+)', __import__('urllib.parse').parse.unquote(u))
         return route.fulfill(status=200, body=buildings_json(float(m.group(1)), float(m.group(2))), headers={'Content-Type':'application/json','Access-Control-Allow-Origin':'*'})
     if u.startswith('http://localhost') and '/app/data/weather.json' in u and not os.environ.get('MOCK_NO_WEATHER'): return route.fulfill(status=200, body=WEATHER, headers={'Content-Type':'application/json'})
+    if u.startswith('http://localhost') and '/app/data/ocean.json' in u and not os.environ.get('MOCK_NO_WEATHER'): return route.fulfill(status=200, body=OCEAN, headers={'Content-Type':'application/json'})
     if u.startswith('http://localhost'): return route.continue_()
     if 'server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' in u and os.environ.get('MOCK_PHOTO') == '1': return route.fulfill(status=200, body=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'clouds-test.jpg'),'rb').read(), headers={'Content-Type':'image/jpeg','Access-Control-Allow-Origin':'*'})  # v2.53 a made-up aerial photo (noise)
     if u.startswith('https://tiles.test.invalid/'):  # v2.53 a made-up 3D Tiles city (make_test_tiles.py), standing in for Google's

@@ -120,7 +120,7 @@ export function nukeEffects(o) {
 export function falloutPlumes(fissionKt, windKmh, windFrom, upwindKm = 1) {
   const mt = Math.max(fissionKt, 0) / 1000; if (mt <= 0) return [];
   const to = (windFrom + 180) % 360; const w = Math.sqrt(Math.max(windKmh, 2) / 24);
-  return [[1000, '#b05cff'], [100, '#c98bff'], [10, '#e3c4ff']].map(([dose, color]) => {
+  return /** @type {[number, string][]} */ ([[1000, '#b05cff'], [100, '#c98bff'], [10, '#e3c4ff']]).map(([dose, color]) => {
     const len = 160 * Math.sqrt(mt) * w * Math.sqrt(100 / dose);
     return { dose, color, lengthKm: len, widthKm: len / 6, upwindKm: Math.max(upwindKm, len * 0.04), bearing: to, label: `${dose.toLocaleString('en')} rad/h after 1 h` };
   });
@@ -209,7 +209,7 @@ export function casualties(lat, lng, fx, cities) {
   const rg = fx.kind === 'rock' ? rangeForPressure(0.25 * PSI, kt, hob) / 1000 : 0; // asteroids: flying glass well beyond 1 psi (Chelyabinsk)
   const reach = Math.min(Math.max(r1, rth, rg), 15000);
   const near = [];
-  for (const c of cities) { const [name, cl, cg, pop] = c; if (!(pop > 0)) continue; const b = Math.sqrt(pop / (2 * Math.PI * 15000)); const dc = gcKm(lat, lng, cl, cg); if (dc - 8 * b <= reach) near.push({ name, cl, cg, b, dc, pop, k: pop / (2 * Math.PI * b * b), dead: 0, hurt: 0 }); }
+  for (const c of cities) { const [name, cl, cg, pop] = c; if (!(pop > 0)) continue; const b = Math.sqrt(pop / (2 * Math.PI * 15000)); const dc = gcKm(lat, lng, cl, cg); if (dc - 8 * b <= reach) near.push({ name, cl, cg, b, dc, pop, k: pop / (2 * Math.PI * b * b), dead: 0, hurt: 0, point: false }); }
   let dead = 0; let hurt = 0; let people = 0;
   const NR = 60; const NA = 36;
   const rate = (d) => {

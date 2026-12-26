@@ -6,8 +6,14 @@
 // aircraft-db) and the camera collector's per-source counts. Writes a Markdown report to probe-report.md and
 // prints it; exits 1 when something is broken so the workflow can open or update a GitHub issue.
 //
+// v2.92: it also runs every check in site/app/js/sourcecheck.js, which feeds a small live answer through the atlas's
+// own reader for that source (space weather, airport delays, the Outlook's forecasts, transit, homes sold, car parks,
+// NASA's trackers…), so a service that answers in a changed format counts as broken too; and it reads what the live-data
+// job last said about each of its sources (status.json, outlook.json, parking.json). Runs weekly and after a publish.
+//
 // Usage: node tools/probe-sources.mjs [owner/repo]
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { CHECKS, runChecks, plainGet, indexFrom, markdown } from '../site/app/js/sourcecheck.js';
 
 const REPO = process.argv[2] ?? process.env.GITHUB_REPOSITORY ?? 'Normansrule/global-intelligence-atlas';
 const UA = { 'User-Agent': 'GlobalIntelligenceAtlas-probe/2.1 (+https://github.com/Normansrule/global-intelligence-atlas)' };
@@ -60,6 +66,10 @@ async function probe([name, url, c, note]) {
 const results = [];
 for (let i = 0; i < PROBES.length; i += 4) results.push(...(await Promise.all(PROBES.slice(i, i + 4).map(probe))));
 
+// v2.92: the atlas's own readers on live answers
+const facts = () => JSON.parse(readFileSync(new URL('../site/app/data/country-facts.json', import.meta.url), 'utf8'));
+const readers = await runChecks(CHECKS, plainGet({ headers: UA }), { index: indexFrom(facts), metaculusToken: process.env.METACULUS_TOKEN || null }, { parallel: 4 });
+
 // Machine-written branches and the camera collector
 const branch = [];
 try {
@@ -73,13 +83,28 @@ try {
   const days = (Date.now() - Date.parse(m.generatedAt)) / 86_400_000;
   branch.push({ name: 'aircraft-db table', ok: days < 10, err: days < 10 ? '' : `built ${Math.round(days)} days ago` });
 } catch (e) { branch.push({ name: 'aircraft-db table', ok: false, err: 'meta.json unreadable (run the Aircraft types workflow)' }); }
+// v2.92: what the live-data job last said about each source behind the Outlook, the car parks and airport delays
+const rawJson = async (f) => { const r = await fetch(`${RAW}/live-data/${f}`, { headers: UA, signal: AbortSignal.timeout(30_000) }); if (r.status === 404) throw new Error('not written yet'); return r.json(); };
+const firstRun = (e) => /not written yet/.test(e.message); // a file the live-data job writes from its next run after a publish
+try {
+  const o = await rawJson('outlook.json');
+  for (const [k, v] of Object.entries(o.sources ?? {})) branch.push({ name: `live-data outlook: ${k}`, ok: !!v.ok, err: v.ok ? `${v.n ?? 0} items` : v.note ?? 'failed', soft: k === 'metaculus' && /40[13]/.test(v.note ?? '') });
+} catch (e) { branch.push({ name: 'live-data outlook.json', ok: false, err: `unreadable: ${e.message} (published with v2.85)`, soft: firstRun(e) }); }
+try {
+  const p = await rawJson('parking.json');
+  for (const [k, v] of Object.entries(p.sources ?? {})) branch.push({ name: `live-data car parks: ${k}`, ok: !/^failed/.test(String(v)), err: String(v) });
+} catch (e) { branch.push({ name: 'live-data parking.json', ok: false, err: `unreadable: ${e.message} (published with v2.87)`, soft: firstRun(e) }); }
+try {
+  const f = await rawJson('faa-delays.json'); const age = (Date.now() - Date.parse(f.generatedAt)) / 60_000;
+  branch.push({ name: 'live-data airport delays', ok: age < 30, err: `${f.items?.length ?? 0} programs, written ${Math.round(age)} min ago (FAA time ${f.updated || 'not given'})` });
+} catch (e) { branch.push({ name: 'live-data faa-delays.json', ok: false, err: `unreadable: ${e.message} (published with v2.89)`, soft: firstRun(e) }); }
 const camFile = 'site/app/data/cameras.json';
 if (existsSync(camFile)) {
   const d = JSON.parse(readFileSync(camFile, 'utf8'));
   for (const s of d.sources) branch.push({ name: `cameras: ${s.name}`, ok: s.state ? s.state === 'ok' : s.count > 0, err: s.state === 'ok' ? '' : `${s.count} cameras (${s.state ?? 'no state'})${s.error ? `: ${s.error}` : ''}`, soft: /needs a free developer key/.test(s.error ?? '') });
 }
 
-const bad = [...results, ...branch].filter((r) => !r.ok && !r.soft);
+const bad = [...results, ...readers, ...branch].filter((r) => !r.ok && !r.soft);
 const line = (r) => `| ${r.ok ? '✅' : r.soft ? '⚪' : '❌'} | ${r.name} | ${r.ms != null ? `${r.ms} ms` : ''} | ${(r.err ?? '').replace(/\|/g, '/')}${r.note ? ` (${r.note})` : ''} |`;
 const md = `## Data health probe, ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC
 
@@ -90,6 +115,12 @@ ${bad.length ? `**${bad.length} problem${bad.length === 1 ? '' : 's'}.**` : '**E
 | | Source | Time | Problem |
 |---|---|---:|---|
 ${results.map(line).join('\n')}
+
+### The atlas's own readers on live answers (v2.92)
+
+Each check feeds a small live answer through the code the atlas uses to draw that layer or card.
+
+${markdown(readers)}
 
 ### Data jobs
 

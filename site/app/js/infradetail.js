@@ -149,6 +149,7 @@ export const PUE = [1.2, 1.56];
 export const HOME_KWH = 10791; // a US home's electricity in a year, 2022 (EIA)
 /** Site power in MW as [low, high] for a cluster, or null when its chip count is unknown. */
 export function sitePowerMW(d) {
+  if (d?.powerMW > 0) return [d.powerMW, d.powerMW]; // v2.95: Epoch AI's own estimate of the site's power
   if (!(d?.chipCount > 0)) return null; const it = (d.chipCount * kwPerChip(d.chipType)) / 1000;
   return PUE.map((p) => it * p);
 }
@@ -290,14 +291,16 @@ export function dcHtml() {
 export async function dcFill(d, { data, wm, plants, stillOpen, refresh }) {
   Object.assign(ix, { kind: 'dc', d, fat: null, paths: null });
   const mw = sitePowerMW(d); const planned = d.status === 'planned';
-  set('ix-head', head('chip', d.chipCount ? fmt(d.chipCount) : '—', `${esc(d.chipType && d.chipType !== 'Unknown' ? d.chipType : 'accelerators of unknown type')}${planned ? ', planned' : ''}`, 'blue')
-    + `<p class="cd-key">${esc(ownersOf(d).join(' and ') || 'Unknown owner')} · ${esc(d.country ?? '')}.</p>`);
+  const epoch = d.src === 'epoch';
+  set('ix-head', (epoch ? head('chip', d.h100e ? fmt(d.h100e) : '—', `H100 equivalents${d.chipType ? ` (${esc(d.chipType)})` : ''}${planned ? ', planned' : ''}`, 'blue')
+    : head('chip', d.chipCount ? fmt(d.chipCount) : '—', `${esc(d.chipType && d.chipType !== 'Unknown' ? d.chipType : 'accelerators of unknown type')}${planned ? ', planned' : ''}`, 'blue'))
+    + `<p class="cd-key">${esc(ownersOf(d).join(' and ') || 'Unknown owner')} · ${esc(d.country ?? '')}.${epoch && d.users ? ` Used by ${esc(d.users)}.` : ''}${epoch && d.costBn ? ` Built for about US$${esc(d.costBn)} billion (Epoch AI’s estimate, 2025 dollars).` : ''}${epoch && d.placed === 'town' ? ' Its exact address was not found, so it is drawn at its town.' : ''}</p>`);
   if (mw) {
     const reactors = mw[0] / 1000; const homes = homesFor(mw[0]);
     set('ix-power', `<div class="ix-meter"><span style="--w:${Math.min(100, (mw[1] / 2000) * 100).toFixed(1)}%"></span></div>
-      <p class="cd-key">About <b>${fmt(mw[0])}–${fmt(mw[1])} MW</b> when its chips run flat out: ${sig(kwPerChip(d.chipType))} kW for each accelerator with its share of the servers and network, times ${PUE[0]} to ${PUE[1]} for cooling and losses. An estimate from the chip count, not a figure from the owner.</p>
+      <p class="cd-key">${d.powerMW > 0 ? `About <b>${fmt(d.powerMW)} MW</b>: Epoch AI’s estimate of the whole site’s power today, from its chips and cooling, not a figure from the owner.` : `About <b>${fmt(mw[0])}–${fmt(mw[1])} MW</b> when its chips run flat out: ${sig(kwPerChip(d.chipType))} kW for each accelerator with its share of the servers and network, times ${PUE[0]} to ${PUE[1]} for cooling and losses. An estimate from the chip count, not a figure from the owner.`}</p>
       <div class="pt-chips"><span class="ld-chip tone-unk">${fmt(homes)} US homes' electricity</span><span class="ld-chip tone-unk">${reactors < 1 ? `${fmt(reactors * 100)} % of a 1,000 MW reactor` : `${sig(reactors)} reactors of 1,000 MW`}</span><span class="ld-chip tone-unk">${fmt(mw[0] * 8.76, 0)} GWh a year</span></div>`);
-    sum('ix-power-sum', `${fmt(mw[0])}–${fmt(mw[1])} MW`);
+    sum('ix-power-sum', mw[0] === mw[1] ? `${fmt(mw[0])} MW` : `${fmt(mw[0])}–${fmt(mw[1])} MW`);
   } else { set('ix-power', '<p class="cd-key">Its chip count is not known, so its power cannot be estimated.</p>'); sum('ix-power-sum', ''); }
   // big power stations near it (500 MW and up, within 150 km) and nuclear plants within 300 km
   const rows = (await plants?.().catch(() => null)) ?? []; if (stillOpen && !stillOpen()) return;

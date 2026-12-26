@@ -5,6 +5,7 @@
 // Japan, a camera clock left on home time, a foreign shop sign). The weights are then shared out to add up to 1.
 
 /** Which writing systems appear in a piece of text (Latin left out: it is used everywhere). */
+/** @type {[string, number, number][]} */
 const RANGES = [
   ['Cyrillic', 0x0400, 0x052f], ['Greek', 0x0370, 0x03ff], ['Armenian', 0x0530, 0x058f], ['Hebrew', 0x0590, 0x05ff],
   ['Arabic', 0x0600, 0x06ff], ['Arabic', 0x0750, 0x077f], ['Thaana', 0x0780, 0x07bf], ['Devanagari', 0x0900, 0x097f],
@@ -261,7 +262,7 @@ export function lookClues(groups, C, month = null) {
     const best = [...(groups?.[g.key] ?? [])].sort((a, b) => b.p - a.p)[0]; if (!best) continue;
     const L = g.labels.find((l) => l[0] === best.label); if (!L) continue;
     seen.push({ say: L[2], p: best.p, key: g.key });
-    if (L[1] && best.p >= g.min) looks.push({ set: new Set(Object.keys(C).filter((cc) => L[1](C[cc], cc))), say: L[2], note: L[3], miss: g.miss });
+    if (L[1] && best.p >= g.min) looks.push({ set: new Set(Object.keys(C).filter((cc) => /** @type {Function} */ (L[1])(C[cc], cc))), say: L[2], note: L[3], miss: g.miss });
     if (g.key === 'land' && L[2] === 'snow' && best.p >= g.min && month >= 1 && month <= 12) {
       const south = month >= 6 && month <= 8; const north = month === 12 || month <= 2;
       if (south || north) looks.push({ set: new Set(Object.keys(C).filter((cc) => (south ? lat(C[cc]) < 5 : lat(C[cc]) > -5))), say: `snow in ${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][month - 1]}`, note: south ? 'the southern hemisphere (its winter)' : 'the northern hemisphere (its winter)', miss: 1 / 6 });
@@ -421,5 +422,5 @@ export function evidence(ranked, used, clues = {}) {
   return [...new Set(used)].map((u) => {
     const fit = ranked.filter((r) => r.why.includes(u)).length;
     return { clue: u, name: CLUE_WORDS[u] ?? u, value: value[u] ?? '', fits: fit, of: n, agrees: !!top?.why.includes(u), soft: SOFT.has(u) };
-  }).sort((a, b) => (a.soft - b.soft) || (a.fits - b.fits));
+  }).sort((a, b) => (+a.soft - +b.soft) || (a.fits - b.fits));
 }

@@ -315,7 +315,7 @@ function setLod(next) {
 }
 const tmp = { c: new THREE.Color() };
 export const EMERGENCY = new Set(['7500', '7600', '7700', 7500, 7600, 7700]);
-const altColor = (ft, ground) => (ground ? '#8aa0b3' : ft < 10000 ? '#7ed6c4' : ft < 25000 ? '#ffd37a' : '#f2f5f7');
+const altColor = (ft, ground) => (ground ? '#8aa0b3' : ft < 10000 ? '#86cfc2' : ft < 25000 ? '#e9c77e' : '#eef2f5'); // v2.78 the same three heights, in calmer tones
 // Heights are exaggerated so you can see them, but only gently from far away (planes floating hundreds of
 // km up made a fuzzy halo around the planet's edge). Up close they are at their true height, so the view
 // from a low camera is a real ground-level perspective.
@@ -336,7 +336,8 @@ export function layoutPlanes(globe, camAlt, list = lastList) {
   ensureMesh(); lastList = list;
   glideTo(list, Date.now()); // start from where each plane is now, so a re-layout never makes planes jump back
   setLod(camAlt < LOD_3D ? '3d' : '2d');
-  const size = Math.max(0.00002, Math.min(1.3, camAlt * R * 0.0115)) * (lod === '3d' ? 1.5 : 1); // 3D models a little larger, to read their shape
+  // v2.78 seen from orbit the aircraft are drawn finer (a fifth smaller), so thousands of them read as traffic, not clutter
+  const size = Math.max(0.00002, Math.min(1.3, camAlt * R * (camAlt > 0.6 ? 0.0092 : 0.0115))) * (lod === '3d' ? 1.5 : 1); // 3D models a little larger, to read their shape
   // up close only planes near the view are drawn (the visible ground plus a wide margin for gliding)
   if (lod === '3d') {
     const pov = globe.pointOfView(); const phi = (90 - pov.lat) * D2R; const th = (90 - pov.lng) * D2R;
@@ -632,6 +633,7 @@ async function openDeck(a, api) {
       <div class="fl-head"><h3>${esc(d?.flight ?? (a.call || a.id.toUpperCase()))}</h3>${d?.flight ? `<span class="fl-call">${esc(a.call)}</span>` : ''}</div>
       <p class="sub" id="deck-airline">${esc([d?.airline, m?.name ?? a.desc ?? a.type].filter(Boolean).join(' · ') || 'Looking up aircraft…')}</p>
       <p class="fl-phase" id="deck-phase">${esc(phaseOf(a))}</p>
+      <p class="cj-tagline" id="deck-corp-tag" hidden></p>
       <div id="deck-route">${progressHtml(a)}</div>
       <div id="deck-status"></div>
       <div class="stats" id="deck-stats">${statsHtml(a)}</div>
@@ -647,12 +649,14 @@ async function openDeck(a, api) {
       <h4>Aircraft</h4><div id="deck-aircraft">${api.factsHtml(aircraftRows(a))}</div>
       <div id="deck-photo"></div>
       <div id="deck-airline-box">${airlineHtml(a, api)}</div>
+      <div id="deck-corp"></div>
       <p class="muted" id="deck-pos">${fmtLat(a.lat)}, ${fmtLng(a.lng)}</p>
       <div id="deck-dest"></div>
       <details class="more"><summary>How the flight view works</summary>
       <p>The plane broadcasts only its position, height, speed, a 24-bit address and a callsign (ADS-B). The flight number, airline, scheduled route and full model name are looked up from the callsign and the ICAO type code in Virtual Radar Server’s public-domain tables, kept in the atlas; the country of registration comes from the block of addresses the plane’s address belongs to. The outside temperature is estimated from the standard atmosphere (−6.5 °C per km up to 11 km, then −56.5 °C), which is how cruise temperatures of about −50 °C arise. Seats and range are typical figures from the manufacturer; each airline fits its own cabins.</p>
       <p class="muted">Squawk ${esc(a.squawk ?? '—')} · ICAO address ${esc(a.id)} · <a href="https://globe.adsb.lol/?icao=${encodeURIComponent(a.id)}" target="_blank" rel="noopener">Track on adsb.lol</a></p></details>
     </div>`, `flight:${a.id}`);
+  window.gia?.companyJetsLoad?.().then((c) => { if (api.isOpen(`flight:${a.id}`)) c.fillCard(document.getElementById('deck-corp'), a.id, document.getElementById('deck-corp-tag')); }).catch(() => {}); // v2.84 company jets
   planeView?.dispose(); planeView = mountPlaneView(document.getElementById('deck-3d'), a);
   flightStatus?.dispose(); flightStatus = mountFlightStatus(document.getElementById('deck-status'), a, { getRoute: () => flightState.route[a.call], flight: d?.flight ?? null, wake: m?.wake ?? null });
   fillPhotos(document.getElementById('deck-realphoto'), { layer: 'aircraft', d: a }, { photo: { type: m?.name ?? a.desc ?? null } }, { getFeed, alive: () => api.isOpen(`flight:${a.id}`) });

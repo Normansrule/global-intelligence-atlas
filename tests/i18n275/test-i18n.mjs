@@ -30,13 +30,26 @@ for (const [k, v] of [['Layers', 'Capas'], ['Tools', 'Herramientas'], ['Earthqua
 // the other dictionaries: the same phrases (a phrase spelt the same in that language is left out), the same rules
 // every phrase is English text that is really in the app's code or page
 const src = ['js', 'index.html'].flatMap((d) => { const p = new URL(`../../site/app/${d}`, import.meta.url); return d === 'js' ? readdirSync(p).filter((f) => f.endsWith('.js')).map((f) => readFileSync(new URL(`../../site/app/js/${f}`, import.meta.url), 'utf8')) : [readFileSync(p, 'utf8')]; }).join('\n').replace(/\s+/g, ' ').replace(/&amp;/g, '&');
-const keys = { has: (k) => src.includes(k) || src.includes(k.replace(/&/g, '&amp;')) || src.includes(k.replace(/'/g, "\\'")) };
+// v2.77: number patterns ("{0} h ago", written by hand for text the code builds round a number) are checked below
+// for their placeholders instead; three phrases are joined from parts in the code
+const BUILT = new Set(['Fast quality (automatic)', 'Balanced quality (automatic)', 'Best quality (automatic)']);
+const inPattern = (k) => k.includes('{0}');
+const keys = { has: (k) => BUILT.has(k) || inPattern(k) || src.includes(k) || src.includes(k.replace(/&/g, '&amp;')) || src.includes(k.replace(/'/g, "\\'")) };
 for (const [code, min, pairs] of [['fr', 660, [['Layers', 'Calques'], ['Tools', 'Outils'], ['Language', 'Langue']]], ['de', 660, [['Layers', 'Ebenen'], ['Tools', 'Werkzeuge'], ['Language', 'Sprache']]], ['pt', 680, [['Layers', 'Camadas'], ['Tools', 'Ferramentas'], ['Language', 'Idioma']]]]) {
   const d = Object.entries(JSON.parse(readFileSync(new URL(`../../site/app/i18n/${code}.json`, import.meta.url), 'utf8')));
   const bad = d.filter(([k, v]) => !keys.has(k) || !v || v === k || v !== v.trim() || / {2}/.test(v) || /[<>]/.test(v) || hints(k) !== hints(v) || (k.includes('Global Intelligence Atlas') && !v.includes('Global Intelligence Atlas')));
   check(`${code}: ${min} phrases or more, all of them in the app's English, changed, tidy, key hints and the name kept`, d.length >= min && !bad.length, [d.length, bad.slice(0, 4)]);
   check(`${code}: numbers survive`, d.filter(([k, v]) => nums(k) !== nums(v)).length <= 6, d.filter(([k, v]) => nums(k) !== nums(v)).slice(0, 8));
   const o = Object.fromEntries(d); check(`${code}: ${pairs.map((x) => x.join(' → ')).join(', ')}`, pairs.every(([k, v]) => o[k] === v), pairs.map(([k]) => o[k]));
+}
+
+// v2.77: number patterns and parts joined by " · "
+{ const { byPattern } = await import('../../site/app/js/i18n.js'); const d = { '{0} h ago': 'hace {0} h', '{0} of {1}': '{0} de {1}', '{0} km from the view': 'a {0} km de la vista', Earthquake: 'Terremoto' };
+  check('a number pattern keeps the numbers as written ("3 h ago" → "hace 3 h", "1,204 of 4,000" → "1,204 de 4,000")', byPattern('3 h ago', d) === 'hace 3 h' && byPattern('1,204 of 4,000', d) === '1,204 de 4,000', [byPattern('3 h ago', d), byPattern('1,204 of 4,000', d)]);
+  check('a pattern fits the whole phrase only, and only numbers fill it', byPattern('3 h ago today', d) === null && byPattern('many h ago', d) === null && byPattern('M5.1 Tonga', d) === null);
+  check('parts joined by " · " are swapped one by one, the rest kept', translate('Earthquake · 3 h ago · 120 km from the view', d) === 'Terremoto · hace 3 h · a 120 km de la vista' && translate('M5.1 Tonga · 3 h ago', d) === 'M5.1 Tonga · hace 3 h' && translate('M5.1 Tonga · Fiji', d) === null);
+  for (const code of ['es', 'fr', 'de', 'pt']) { const o = JSON.parse(readFileSync(new URL(`../../site/app/i18n/${code}.json`, import.meta.url), 'utf8')); const pats = Object.entries(o).filter(([k]) => k.includes('{0}'));
+    check(`${code}: 30 or more number patterns, each keeping every placeholder`, pats.length >= 30 && pats.every(([k, v]) => [...k.matchAll(/\{\d\}/g)].map((x) => x[0]).sort().join() === [...v.matchAll(/\{\d\}/g)].map((x) => x[0]).sort().join()), pats.length); }
 }
 
 console.log(`SUMMARY ${pass} / ${pass + fail}`);

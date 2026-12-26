@@ -4,7 +4,7 @@ name: Tests
 on:
   push:
     branches: [main]
-    paths: ['site/**', 'tests/**', 'proxy/**', 'tools/fetch-live.mjs', 'tools/check-workflows.py', 'README.md', 'HANDOFF.md', 'CHANGELOG.md', 'NOTICE.md', 'CITATION.cff', 'docs/**', 'LICENSES/**', 'desktop/package.json', 'desktop/src-tauri/tauri.conf.json', 'desktop/src-tauri/Cargo.toml', '.github/workflows/**']
+    paths: ['site/**', 'tests/**', 'proxy/**', 'tools/fetch-live.mjs', 'tools/fetch-open-data.mjs', 'tools/open-derive.mjs', 'tools/check-workflows.py', 'README.md', 'HANDOFF.md', 'CHANGELOG.md', 'NOTICE.md', 'CITATION.cff', 'docs/**', 'LICENSES/**', 'desktop/package.json', 'desktop/src-tauri/tauri.conf.json', 'desktop/src-tauri/Cargo.toml', '.github/workflows/**', 'eslint.config.mjs', 'tsconfig.check.json']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -26,6 +26,67 @@ jobs:
       - run: pip install playwright==1.56.0 && python -m playwright install --with-deps chromium
       - name: v2.16 speed (every start-up module preloaded in parallel) and v2.25 offline shell (every start-up file cached by the service worker)
         run: node tools/build-preload.mjs --check
+      - name: v2.96 Smoke and dust forecast - CAMS grid folded, blended, coloured, hot spots, time slider and place card
+        shell: bash
+        run: |
+          bash tests/e2e/run.sh test_v296.py | tee v296.log
+          grep -q "SUMMARY 14 / 14" v296.log
+      - name: v2.95 open data for conflict zones and watch regions (UCDP events) and AI data centres (Epoch AI) - grouping, address searches, cards, fallback
+        shell: bash
+        run: |
+          node tests/opendata295/test-derive.mjs
+          bash tests/e2e/run.sh test_v295.py | tee v295.log
+          grep -q "SUMMARY 18 / 18" v295.log
+      - name: v2.94 signed automatic updates in the desktop app - the check, the card, Install and restart, once a day, none in the web app
+        shell: bash
+        run: |
+          bash tests/e2e/run.sh test_v294.py | tee v294.log
+          grep -q "SUMMARY 13 / 13" v294.log
+      - name: v2.92 every source checked with the atlas's own readers - stand-in answers pass, changed formats fail, Data health runs them
+        shell: bash
+        run: |
+          node tests/sourcecheck292/test-sourcecheck.mjs | tee v292u.log
+          grep -q "SUMMARY 19 / 19" v292u.log
+          bash tests/e2e/run.sh test_v292.py | tee v292.log
+          grep -q "SUMMARY 12 / 12" v292.log
+      - name: v2.91 Simulators and tools one step away - Simulate section, Find a tool, Recent, palette, ?tool= links, phone tab bar
+        shell: bash
+        run: |
+          bash tests/e2e/run.sh test_v291.py | tee v291.log
+          grep -q "SUMMARY 26 / 26" v291.log
+      - name: v2.90 River levels and flood gauges - NWPS gauges packed, flood categories, forecasts, plain words and hydrographs
+        shell: bash
+        run: |
+          bash tests/e2e/run.sh test_v290.py | tee v290.log
+          grep -q "SUMMARY 12 / 12" v290.log
+      - name: v2.89 US airport delays - the FAA's ground stops, delay programs, delays and closures read and placed at US airports
+        shell: bash
+        run: |
+          bash tests/e2e/run.sh test_v289.py | tee v289.log
+          grep -q "SUMMARY 11 / 11" v289.log
+      - name: v2.88 Space weather now - NOAA scales, solar wind, flares and the K-index, with the affected side of the Earth shaded
+        shell: bash
+        run: |
+          bash tests/e2e/run.sh test_v288.py | tee v288.log
+          grep -q "SUMMARY 12 / 12" v288.log
+      - name: v2.86 Elevation profile - the ground and sea floor under a measured line, read point by point
+        shell: bash
+        run: |
+          bash tests/e2e/run.sh test_v286.py | tee v286.log
+          grep -q "SUMMARY 12 / 12" v286.log
+      - name: v2.82 Ocean currents and sea temperature - streaks with today's surface current, coloured by water temperature, only over the sea
+        shell: bash
+        run: |
+          bash tests/e2e/run.sh test_v282.py | tee v282.log
+          grep -q "SUMMARY 11 / 11" v282.log
+      - name: v2.81 the offline pack lists every file of the site (Save everything in the Offline kit)
+        run: node tools/build-offline-pack.mjs --check
+      - name: v2.77 and v2.93 code health (roadmap item 12) — ESLint finds no undefined names, unreachable code, keys written twice or always-true comparisons; TypeScript checks the pure modules' types
+        shell: bash
+        run: |
+          npm install --prefix /tmp/lint --no-save --no-audit --no-fund --ignore-scripts eslint@9.39.5 globals@16.5.0 typescript@5.9.3
+          ESLINT_GLOBALS=/tmp/lint/node_modules/globals/index.js /tmp/lint/node_modules/.bin/eslint .
+          /tmp/lint/node_modules/.bin/tsc -p tsconfig.check.json
       - name: v2.40 hilltop view, WCAG 2.2 AA accessibility (axe-core) and the framing guard
         shell: bash
         run: |
@@ -34,6 +95,52 @@ jobs:
           node tests/hilltop/test-hillmath.mjs
           AXE_JS=/tmp/axe/node_modules/axe-core/axe.min.js bash tests/e2e/run.sh test_v240.py | tee v240.log
           grep -q "SUMMARY 32 / 32" v240.log
+      - name: v2.85 the Outlook - published forecasts (markets, Metaculus, VIEWS, IMF, NOAA, NHC, elections), pins on the globe, aftershock odds
+        shell: bash
+        run: |
+          node tests/outlook/test-outlook.mjs | tee v285u.log
+          grep -q "SUMMARY 14 / 14" v285u.log
+          bash tests/e2e/run.sh test_v285.py | tee v285.log
+          grep -q "SUMMARY 22 / 22" v285.log
+      - name: v2.84 company jets - which register entries count, arrivals, deal hints (marked speculation), the panel and the flight card
+        shell: bash
+        run: |
+          node tests/corpjets284/test-corpjets.mjs
+          AXE_JS=/tmp/axe/node_modules/axe-core/axe.min.js bash tests/e2e/run.sh test_v284.py | tee v284.log
+          grep -q "SUMMARY 14 / 14" v284.log
+      - name: v2.87 car parks - feed readers, usual level, measured vs estimated vs unknown, the panel, the card and the Outlook hints
+        shell: bash
+        run: |
+          node tests/parking287/test-parking.mjs | tee v287u.log
+          grep -q "SUMMARY 14 / 14" v287u.log
+          AXE_JS=/tmp/axe/node_modules/axe-core/axe.min.js bash tests/e2e/run.sh test_v287.py | tee v287.log
+          grep -q "SUMMARY 20 / 20" v287.log
+      - name: v2.81 the Atlas book (A4 and Letter, nothing off the page, PDF) and full offline mode (today's world, the saved satellite map)
+        shell: bash
+        run: |
+          bash tests/e2e/run.sh test_v281.py | tee v281.log
+          grep -q "SUMMARY 24 / 24" v281.log
+      - name: v2.80 Before and after - NASA's daily satellite picture of one place on two days, with a slider between them
+        shell: bash
+        run: |
+          bash tests/e2e/run.sh test_v280.py | tee v280.log
+          grep -q "SUMMARY 19 / 19" v280.log
+      - name: v2.79 3D cities - buildings drawn part by part (domes, spires, courtyards) and the City model
+        shell: bash
+        run: |
+          bash tests/e2e/run.sh test_v279.py | tee v279.log
+          grep -q "SUMMARY 20 / 20" v279.log
+      - name: v2.78 the Earth in real space, Earth and space as two views, a calmer globe, Clean view (H)
+        shell: bash
+        run: |
+          bash tests/e2e/run.sh test_v278.py | tee v278.log
+          grep -q "SUMMARY 14 / 14" v278.log
+      - name: v2.77 numbers in sentences in Spanish, French, German and Portuguese ("13 capas", "hace 3 h"), the ticker too
+        shell: bash
+        run: |
+          node tests/i18n275/test-i18n.mjs
+          bash tests/e2e/run.sh test_v277.py | tee v277.log
+          grep -q "SUMMARY 9 / 9" v277.log
       - name: v2.76 the cards in Spanish, French, German and Portuguese, and a Translate link on headlines
         shell: bash
         run: |
